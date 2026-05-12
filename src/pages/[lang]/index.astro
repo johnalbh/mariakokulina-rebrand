@@ -57,15 +57,15 @@ const guidePayload = {
 
 const pricing = [
   {
-    id: 'mini', title: d.priceMiniTitle, price: '€120',
+    id: 'mini', title: d.priceMiniTitle, price: '€110',
     features: d.priceMiniFeatures, featured: false,
   },
   {
-    id: 'basic', title: d.priceBasicTitle, price: '€220',
+    id: 'basic', title: d.priceBasicTitle, price: '€200',
     features: d.priceBasicFeatures, featured: true,
   },
   {
-    id: 'premium', title: d.pricePremiumTitle, price: '€320',
+    id: 'premium', title: d.pricePremiumTitle, price: '€280',
     features: d.pricePremiumFeatures, featured: false,
   },
 ];
@@ -136,6 +136,7 @@ const marqueeItems = lang === 'en'
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#services">{d.navServices}</a>
         <a href="#gallery">{d.navGallery}</a>
+        <a href="#about">{d.navAbout}</a>
         <a href="#" onclick="bwOpen(); return false;">{d.navPlanner}</a>
         <a href="#pricing">{d.navPricing}</a>
       </nav>
@@ -207,7 +208,7 @@ const marqueeItems = lang === 'en'
           </div>
           <div class="hero-trust-sep"></div>
           <div class="hero-trust-item">
-            <strong>€120</strong>
+            <strong>€110</strong>
             <span>{lang === 'en' ? 'from' : lang === 'ru' ? 'от' : lang === 'es' ? 'desde' : 'від'}</span>
           </div>
         </div>
@@ -224,10 +225,11 @@ const marqueeItems = lang === 'en'
 
       <!-- Room tabs -->
       <nav class="gal-tabs" aria-label="Gallery rooms">
-        <button class="gal-tab active" data-i="0" onclick="galGoTo(0)">{lang === 'en' ? 'Family' : lang === 'ru' ? 'Семья' : lang === 'es' ? 'Familia' : "Сім'я"}</button>
-        <button class="gal-tab" data-i="1" onclick="galGoTo(1)">Love Story</button>
-        <button class="gal-tab" data-i="2" onclick="galGoTo(2)">{lang === 'en' ? 'Wedding' : lang === 'ru' ? 'Свадьба' : lang === 'es' ? 'Boda' : 'Весілля'}</button>
-        <button class="gal-tab" data-i="3" onclick="galGoTo(3)">{lang === 'en' ? 'Brand' : lang === 'ru' ? 'Бренд' : lang === 'es' ? 'Marca' : 'Бренд'}</button>
+        <button class="gal-tab active" data-i="0" onclick="galGoTo(0)">{lang === 'en' ? 'Portraits' : lang === 'ru' ? 'Портреты' : lang === 'es' ? 'Retratos' : 'Портрети'}</button>
+        <button class="gal-tab" data-i="1" onclick="galGoTo(1)">{lang === 'en' ? 'Family' : lang === 'ru' ? 'Семья' : lang === 'es' ? 'Familia' : "Сім'я"}</button>
+        <button class="gal-tab" data-i="2" onclick="galGoTo(2)">Love Story</button>
+        <button class="gal-tab" data-i="3" onclick="galGoTo(3)">{lang === 'en' ? 'Wedding' : lang === 'ru' ? 'Свадьба' : lang === 'es' ? 'Boda' : 'Весілля'}</button>
+        <button class="gal-tab" data-i="4" onclick="galGoTo(4)">{lang === 'en' ? 'Brand' : lang === 'ru' ? 'Бренд' : lang === 'es' ? 'Marca' : 'Бренд'}</button>
         <button class="gal-tabs-book" onclick="bkOpen()">
           {lang === 'en' ? 'Book now →' : lang === 'ru' ? 'Забронировать →' : lang === 'es' ? 'Reservar →' : 'Забронювати →'}
         </button>
@@ -237,10 +239,10 @@ const marqueeItems = lang === 'en'
       <div class="gal-nameplate" id="galNameplate">
         <div class="gal-nameplate-num" id="galRoomNum">01</div>
         <h2 class="gal-nameplate-title" id="galRoomTitle">
-          {lang === 'en' ? 'Family' : lang === 'ru' ? 'Семья' : lang === 'es' ? 'Familia' : "Сім'я"}
+          {lang === 'en' ? 'Portraits' : lang === 'ru' ? 'Портреты' : lang === 'es' ? 'Retratos' : 'Портрети'}
         </h2>
         <p class="gal-nameplate-sub" id="galRoomSub">
-          {lang === 'en' ? 'Before they grow up' : lang === 'ru' ? 'Пока они маленькие' : lang === 'es' ? 'Antes de que crezcan' : 'Поки вони маленькі'}
+          {lang === 'en' ? 'Your story, your light' : lang === 'ru' ? 'Ваша история, ваш свет' : lang === 'es' ? 'Tu historia, tu luz' : 'Ваша історія, ваше світло'}
         </p>
         <span class="gal-nameplate-from" id="galRoomFrom">from €120</span>
         <button class="gal-book-btn" id="galBookBtn" onclick="bkOpen('family')">
@@ -251,16 +253,28 @@ const marqueeItems = lang === 'en'
       <!-- Scrolling corridors -->
       <div class="gal-corridors" id="galCorridors">
 
+        <!-- 0: Portraits -->
         <div class="gal-corridor" data-i="0">
           <div class="gal-frames">
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:66vh"><img src="/photos/portfolio/family2.jpg" alt="" loading="eager"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:80vh"><img src="/photos/portfolio/w6.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:56vh"><img src="/photos/portfolio/w7.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:72vh"><img src="/photos/portfolio/w3.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:75vh"><img src="/photos/portfolio/portrait1.jpg" alt="" loading="eager"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:62vh"><img src="/photos/portfolio/portrait2.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:84vh"><img src="/photos/portfolio/family1.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:68vh"><img src="/photos/portfolio/w3.jpg" alt="" loading="lazy"/></div>
           </div>
         </div>
 
+        <!-- 1: Family -->
         <div class="gal-corridor" data-i="1">
+          <div class="gal-frames">
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:66vh"><img src="/photos/portfolio/family2.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:80vh"><img src="/photos/portfolio/w6.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:56vh"><img src="/photos/portfolio/w7.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:72vh"><img src="/photos/portfolio/family1.jpg" alt="" loading="lazy"/></div>
+          </div>
+        </div>
+
+        <!-- 2: Love Story -->
+        <div class="gal-corridor" data-i="2">
           <div class="gal-frames">
             <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:74vh"><img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/></div>
             <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:60vh"><img src="/photos/portfolio/w1.jpg" alt="" loading="lazy"/></div>
@@ -269,7 +283,8 @@ const marqueeItems = lang === 'en'
           </div>
         </div>
 
-        <div class="gal-corridor" data-i="2">
+        <!-- 3: Wedding -->
+        <div class="gal-corridor" data-i="3">
           <div class="gal-frames">
             <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:78vh"><img src="/photos/portfolio/w5.jpg" alt="" loading="lazy"/></div>
             <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:62vh"><img src="/photos/portfolio/w1.jpg" alt="" loading="lazy"/></div>
@@ -278,7 +293,8 @@ const marqueeItems = lang === 'en'
           </div>
         </div>
 
-        <div class="gal-corridor" data-i="3">
+        <!-- 4: Brand -->
+        <div class="gal-corridor" data-i="4">
           <div class="gal-frames">
             <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:70vh"><img src="/photos/portfolio/w4.jpg" alt="" loading="lazy"/></div>
             <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:84vh"><img src="/photos/portfolio/w3.jpg" alt="" loading="lazy"/></div>
@@ -334,6 +350,47 @@ const marqueeItems = lang === 'en'
         {lang === 'en' ? 'Book your session →' : lang === 'ru' ? 'Забронировать съёмку →' : lang === 'es' ? 'Reservar tu sesión →' : 'Забронювати зйомку →'}
       </button>
     </div>
+
+    <!-- ── ABOUT MARIA ── -->
+    <section class="about-section" id="about" aria-labelledby="aboutTitle">
+      <div class="about-inner">
+        <div class="about-photo-col reveal">
+          <div class="about-photo-frame">
+            <img src="/photos/portfolio/portrait1.jpg" alt="Maria Kokulina" loading="lazy"/>
+            <a class="about-ig-badge" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              @mariakokulina
+            </a>
+          </div>
+        </div>
+        <div class="about-content reveal-right">
+          <div class="divider-gold"></div>
+          <h2 id="aboutTitle">{d.aboutTitle}</h2>
+          <p class="about-subtitle">{d.aboutSubtitle}</p>
+          <p class="about-body">{d.aboutBody}</p>
+          <p class="about-body">{d.aboutBody2}</p>
+          <div class="about-stats">
+            <div class="about-stat">
+              <strong data-count="500" data-suffix="+">500+</strong>
+              <span>{d.aboutStat1Label}</span>
+            </div>
+            <div class="about-stat">
+              <strong data-count="15" data-suffix="+">15+</strong>
+              <span>{d.aboutStat2Label}</span>
+            </div>
+            <div class="about-stat">
+              <strong data-count="3">3</strong>
+              <span>{d.aboutStat3Label}</span>
+            </div>
+          </div>
+          <p class="about-credentials">{d.aboutCredentials}</p>
+          <a class="about-wa-btn btn-magnetic" href={waHref} target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            {d.bookNowTop}
+          </a>
+        </div>
+      </div>
+    </section>
 
     <!-- ── PRICING ── -->
     <section class="section" id="pricing" style="background: var(--ivory-2);" aria-labelledby="pricingTitle">
@@ -529,14 +586,15 @@ const marqueeItems = lang === 'en'
   /* ── Gallery navigation ───────────────────────────────────── */
   let galIdx = 0;
   const GAL = [
-    { type:'family',  num:'01', title: bkLang==='en'?'Family':bkLang==='ru'?'Семья':bkLang==='es'?'Familia':"Сім'я",          sub: bkLang==='en'?'Before they grow up':bkLang==='ru'?'Пока они маленькие':bkLang==='es'?'Antes de que crezcan':'Поки вони маленькі',         from:'from €120'  },
-    { type:'couple',  num:'02', title:'Love Story',                                                                                sub: bkLang==='en'?'The way you look at each other':bkLang==='ru'?'Взгляды, которые говорят всё':bkLang==='es'?'La forma en que se miran':'Погляди, що говорять все', from:'from €120'  },
-    { type:'wedding', num:'03', title: bkLang==='en'?'Wedding':bkLang==='ru'?'Свадьба':bkLang==='es'?'Boda':'Весілля',          sub: bkLang==='en'?'Your most beautiful day':bkLang==='ru'?'Самый красивый день':bkLang==='es'?'Tu día más hermoso':'Найкрасивіший день',     from:'from €560'  },
-    { type:'brand',   num:'04', title: bkLang==='en'?'Personal Brand':bkLang==='ru'?'Личный бренд':bkLang==='es'?'Marca personal':'Особистий бренд', sub: bkLang==='en'?'Your image, unforgettable':bkLang==='ru'?'Ваш образ, незабываемый':bkLang==='es'?'Tu imagen, inolvidable':'Ваш образ, незабутній', from:'from €220' },
+    { type:'portrait', num:'01', title: bkLang==='en'?'Portraits':bkLang==='ru'?'Портреты':bkLang==='es'?'Retratos':'Портрети',  sub: bkLang==='en'?'Your story, your light':bkLang==='ru'?'Твоя история, твой свет':bkLang==='es'?'Tu historia, tu luz':'Твоя історія, твоє світло', from:'from €110' },
+    { type:'family',   num:'02', title: bkLang==='en'?'Family':bkLang==='ru'?'Семья':bkLang==='es'?'Familia':"Сім'я",            sub: bkLang==='en'?'Before they grow up':bkLang==='ru'?'Пока они маленькие':bkLang==='es'?'Antes de que crezcan':'Поки вони маленькі',         from:'from €110' },
+    { type:'couple',   num:'03', title:'Love Story',                                                                                sub: bkLang==='en'?'The way you look at each other':bkLang==='ru'?'Взгляды, которые говорят всё':bkLang==='es'?'La forma en que se miran':'Погляди, що говорять все', from:'from €110' },
+    { type:'wedding',  num:'04', title: bkLang==='en'?'Wedding':bkLang==='ru'?'Свадьба':bkLang==='es'?'Boda':'Весілля',           sub: bkLang==='en'?'Your most beautiful day':bkLang==='ru'?'Самый красивый день':bkLang==='es'?'Tu día más hermoso':'Найкрасивіший день',     from:'from €560' },
+    { type:'brand',    num:'05', title: bkLang==='en'?'Personal Brand':bkLang==='ru'?'Личный бренд':bkLang==='es'?'Marca personal':'Особистий бренд', sub: bkLang==='en'?'Your image, unforgettable':bkLang==='ru'?'Ваш образ, незабываемый':bkLang==='es'?'Tu imagen, inolvidable':'Ваш образ, незабутній', from:'from €200' },
   ];
 
   function galGoTo(i) {
-    galIdx = Math.max(0, Math.min(3, i));
+    galIdx = Math.max(0, Math.min(4, i));
     const c = document.getElementById('galCorridors');
     if (c) c.style.transform = `translateX(-${galIdx * 100}vw)`;
     document.querySelectorAll('.gal-dot').forEach((d,j) => d.classList.toggle('active', j===galIdx));
@@ -612,9 +670,9 @@ const marqueeItems = lang === 'en'
         { id:'whole',    label: bkLang==='en'?'Our whole family story':bkLang==='ru'?'Вся история семьи':bkLang==='es'?'Toda nuestra historia familiar':'Вся історія сім\'ї' },
       ],
       pkgs: [
-        { id:'mini',  name: bkLang==='en'?'Mini · 30 min':bkLang==='ru'?'Мини · 30 мин':bkLang==='es'?'Mini · 30 min':'Міні · 30 хв',       desc: bkLang==='en'?'10+ edited photos':bkLang==='es'?'10+ fotos editadas':'10+ фото', price:120 },
-        { id:'std',   name: bkLang==='en'?'Classic · 1 hour':bkLang==='ru'?'Классик · 1 ч':bkLang==='es'?'Clásico · 1 hora':'Класик · 1 год',   desc: bkLang==='en'?'25+ edited photos':bkLang==='es'?'25+ fotos editadas':'25+ фото', price:220 },
-        { id:'prem',  name: bkLang==='en'?'Story · 2 hours':bkLang==='ru'?'История · 2 ч':bkLang==='es'?'Historia · 2 horas':'Історія · 2 год',   desc: bkLang==='en'?'50+ photos + album':bkLang==='es'?'50+ fotos + álbum':'50+ фото + альбом', price:320 },
+        { id:'mini',  name: bkLang==='en'?'Mini · 30 min':bkLang==='ru'?'Мини · 30 мин':bkLang==='es'?'Mini · 30 min':'Міні · 30 хв',       desc: bkLang==='en'?'10+ edited photos':bkLang==='es'?'10+ fotos editadas':'10+ фото', price:110 },
+        { id:'std',   name: bkLang==='en'?'Classic · 1 hour':bkLang==='ru'?'Классик · 1 ч':bkLang==='es'?'Clásico · 1 hora':'Класик · 1 год',   desc: bkLang==='en'?'25+ edited photos':bkLang==='es'?'25+ fotos editadas':'25+ фото', price:200 },
+        { id:'prem',  name: bkLang==='en'?'Story · 2 hours':bkLang==='ru'?'История · 2 ч':bkLang==='es'?'Historia · 2 horas':'Історія · 2 год',   desc: bkLang==='en'?'50+ photos + album':bkLang==='es'?'50+ fotos + álbum':'50+ фото + альбом', price:280 },
       ],
     },
     couple: {
@@ -627,9 +685,9 @@ const marqueeItems = lang === 'en'
         { id:'emotion',   label: bkLang==='en'?'Pure emotion, close-up':bkLang==='ru'?'Чистые эмоции':bkLang==='es'?'Emoción pura, primer plano':'Чисті емоції' },
       ],
       pkgs: [
-        { id:'hour',  name: bkLang==='en'?'Golden Hour · 1 hr':bkLang==='ru'?'Золотой час · 1 ч':bkLang==='es'?'Hora dorada · 1 hr':'Золота година · 1 год', desc: bkLang==='en'?'20+ edited photos':bkLang==='es'?'20+ fotos editadas':'20+ фото', price:120 },
-        { id:'story', name: bkLang==='en'?'Love Story · 2 hr':bkLang==='ru'?'История любви · 2 ч':bkLang==='es'?'Love Story · 2 hr':'Історія кохання · 2 год', desc: bkLang==='en'?'35+ photos':bkLang==='es'?'35+ fotos':'35+ фото', price:220 },
-        { id:'day',   name: bkLang==='en'?'Full Day':bkLang==='ru'?'Весь день':bkLang==='es'?'Día completo':'Весь день',                    desc: bkLang==='en'?'60+ photos + video':bkLang==='es'?'60+ fotos + vídeo':'60+ фото + відео', price:380 },
+        { id:'hour',  name: bkLang==='en'?'Golden Hour · 1 hr':bkLang==='ru'?'Золотой час · 1 ч':bkLang==='es'?'Hora dorada · 1 hr':'Золота година · 1 год', desc: bkLang==='en'?'20+ edited photos':bkLang==='es'?'20+ fotos editadas':'20+ фото', price:110 },
+        { id:'story', name: bkLang==='en'?'Love Story · 2 hr':bkLang==='ru'?'История любви · 2 ч':bkLang==='es'?'Love Story · 2 hr':'Історія кохання · 2 год', desc: bkLang==='en'?'35+ photos':bkLang==='es'?'35+ fotos':'35+ фото', price:200 },
+        { id:'day',   name: bkLang==='en'?'Full Day':bkLang==='ru'?'Весь день':bkLang==='es'?'Día completo':'Весь день',                    desc: bkLang==='en'?'60+ photos + video':bkLang==='es'?'60+ fotos + vídeo':'60+ фото + відео', price:350 },
       ],
     },
     wedding: {
@@ -657,9 +715,9 @@ const marqueeItems = lang === 'en'
         { id:'content',   label: bkLang==='en'?'Content creator kit':bkLang==='ru'?'Контент-кит':bkLang==='es'?'Kit para creadores':'Контент-кіт' },
       ],
       pkgs: [
-        { id:'s', name: bkLang==='en'?'Starter · 1 hr':bkLang==='ru'?'Старт · 1 ч':bkLang==='es'?'Inicio · 1 hr':'Старт · 1 год',           desc: bkLang==='en'?'20 content photos':bkLang==='es'?'20 fotos de contenido':'20 фото', price:220 },
-        { id:'m', name: bkLang==='en'?'Business · 2 hr':bkLang==='ru'?'Бизнес · 2 ч':bkLang==='es'?'Negocio · 2 hr':'Бізнес · 2 год',         desc: bkLang==='en'?'40 photos + story set':bkLang==='es'?'40 fotos + stories':'40 фото + сторіс', price:360 },
-        { id:'l', name: bkLang==='en'?'Full Brand Day':bkLang==='ru'?'Полный день бренда':bkLang==='es'?'Día completo de marca':'Повний день бренду', desc: bkLang==='en'?'80+ photos + video':bkLang==='es'?'80+ fotos + vídeo':'80+ фото + відео', price:560 },
+        { id:'s', name: bkLang==='en'?'Starter · 1 hr':bkLang==='ru'?'Старт · 1 ч':bkLang==='es'?'Inicio · 1 hr':'Старт · 1 год',           desc: bkLang==='en'?'20 content photos':bkLang==='es'?'20 fotos de contenido':'20 фото', price:200 },
+        { id:'m', name: bkLang==='en'?'Business · 2 hr':bkLang==='ru'?'Бизнес · 2 ч':bkLang==='es'?'Negocio · 2 hr':'Бізнес · 2 год',         desc: bkLang==='en'?'40 photos + story set':bkLang==='es'?'40 fotos + stories':'40 фото + сторіс', price:320 },
+        { id:'l', name: bkLang==='en'?'Full Brand Day':bkLang==='ru'?'Полный день бренда':bkLang==='es'?'Día completo de marca':'Повний день бренду', desc: bkLang==='en'?'80+ photos + video':bkLang==='es'?'80+ fotos + vídeo':'80+ фото + відео', price:500 },
       ],
     },
   };

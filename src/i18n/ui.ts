@@ -10,7 +10,7 @@ export interface Locale {
   metaTitle: string;
   metaDescription: string;
   // Nav
-  navServices: string; navGallery: string; navPlanner: string; navPricing: string;
+  navServices: string; navGallery: string; navAbout: string; navPlanner: string; navPricing: string;
   bookNowTop: string; waTooltip: string;
   // Hero
   heroEyebrow: string; heroTitle: string; heroTitleEmphasis: string; heroSubtitle: string;
@@ -30,8 +30,14 @@ export interface Locale {
   step1Title: string; step1Body: string;
   step2Title: string; step2Body: string;
   step3Title: string; step3Body: string;
+  // About
+  aboutTitle: string; aboutSubtitle: string;
+  aboutBody: string; aboutBody2: string;
+  aboutStat1Label: string; aboutStat2Label: string; aboutStat3Label: string;
+  aboutCredentials: string;
   // Gallery
   galleryTitle: string; gallerySubtitle: string; galleryViewAll: string;
+  galPortraits: string;
   galFamily: string; galCouple: string; galBrand: string;
   galWedding: string; galFamily2: string; galCouple2: string;
   // Planner
@@ -95,7 +101,7 @@ export const ui: Record<Lang, Locale> = {
   en: {
     metaTitle: 'Maria Kokulina | Lifestyle Photographer Malaga & Marbella',
     metaDescription: 'Luxury lifestyle photographer in Malaga, Marbella and Costa del Sol. Family, couple, wedding and personal brand sessions in English, Russian and Ukrainian.',
-    navServices: 'Services', navGallery: 'Gallery', navPlanner: 'Planner', navPricing: 'Pricing',
+    navServices: 'Services', navGallery: 'Gallery', navAbout: 'About', navPlanner: 'Planner', navPricing: 'Pricing',
     bookNowTop: 'Book Now', waTooltip: 'Book Now',
     heroEyebrow: 'Malaga · Marbella · Costa del Sol',
     heroTitle: 'Photos That Feel', heroTitleEmphasis: 'Like Your Story',
@@ -114,7 +120,7 @@ export const ui: Record<Lang, Locale> = {
     expWeddingBody: 'Documentary + editorial style for destination weddings in Malaga and Marbella.',
     expBrandTitle: 'Personal Brand',
     expBrandBody: 'Visual content for founders, experts and hospitality brands who need premium image positioning.',
-    cardFromFamily: 'from €120', cardFromCouple: 'from €120', cardFromWedding: 'from €560', cardFromBrand: 'from €220',
+    cardFromFamily: 'from €110', cardFromCouple: 'from €110', cardFromWedding: 'from €560', cardFromBrand: 'from €200',
     journeyTitle: 'Your Journey',
     journeySubtitle: 'From first message to final gallery in 3 simple steps.',
     step1Title: 'Book in 60 Seconds',
@@ -123,9 +129,16 @@ export const ui: Record<Lang, Locale> = {
     step2Body: 'Relax and be yourself. Maria guides the mood, timing and location to capture real emotions.',
     step3Title: 'Receive Your Gallery',
     step3Body: 'Preview in 48 hours. Full edited gallery in 3–10 days, delivered to a private online gallery.',
+    aboutTitle: 'Meet Maria',
+    aboutSubtitle: 'The person behind the lens',
+    aboutBody: 'Born in Ukraine, I have been capturing life\'s most precious moments for over 15 years. In March 2022 I made the journey to Spain, finding my home in the warmth of Malaga — and discovering a whole new world of light, colour and stories to tell.',
+    aboutBody2: 'Shooting with me is an adventure and joyful time with your loved ones — no posing, no stiffness. Just real emotions, real connections, and images you will treasure for ever.',
+    aboutStat1Label: 'families', aboutStat2Label: 'years', aboutStat3Label: 'brands',
+    aboutCredentials: 'Commercial work for Freepik · Amazon · Etsy',
     galleryTitle: 'From the Lens',
     gallerySubtitle: 'A glimpse of recent sessions across Costa del Sol.',
     galleryViewAll: 'View Full Portfolio →',
+    galPortraits: 'Portraits · Malaga',
     galFamily: 'Family · Malaga', galCouple: 'Couple · Marbella', galBrand: 'Brand · Puerto Banús',
     galWedding: 'Wedding · Costa del Sol', galFamily2: 'Family · Mijas', galCouple2: 'Couple · Beach',
     plannerTitle: 'Session Match Planner',
@@ -140,9 +153,9 @@ export const ui: Record<Lang, Locale> = {
     pricingSubtitle: 'Clear value, clear results. Upgrade options available after booking.',
     pricingNote: 'Wedding & commercial pricing on request · All packages include location scouting + prep guide',
     priceMiniTitle: 'Mini', priceBasicTitle: 'Basic', pricePremiumTitle: 'Premium',
-    priceMiniFeatures: ['30 min session', '30 edited photos', 'Private online gallery', 'Malaga area'],
-    priceBasicFeatures: ['60 min session', '100 edited photos', 'Private online gallery', 'Any location'],
-    pricePremiumFeatures: ['120 min session', '150 edited photos', 'Mini cinematic clip', 'Styling consultation'],
+    priceMiniFeatures: ['30 min session', '30 edited photos', 'Private online gallery', 'Malaga area', '+€30 reel optional'],
+    priceBasicFeatures: ['1 hour session', '100 edited photos', 'Private online gallery', 'Any location', '+€30 reel optional'],
+    pricePremiumFeatures: ['2 hour session', '150 edited photos', 'Mini video story', 'Private online gallery', 'Styling consultation'],
     priceCta: 'Book Now', badgePopular: 'Most Popular',
     testimonialsTitle: 'What Clients Feel',
     testi1: '"It didn\'t feel like a photoshoot. It felt like the best family evening in Marbella."',
@@ -209,7 +222,7 @@ export const ui: Record<Lang, Locale> = {
   ru: {
     metaTitle: 'Мария Кокулина | Фотограф в Малаге и Марбелье',
     metaDescription: 'Премиальный лайфстайл-фотограф в Малаге, Марбелье и Коста-дель-Соль. Семьи, пары, свадьбы и личный бренд. Русский, английский, украинский.',
-    navServices: 'Форматы', navGallery: 'Галерея', navPlanner: 'Планировщик', navPricing: 'Цены',
+    navServices: 'Форматы', navGallery: 'Галерея', navAbout: 'О Марии', navPlanner: 'Планировщик', navPricing: 'Цены',
     bookNowTop: 'Забронировать', waTooltip: 'Забронировать',
     heroEyebrow: 'Малага · Марбелья · Коста-дель-Соль',
     heroTitle: 'Фото, которые ощущаются', heroTitleEmphasis: 'как ваша история',
@@ -228,7 +241,7 @@ export const ui: Record<Lang, Locale> = {
     expWeddingBody: 'Документальный + editorial стиль для свадеб в Малаге и Марбелье.',
     expBrandTitle: 'Личный бренд',
     expBrandBody: 'Контент для экспертов, предпринимателей и отелей, которым нужен премиальный визуальный образ.',
-    cardFromFamily: 'от €120', cardFromCouple: 'от €120', cardFromWedding: 'от €560', cardFromBrand: 'от €220',
+    cardFromFamily: 'от €110', cardFromCouple: 'от €110', cardFromWedding: 'от €560', cardFromBrand: 'от €200',
     journeyTitle: 'Как это работает',
     journeySubtitle: 'От первого сообщения до готовой галереи — три простых шага.',
     step1Title: 'Бронь за 60 секунд',
@@ -237,9 +250,16 @@ export const ui: Record<Lang, Locale> = {
     step2Body: 'Расслабьтесь и будьте собой. Мария ведёт атмосферу, время и место для настоящих эмоций.',
     step3Title: 'Получите галерею',
     step3Body: 'Превью через 48 часов. Полная галерея через 3–10 дней в приватной онлайн-галерее.',
+    aboutTitle: 'Знакомьтесь — Мария',
+    aboutSubtitle: 'Человек за объективом',
+    aboutBody: 'Я родилась в Украине и уже более 15 лет снимаю самые важные моменты жизни. В марте 2022 года я переехала в Испанию, найдя свой новый дом в солнечной Малаге — и открыла для себя новый мир света, цвета и историй.',
+    aboutBody2: 'Съёмка со мной — это приключение и счастливое время с теми, кого вы любите. Без позирования, без напряжения. Только настоящие эмоции и снимки, которые вы будете хранить вечно.',
+    aboutStat1Label: 'семей', aboutStat2Label: 'лет', aboutStat3Label: 'бренда',
+    aboutCredentials: 'Коммерческие съёмки для Freepik · Amazon · Etsy',
     galleryTitle: 'Из объектива',
     gallerySubtitle: 'Фрагменты последних сессий на Коста-дель-Соль.',
     galleryViewAll: 'Смотреть всё портфолио →',
+    galPortraits: 'Портреты · Малага',
     galFamily: 'Семья · Малага', galCouple: 'Пара · Марбелья', galBrand: 'Бренд · Пуэрто-Банус',
     galWedding: 'Свадьба · Коста-дель-Соль', galFamily2: 'Семья · Михас', galCouple2: 'Пара · Пляж',
     plannerTitle: 'Планировщик съёмки',
@@ -254,9 +274,9 @@ export const ui: Record<Lang, Locale> = {
     pricingSubtitle: 'Понятная стоимость и результат. Расширения доступны после бронирования.',
     pricingNote: 'Свадьбы и коммерческие съёмки — по запросу · Все пакеты включают подбор локации и гид',
     priceMiniTitle: 'Мини', priceBasicTitle: 'Базовый', pricePremiumTitle: 'Премиум',
-    priceMiniFeatures: ['30 минут съёмки', '30 обработанных фото', 'Приватная галерея', 'Только Малага'],
-    priceBasicFeatures: ['60 минут съёмки', '100 обработанных фото', 'Приватная галерея', 'Любая локация'],
-    pricePremiumFeatures: ['120 минут съёмки', '150 обработанных фото', 'Мини-видео включено', 'Консультация по образу'],
+    priceMiniFeatures: ['30 минут съёмки', '30 обработанных фото', 'Приватная галерея', 'Только Малага', '+€30 reels-видео'],
+    priceBasicFeatures: ['1 час съёмки', '100 обработанных фото', 'Приватная галерея', 'Любая локация', '+€30 reels-видео'],
+    pricePremiumFeatures: ['2 часа съёмки', '150 обработанных фото', 'Мини-видео включено', 'Приватная галерея', 'Консультация по образу'],
     priceCta: 'Забронировать', badgePopular: 'Самый популярный',
     testimonialsTitle: 'Что говорят клиенты',
     testi1: '«Это была не фотосессия. Это был лучший семейный вечер в Марбелье.»',
@@ -323,7 +343,7 @@ export const ui: Record<Lang, Locale> = {
   uk: {
     metaTitle: 'Марія Кокуліна | Фотограф в Малазі та Марбельї',
     metaDescription: 'Преміальний лайфстайл-фотограф у Малазі, Марбельї та Коста-дель-Соль. Сім\'ї, пари, весілля та особистий бренд. Українська, англійська, російська.',
-    navServices: 'Формати', navGallery: 'Галерея', navPlanner: 'Планувальник', navPricing: 'Ціни',
+    navServices: 'Формати', navGallery: 'Галерея', navAbout: 'Про Марію', navPlanner: 'Планувальник', navPricing: 'Ціни',
     bookNowTop: 'Забронювати', waTooltip: 'Забронювати',
     heroEyebrow: 'Малага · Марбелья · Коста-дель-Соль',
     heroTitle: 'Фото, які відчуваються', heroTitleEmphasis: 'як ваша історія',
@@ -342,7 +362,7 @@ export const ui: Record<Lang, Locale> = {
     expWeddingBody: 'Документальний + editorial стиль для весіль у Малазі та Марбельї.',
     expBrandTitle: 'Особистий бренд',
     expBrandBody: 'Контент для експертів, підприємців і готельних брендів преміум-сегмента.',
-    cardFromFamily: 'від €120', cardFromCouple: 'від €120', cardFromWedding: 'від €560', cardFromBrand: 'від €220',
+    cardFromFamily: 'від €110', cardFromCouple: 'від €110', cardFromWedding: 'від €560', cardFromBrand: 'від €200',
     journeyTitle: 'Як це працює',
     journeySubtitle: 'Від першого повідомлення до готової галереї — три прості кроки.',
     step1Title: 'Бронювання за 60 секунд',
@@ -351,9 +371,16 @@ export const ui: Record<Lang, Locale> = {
     step2Body: 'Розслабтесь і будьте собою. Марія веде атмосферу, час і місце для справжніх емоцій.',
     step3Title: 'Отримайте галерею',
     step3Body: 'Прев\'ю через 48 годин. Повна галерея через 3–10 днів у приватній онлайн-галереї.',
+    aboutTitle: 'Знайомтеся — Марія',
+    aboutSubtitle: 'Людина за об\'єктивом',
+    aboutBody: 'Я народилася в Україні і вже понад 15 років фотографую найважливіші моменти життя. У березні 2022 року я переїхала до Іспанії, знайшовши свій новий дім у сонячній Малазі — і відкрила для себе новий світ світла, кольору та історій.',
+    aboutBody2: 'Зйомка зі мною — це пригода і щасливий час з тими, кого ви любите. Без позування, без напруги. Тільки справжні емоції і знімки, які ви будете зберігати вічно.',
+    aboutStat1Label: 'сімей', aboutStat2Label: 'років', aboutStat3Label: 'бренди',
+    aboutCredentials: 'Комерційні зйомки для Freepik · Amazon · Etsy',
     galleryTitle: 'З об\'єктива',
     gallerySubtitle: 'Фрагменти останніх зйомок на Коста-дель-Соль.',
     galleryViewAll: 'Дивитися все портфоліо →',
+    galPortraits: 'Портрети · Малага',
     galFamily: 'Сім\'я · Малага', galCouple: 'Пара · Марбелья', galBrand: 'Бренд · Пуерто-Банус',
     galWedding: 'Весілля · Коста-дель-Соль', galFamily2: 'Сім\'я · Міхас', galCouple2: 'Пара · Пляж',
     plannerTitle: 'Планувальник зйомки',
@@ -368,9 +395,9 @@ export const ui: Record<Lang, Locale> = {
     pricingSubtitle: 'Чітка вартість і результат. Додаткові опції доступні після бронювання.',
     pricingNote: 'Весілля та комерційні зйомки — за запитом · Усі пакети включають підбір локації та гайд',
     priceMiniTitle: 'Міні', priceBasicTitle: 'Базовий', pricePremiumTitle: 'Преміум',
-    priceMiniFeatures: ['30 хвилин зйомки', '30 оброблених фото', 'Приватна галерея', 'Тільки Малага'],
-    priceBasicFeatures: ['60 хвилин зйомки', '100 оброблених фото', 'Приватна галерея', 'Будь-яка локація'],
-    pricePremiumFeatures: ['120 хвилин зйомки', '150 оброблених фото', 'Міні-відео включено', 'Консультація щодо образу'],
+    priceMiniFeatures: ['30 хвилин зйомки', '30 оброблених фото', 'Приватна галерея', 'Тільки Малага', '+€30 reels-відео'],
+    priceBasicFeatures: ['1 година зйомки', '100 оброблених фото', 'Приватна галерея', 'Будь-яка локація', '+€30 reels-відео'],
+    pricePremiumFeatures: ['2 години зйомки', '150 оброблених фото', 'Міні-відео включено', 'Приватна галерея', 'Консультація щодо образу'],
     priceCta: 'Забронювати', badgePopular: 'Найпопулярніший',
     testimonialsTitle: 'Що відчувають клієнти',
     testi1: '«Це була не фотосесія. Це був найкращий сімейний вечір у Марбельї.»',
@@ -437,7 +464,7 @@ export const ui: Record<Lang, Locale> = {
   es: {
     metaTitle: 'Maria Kokulina | Fotógrafa Lifestyle Málaga y Marbella',
     metaDescription: 'Fotógrafa lifestyle premium en Málaga, Marbella y Costa del Sol. Familias, parejas, bodas y marca personal en español, inglés y ruso.',
-    navServices: 'Servicios', navGallery: 'Galería', navPlanner: 'Planificador', navPricing: 'Precios',
+    navServices: 'Servicios', navGallery: 'Galería', navAbout: 'Sobre mí', navPlanner: 'Planificador', navPricing: 'Precios',
     bookNowTop: 'Reservar', waTooltip: 'Reservar',
     heroEyebrow: 'Málaga · Marbella · Costa del Sol',
     heroTitle: 'Fotos que sientes', heroTitleEmphasis: 'como tu historia',
@@ -456,7 +483,7 @@ export const ui: Record<Lang, Locale> = {
     expWeddingBody: 'Estilo documental + editorial para bodas de destino en Málaga y Marbella.',
     expBrandTitle: 'Marca personal',
     expBrandBody: 'Contenido visual para fundadores, expertos y marcas de hospitalidad que necesitan un posicionamiento de imagen premium.',
-    cardFromFamily: 'desde €120', cardFromCouple: 'desde €120', cardFromWedding: 'desde €560', cardFromBrand: 'desde €220',
+    cardFromFamily: 'desde €110', cardFromCouple: 'desde €110', cardFromWedding: 'desde €560', cardFromBrand: 'desde €200',
     journeyTitle: 'Tu camino',
     journeySubtitle: 'Del primer mensaje a la galería final en 3 sencillos pasos.',
     step1Title: 'Reserva en 60 segundos',
@@ -465,9 +492,16 @@ export const ui: Record<Lang, Locale> = {
     step2Body: 'Relájate y sé tú mismo. Maria guía el ambiente, el momento y la ubicación para capturar emociones reales.',
     step3Title: 'Recibe tu galería',
     step3Body: 'Vista previa en 48 horas. Galería editada completa en 3–10 días, entregada en una galería privada online.',
+    aboutTitle: 'Conoce a Maria',
+    aboutSubtitle: 'La persona detrás del objetivo',
+    aboutBody: 'Nací en Ucrania y llevo más de 15 años capturando los momentos más preciados de la vida. En marzo de 2022 emprendí el viaje a España, encontrando mi hogar en la calidez de Málaga — y descubriendo un mundo nuevo de luz, color e historias que contar.',
+    aboutBody2: 'Fotografiar conmigo es una aventura y un tiempo feliz con tus seres queridos — sin posados, sin rigidez. Solo emociones reales, conexiones auténticas e imágenes que atesorarás para siempre.',
+    aboutStat1Label: 'familias', aboutStat2Label: 'años', aboutStat3Label: 'marcas',
+    aboutCredentials: 'Trabajo comercial para Freepik · Amazon · Etsy',
     galleryTitle: 'Desde el objetivo',
     gallerySubtitle: 'Un vistazo a las sesiones recientes en Costa del Sol.',
     galleryViewAll: 'Ver portafolio completo →',
+    galPortraits: 'Retratos · Málaga',
     galFamily: 'Familia · Málaga', galCouple: 'Pareja · Marbella', galBrand: 'Marca · Puerto Banús',
     galWedding: 'Boda · Costa del Sol', galFamily2: 'Familia · Mijas', galCouple2: 'Pareja · Playa',
     plannerTitle: 'Planificador de sesión',
@@ -482,9 +516,9 @@ export const ui: Record<Lang, Locale> = {
     pricingSubtitle: 'Valor claro, resultados claros. Opciones de mejora disponibles tras la reserva.',
     pricingNote: 'Bodas y precios comerciales a consultar · Todos los paquetes incluyen selección de ubicación + guía de preparación',
     priceMiniTitle: 'Mini', priceBasicTitle: 'Básico', pricePremiumTitle: 'Premium',
-    priceMiniFeatures: ['30 min de sesión', '30 fotos editadas', 'Galería privada online', 'Zona de Málaga'],
-    priceBasicFeatures: ['60 min de sesión', '100 fotos editadas', 'Galería privada online', 'Cualquier ubicación'],
-    pricePremiumFeatures: ['120 min de sesión', '150 fotos editadas', 'Mini clip cinematográfico', 'Consulta de estilismo'],
+    priceMiniFeatures: ['30 min de sesión', '30 fotos editadas', 'Galería privada online', 'Zona de Málaga', '+€30 reel opcional'],
+    priceBasicFeatures: ['1 hora de sesión', '100 fotos editadas', 'Galería privada online', 'Cualquier ubicación', '+€30 reel opcional'],
+    pricePremiumFeatures: ['2 horas de sesión', '150 fotos editadas', 'Mini vídeo historia', 'Galería privada online', 'Consulta de estilismo'],
     priceCta: 'Reservar', badgePopular: 'Más popular',
     testimonialsTitle: 'Lo que sienten los clientes',
     testi1: '"No fue una sesión de fotos. Fue la mejor tarde familiar en Marbella."',
