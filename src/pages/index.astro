@@ -1,0 +1,20 @@
+---
+// Redirect to preferred language
+---
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Maria Kokulina Photography</title>
+    <script>
+      const saved = localStorage.getItem('mk-lang');
+      const browser = (navigator.language || '').slice(0, 2).toLowerCase();
+      const valid = ['en', 'ru', 'uk'];
+      const lang = valid.includes(saved ?? '') ? saved : valid.includes(browser) ? browser : 'en';
+      window.location.replace('/' + lang + '/');
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=/en/" />
+    </noscript>
+  </head>
+  <body></body>
+</html>

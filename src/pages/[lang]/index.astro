@@ -1,0 +1,888 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { ui, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'ru' } },
+    { params: { lang: 'uk' } },
+    { params: { lang: 'es' } },
+  ];
+}
+
+const lang = Astro.params.lang as Lang;
+const d = ui[lang];
+const WA = '34600459242';
+const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(d.defaultMessage)}`;
+
+const plannerPayload = {
+  types: d.types,
+  locations: d.locations,
+  timelines: d.timelines,
+  packageNames: d.packageNames,
+  resultTitle: d.plannerResultTitle,
+  resultBody: d.plannerResultBody,
+  buttonLabel: d.plannerButton,
+  defaultMessage: d.defaultMessage,
+  wa: WA,
+};
+
+const guidePayload = {
+  wa: WA,
+  title: d.guideTitle,
+  subtitle: d.guideSubtitle,
+  whenTitle: d.guideWhenTitle,
+  resultTitle: d.guideResultTitle,
+  resultCta: d.guideResultCta,
+  backLabel: d.guideBack,
+  ctaScarcity: d.ctaScarcity,
+  sessions: {
+    family: { label: d.guideFamily, emotion: d.guideFamilyEmotion, result: d.guideEmotionFamily,
+      photo: '/photos/portfolio/family2.jpg', waMsg: d.guideWaFamily, from: d.cardFromFamily },
+    couple: { label: d.guideCouple, emotion: d.guideCoupleEmotion, result: d.guideEmotionCouple,
+      photo: '/photos/portfolio/couple1.jpg', waMsg: d.guideWaCouple, from: d.cardFromCouple },
+    wedding: { label: d.guideWedding, emotion: d.guideWeddingEmotion, result: d.guideEmotionWedding,
+      photo: '/photos/portfolio/w5.jpg', waMsg: d.guideWaWedding, from: d.cardFromWedding },
+    brand: { label: d.guideBrand, emotion: d.guideBrandEmotion, result: d.guideEmotionBrand,
+      photo: '/photos/portfolio/w4.jpg', waMsg: d.guideWaBrand, from: d.cardFromBrand },
+  },
+  whenOptions: [
+    { value: 'soon', label: d.guideWhenSoon },
+    { value: 'next', label: d.guideWhenNext },
+    { value: 'later', label: d.guideLater },
+    { value: 'explore', label: d.guideExplore },
+  ],
+};
+
+const pricing = [
+  {
+    id: 'mini', title: d.priceMiniTitle, price: '€120',
+    features: d.priceMiniFeatures, featured: false,
+  },
+  {
+    id: 'basic', title: d.priceBasicTitle, price: '€220',
+    features: d.priceBasicFeatures, featured: true,
+  },
+  {
+    id: 'premium', title: d.pricePremiumTitle, price: '€320',
+    features: d.pricePremiumFeatures, featured: false,
+  },
+];
+
+const services = [
+  { title: d.expFamilyTitle, body: d.expFamilyBody, from: d.cardFromFamily, type: 'family' },
+  { title: d.expCoupleTitle, body: d.expCoupleBody, from: d.cardFromCouple, type: 'couple' },
+  { title: d.expWeddingTitle, body: d.expWeddingBody, from: d.cardFromWedding, type: 'wedding' },
+  { title: d.expBrandTitle, body: d.expBrandBody, from: d.cardFromBrand, type: 'brand' },
+];
+
+const gallery = [
+  { label: d.galFamily,  src: '/photos/portfolio/w3.jpg' },
+  { label: d.galCouple,  src: '/photos/portfolio/w4.jpg' },
+  { label: d.galBrand,   src: '/photos/portfolio/family2.jpg' },
+  { label: d.galWedding, src: '/photos/portfolio/w1.jpg' },
+  { label: d.galFamily2, src: '/photos/portfolio/w6.jpg' },
+  { label: d.galCouple2, src: '/photos/portfolio/w7.jpg' },
+];
+
+const testimonials = [
+  { quote: d.testi1, name: d.testi1Name, tag: d.testi1Tag, photo: '/photos/portfolio/family2.jpg' },
+  { quote: d.testi2, name: d.testi2Name, tag: d.testi2Tag, photo: '/photos/portfolio/couple1.jpg' },
+  { quote: d.testi3, name: d.testi3Name, tag: d.testi3Tag, photo: '/photos/portfolio/w4.jpg' },
+];
+
+const bullets = [
+  { title: d.diff1Title, body: d.diff1Body },
+  { title: d.diff2Title, body: d.diff2Body },
+  { title: d.diff3Title, body: d.diff3Body },
+  { title: d.diff4Title, body: d.diff4Body },
+];
+
+const faqs = [
+  { q: d.faq1Q, a: d.faq1A },
+  { q: d.faq2Q, a: d.faq2A },
+  { q: d.faq3Q, a: d.faq3A },
+  { q: d.faq4Q, a: d.faq4A },
+  { q: d.faq5Q, a: d.faq5A },
+];
+
+const steps = [
+  { n: '01', t: d.step1Title, b: d.step1Body },
+  { n: '02', t: d.step2Title, b: d.step2Body },
+  { n: '03', t: d.step3Title, b: d.step3Body },
+];
+
+const otherLangs = (['en', 'ru', 'uk', 'es'] as Lang[]).filter(l => l !== lang);
+const langLabels: Record<Lang, string> = { en: 'EN', ru: 'RU', uk: 'UA', es: 'ES' };
+
+const marqueeItems = lang === 'en'
+  ? ['Family Sessions', 'Couples & Proposals', 'Weddings', '47 ★★★★★ Reviews', 'Málaga · Marbella · Costa del Sol', '15+ Years Experience', 'EN · RU · UA', 'Personal Brand']
+  : lang === 'ru'
+  ? ['Семейные съёмки', 'Пары и предложения', 'Свадьбы', '47 отзывов ★★★★★', 'Малага · Марбелья · Коста-дель-Соль', '15+ лет опыта', 'RU · EN · UA', 'Личный бренд']
+  : lang === 'es'
+  ? ['Sesiones familiares', 'Parejas y propuestas', 'Bodas', '47 reseñas ★★★★★', 'Málaga · Marbella · Costa del Sol', '15+ años de experiencia', 'ES · EN · RU', 'Marca personal']
+  : ['Сімейні зйомки', 'Пари та освідчення', 'Весілля', '47 відгуків ★★★★★', 'Малага · Марбелья · Коста-дель-Соль', '15+ років досвіду', 'UA · EN · RU', 'Особистий бренд'];
+---
+
+<Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref}>
+
+  <!-- ── HEADER ── -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav">
+      <a class="brand" href={`/${lang}/`} aria-label="Maria Kokulina home">
+        Maria <em>Kokulina</em>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#services">{d.navServices}</a>
+        <a href="#gallery">{d.navGallery}</a>
+        <a href="#" onclick="bwOpen(); return false;">{d.navPlanner}</a>
+        <a href="#pricing">{d.navPricing}</a>
+      </nav>
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <span class="lang-btn active" aria-current="true">{langLabels[lang]}</span>
+          {otherLangs.map(l => (
+            <a class="lang-btn" href={`/${l}/`} hreflang={l}
+              onclick={`localStorage.setItem('mk-lang','${l}')`}>{langLabels[l]}</a>
+          ))}
+        </div>
+        <a class="btn btn-primary" href={waHref} target="_blank" rel="noopener">{d.bookNowTop}</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── HERO ── -->
+    <section class="hero" id="hero">
+      <div class="hero-bg">
+        <img src="/photos/portfolio/w2.jpg" alt="Maria Kokulina Photography" class="hero-parallax"/>
+        <div class="hero-vignette"></div>
+      </div>
+      <div class="hero-content">
+
+        <div class="hero-locations">
+          <span>Málaga</span><span class="hero-loc-sep">·</span>
+          <span>Marbella</span><span class="hero-loc-sep">·</span>
+          <span>Mijas</span><span class="hero-loc-sep">·</span>
+          <span>Costa del Sol</span>
+          <span class="hero-loc-sep">·</span>
+          <span class="hero-loc-dest">
+            {lang === 'en' ? '✈ Worldwide' : lang === 'ru' ? '✈ Весь мир' : lang === 'es' ? '✈ Destino a tu elección' : '✈ Весь світ'}
+          </span>
+        </div>
+
+        <h1 class="hero-name">Maria<br/><em>Kokulina</em></h1>
+        <p class="hero-sub">{lang === 'en' ? 'Lifestyle Photography' : lang === 'ru' ? 'Лайфстайл-фотография' : lang === 'es' ? 'Fotografía Lifestyle' : 'Лайфстайл-фотографія'}</p>
+
+        <div class="hero-thumbs" aria-label="Session types">
+          <button class="hero-thumb" onclick="galGoTo(0);document.getElementById('gallery-hall').scrollIntoView({behavior:'smooth'})">
+            <div class="hero-thumb-img" style="background-image:url('/photos/portfolio/family2.jpg')"></div>
+            <span>{lang === 'en' ? 'Family' : lang === 'ru' ? 'Семья' : lang === 'es' ? 'Familia' : "Сім'я"}</span>
+          </button>
+          <button class="hero-thumb" onclick="galGoTo(1);document.getElementById('gallery-hall').scrollIntoView({behavior:'smooth'})">
+            <div class="hero-thumb-img" style="background-image:url('/photos/portfolio/couple1.jpg');background-position:30% center"></div>
+            <span>{lang === 'en' ? 'Couples' : lang === 'ru' ? 'Пары' : lang === 'es' ? 'Parejas' : 'Пари'}</span>
+          </button>
+          <button class="hero-thumb" onclick="galGoTo(2);document.getElementById('gallery-hall').scrollIntoView({behavior:'smooth'})">
+            <div class="hero-thumb-img" style="background-image:url('/photos/portfolio/w5.jpg')"></div>
+            <span>{lang === 'en' ? 'Wedding' : lang === 'ru' ? 'Свадьба' : lang === 'es' ? 'Boda' : 'Весілля'}</span>
+          </button>
+          <button class="hero-thumb" onclick="galGoTo(3);document.getElementById('gallery-hall').scrollIntoView({behavior:'smooth'})">
+            <div class="hero-thumb-img" style="background-image:url('/photos/portfolio/w4.jpg')"></div>
+            <span>{lang === 'en' ? 'Brand' : lang === 'ru' ? 'Бренд' : lang === 'es' ? 'Marca' : 'Бренд'}</span>
+          </button>
+        </div>
+
+        <div class="hero-trust">
+          <div class="hero-trust-item">
+            <strong>47</strong>
+            <span>★★★★★</span>
+          </div>
+          <div class="hero-trust-sep"></div>
+          <div class="hero-trust-item">
+            <strong>15+</strong>
+            <span>{lang === 'en' ? 'years' : lang === 'ru' ? 'лет' : lang === 'es' ? 'años' : 'років'}</span>
+          </div>
+          <div class="hero-trust-sep"></div>
+          <div class="hero-trust-item">
+            <strong>€120</strong>
+            <span>{lang === 'en' ? 'from' : lang === 'ru' ? 'от' : lang === 'es' ? 'desde' : 'від'}</span>
+          </div>
+        </div>
+
+        <button class="hero-book-btn btn-magnetic" onclick="bkOpen()">
+          {lang === 'en' ? 'Book your session' : lang === 'ru' ? 'Забронировать съёмку' : lang === 'es' ? 'Reservar tu sesión' : 'Забронювати зйомку'}
+        </button>
+
+      </div>
+    </section>
+
+    <!-- ── GALLERY HALL ── -->
+    <section class="gal-hall" id="gallery-hall" aria-label="Gallery">
+
+      <!-- Room tabs -->
+      <nav class="gal-tabs" aria-label="Gallery rooms">
+        <button class="gal-tab active" data-i="0" onclick="galGoTo(0)">{lang === 'en' ? 'Family' : lang === 'ru' ? 'Семья' : lang === 'es' ? 'Familia' : "Сім'я"}</button>
+        <button class="gal-tab" data-i="1" onclick="galGoTo(1)">Love Story</button>
+        <button class="gal-tab" data-i="2" onclick="galGoTo(2)">{lang === 'en' ? 'Wedding' : lang === 'ru' ? 'Свадьба' : lang === 'es' ? 'Boda' : 'Весілля'}</button>
+        <button class="gal-tab" data-i="3" onclick="galGoTo(3)">{lang === 'en' ? 'Brand' : lang === 'ru' ? 'Бренд' : lang === 'es' ? 'Marca' : 'Бренд'}</button>
+        <button class="gal-tabs-book" onclick="bkOpen()">
+          {lang === 'en' ? 'Book now →' : lang === 'ru' ? 'Забронировать →' : lang === 'es' ? 'Reservar →' : 'Забронювати →'}
+        </button>
+      </nav>
+
+      <!-- Left nameplate — updates via JS when room changes -->
+      <div class="gal-nameplate" id="galNameplate">
+        <div class="gal-nameplate-num" id="galRoomNum">01</div>
+        <h2 class="gal-nameplate-title" id="galRoomTitle">
+          {lang === 'en' ? 'Family' : lang === 'ru' ? 'Семья' : lang === 'es' ? 'Familia' : "Сім'я"}
+        </h2>
+        <p class="gal-nameplate-sub" id="galRoomSub">
+          {lang === 'en' ? 'Before they grow up' : lang === 'ru' ? 'Пока они маленькие' : lang === 'es' ? 'Antes de que crezcan' : 'Поки вони маленькі'}
+        </p>
+        <span class="gal-nameplate-from" id="galRoomFrom">from €120</span>
+        <button class="gal-book-btn" id="galBookBtn" onclick="bkOpen('family')">
+          {lang === 'en' ? 'Book this session' : lang === 'ru' ? 'Забронировать' : lang === 'es' ? 'Reservar' : 'Забронювати'} →
+        </button>
+      </div>
+
+      <!-- Scrolling corridors -->
+      <div class="gal-corridors" id="galCorridors">
+
+        <div class="gal-corridor" data-i="0">
+          <div class="gal-frames">
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:66vh"><img src="/photos/portfolio/family2.jpg" alt="" loading="eager"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:80vh"><img src="/photos/portfolio/w6.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:56vh"><img src="/photos/portfolio/w7.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:72vh"><img src="/photos/portfolio/w3.jpg" alt="" loading="lazy"/></div>
+          </div>
+        </div>
+
+        <div class="gal-corridor" data-i="1">
+          <div class="gal-frames">
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:74vh"><img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:60vh"><img src="/photos/portfolio/w1.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:83vh"><img src="/photos/portfolio/w2.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:64vh"><img src="/photos/portfolio/w4.jpg" alt="" loading="lazy"/></div>
+          </div>
+        </div>
+
+        <div class="gal-corridor" data-i="2">
+          <div class="gal-frames">
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:78vh"><img src="/photos/portfolio/w5.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:62vh"><img src="/photos/portfolio/w1.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:86vh"><img src="/photos/portfolio/w2.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:58vh"><img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/></div>
+          </div>
+        </div>
+
+        <div class="gal-corridor" data-i="3">
+          <div class="gal-frames">
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:70vh"><img src="/photos/portfolio/w4.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:84vh"><img src="/photos/portfolio/w3.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:58vh"><img src="/photos/portfolio/w7.jpg" alt="" loading="lazy"/></div>
+            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:75vh"><img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Navigation arrows -->
+      <button class="gal-nav gal-nav-prev" id="galPrev" aria-label="Previous room">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="gal-nav gal-nav-next" id="galNext" aria-label="Next room">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+    </section>
+
+    <!-- ── LIGHTBOX ── -->
+    <div id="galLb" class="gal-lb" aria-hidden="true" role="dialog" aria-label="Photo viewer" onclick="galLbClose()">
+      <button class="gal-lb-close" onclick="event.stopPropagation();galLbClose()" aria-label="Close">✕</button>
+      <button class="gal-lb-prev" onclick="event.stopPropagation();galLbPrev()" aria-label="Previous">‹</button>
+      <button class="gal-lb-next" onclick="event.stopPropagation();galLbNext()" aria-label="Next">›</button>
+      <img class="gal-lb-img" id="galLbImg" src="" alt="" onclick="event.stopPropagation()"/>
+      <span class="gal-lb-counter" id="galLbCounter"></span>
+    </div>
+
+    <!-- ── MARQUEE STRIP ── -->
+    <div class="marquee-section" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-inner">
+          {marqueeItems.map((item, i) => (
+            <>
+              <span>{item}</span>
+              <span class="sep">✦</span>
+            </>
+          ))}
+          {marqueeItems.map((item, i) => (
+            <>
+              <span>{item}</span>
+              <span class="sep">✦</span>
+            </>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-inline-banner">
+      <p>{lang === 'en' ? 'Every moment deserves to be remembered.' : lang === 'ru' ? 'Каждый момент заслуживает памяти.' : lang === 'es' ? 'Cada momento merece ser recordado.' : 'Кожен момент заслуговує на пам\'ять.'}</p>
+      <button class="btn btn-primary btn-magnetic" onclick="bkOpen()">
+        {lang === 'en' ? 'Book your session →' : lang === 'ru' ? 'Забронировать съёмку →' : lang === 'es' ? 'Reservar tu sesión →' : 'Забронювати зйомку →'}
+      </button>
+    </div>
+
+    <!-- ── PRICING ── -->
+    <section class="section" id="pricing" style="background: var(--ivory-2);" aria-labelledby="pricingTitle">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="divider-gold"></div>
+          <h2 id="pricingTitle">{d.pricingTitle}</h2>
+          <p>{d.pricingSubtitle}</p>
+        </div>
+        <div class="cards pricing-cards">
+          {pricing.map((p, i) => (
+            <article class={`card card--pricing${p.featured ? ' card--featured' : ''} reveal`} style={`--i:${i}`}>
+              {p.featured && <div class="badge-popular">{d.badgePopular}</div>}
+              <h3>{p.title}</h3>
+              <p class="price">{p.price}</p>
+              <ul class="price-features">
+                {p.features.map(f => <li>{f}</li>)}
+              </ul>
+              <a class={`btn ${p.featured ? 'btn-primary' : 'btn-secondary'} btn-block`}
+                href={waHref} target="_blank" rel="noopener">{d.priceCta}</a>
+            </article>
+          ))}
+        </div>
+        <p class="pricing-note reveal">{d.pricingNote}</p>
+      </div>
+    </section>
+
+    <!-- ── TESTIMONIALS ── -->
+    <!-- ── TESTIMONIALS (editorial) ── -->
+    <section class="testi-section" aria-labelledby="testimonialsTitle">
+      <div class="testi-header reveal">
+        <div class="divider-gold"></div>
+        <h2 id="testimonialsTitle">{d.testimonialsTitle}</h2>
+        <div class="testi-aggregate">
+          <span class="testi-stars-big" aria-label="5 stars">★★★★★</span>
+          <span class="testi-count">47 sessions · 5.0</span>
+        </div>
+      </div>
+      <div class="testi-grid">
+        {testimonials.map((t, i) => (
+          <article class="testi-editorial reveal" style={`--i:${i}`}>
+            <div class="testi-ed-photo" style={`background-image:url('${t.photo}')`} aria-hidden="true"></div>
+            <div class="testi-ed-body">
+              <div class="testi-ed-mark" aria-hidden="true">"</div>
+              <p class="testi-ed-quote">{t.quote}</p>
+              <footer class="testi-ed-footer">
+                <span class="testi-ed-stars" aria-hidden="true">★★★★★</span>
+                <strong class="testi-ed-name">{t.name}</strong>
+                <span class="testi-ed-tag">{t.tag}</span>
+              </footer>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ── FAQ ── -->
+    <section class="section container faq" id="faq" aria-labelledby="faqTitle">
+      <div class="section-head reveal">
+        <div class="divider-gold"></div>
+        <h2 id="faqTitle">{d.faqTitle}</h2>
+      </div>
+      <div class="faq-list reveal">
+        {faqs.map(f => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- ── FINAL CTA ── -->
+    <section class="cta-final-section" aria-label="Final call to action">
+      <div class="cta-final-bg" aria-hidden="true">
+        <img src="/photos/portfolio/w5.jpg" alt="" loading="lazy" />
+      </div>
+      <div class="container cta-final-inner">
+        <h2 class="reveal">
+          {lang === 'en' ? <><em>Ready</em> for a session<br />people remember?</> : lang === 'ru' ? <><em>Готовы</em> к съёмке,<br />которую запомнят?</> : lang === 'es' ? <><em>¿Lista</em> para una sesión<br />que recordarán?</> : <><em>Готові</em> до зйомки,<br />яку запам'ятають?</>}
+        </h2>
+        <p class="reveal">{d.finalSubtitle}</p>
+        <div class="cta-final-actions reveal">
+          <a class="btn btn-primary btn-large" href={waHref} target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            {d.finalCta}
+          </a>
+          <a class="btn btn-ghost btn-large" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">
+            Instagram ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── BOOKING FLOW ── -->
+    <div id="bk" class="bk" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="bk-bg" id="bkBg"><img id="bkBgImg" src="" alt=""/><div class="bk-bg-ov"></div></div>
+      <div class="bk-topbar">
+        <span class="bk-brand">Maria <em>Kokulina</em></span>
+        <div class="bk-prog"><div class="bk-prog-fill" id="bkFill"></div></div>
+        <button class="bk-close" id="bkX" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="bk-trail" id="bkTrail"></div>
+      <div class="bk-main" id="bkMain"></div>
+      <div class="bk-thumbs" id="bkThumbs"></div>
+    </div>
+
+    <div class="bw-wrap" id="bwWrap" style="display:none">
+
+        <!-- STEP 1: Choose type -->
+        <div class="bw-s is-in" id="bwS1">
+          <div class="bw-s1-head">
+            <div class="bw-step-tag">01 / 04</div>
+            <h2>{lang === 'en' ? <Fragment>What are you <em>celebrating?</em></Fragment> : lang === 'ru' ? <Fragment>Что вы <em>отмечаете?</em></Fragment> : lang === 'es' ? <Fragment>¿Qué estás <em>celebrando?</em></Fragment> : <Fragment>Що ви <em>святкуєте?</em></Fragment>}</h2>
+            <p>{lang === 'en' ? 'Each story is unique. Yours starts here.' : lang === 'ru' ? 'Каждая история уникальна. Ваша начинается здесь.' : lang === 'es' ? 'Cada historia es única. La tuya empieza aquí.' : 'Кожна історія унікальна. Ваша починається тут.'}</p>
+          </div>
+          <div class="bw-s1-cards">
+            <button class="bw-tc" onclick="bwSelectType('family')">
+              <img src="/photos/portfolio/family2.jpg" alt="Family" loading="lazy"/>
+              <div class="bw-tc-body"><h3>{lang === 'en' ? 'Family' : lang === 'ru' ? 'Семья' : lang === 'es' ? 'Familia' : "Сім'я"}</h3><p>{lang === 'en' ? 'Before they grow up' : lang === 'ru' ? 'Пока они ещё маленькие' : lang === 'es' ? 'Antes de que crezcan' : 'Поки вони ще маленькі'}</p><span>from €120</span></div>
+            </button>
+            <button class="bw-tc" onclick="bwSelectType('couple')">
+              <img src="/photos/portfolio/couple1.jpg" alt="Couple" loading="lazy"/>
+              <div class="bw-tc-body"><h3>Love Story</h3><p>{lang === 'en' ? 'The way you look at each other' : lang === 'ru' ? 'Как вы смотрите друг на друга' : lang === 'es' ? 'La forma en que se miran' : 'Як ви дивитесь один на одного'}</p><span>from €120</span></div>
+            </button>
+            <button class="bw-tc" onclick="bwSelectType('wedding')">
+              <img src="/photos/portfolio/w5.jpg" alt="Wedding" loading="lazy"/>
+              <div class="bw-tc-body"><h3>{lang === 'en' ? 'Wedding' : lang === 'ru' ? 'Свадьба' : lang === 'es' ? 'Boda' : 'Весілля'}</h3><p>{lang === 'en' ? 'Your most beautiful day' : lang === 'ru' ? 'Самый красивый день' : lang === 'es' ? 'Tu día más hermoso' : 'Найкрасивіший день'}</p><span>from €560</span></div>
+            </button>
+            <button class="bw-tc" onclick="bwSelectType('brand')">
+              <img src="/photos/portfolio/w4.jpg" alt="Brand" loading="lazy"/>
+              <div class="bw-tc-body"><h3>{lang === 'en' ? 'Personal Brand' : lang === 'ru' ? 'Личный бренд' : lang === 'es' ? 'Marca personal' : 'Особистий бренд'}</h3><p>{lang === 'en' ? 'Your image, unforgettable' : lang === 'ru' ? 'Ваш образ, незабываемый' : lang === 'es' ? 'Tu imagen, inolvidable' : 'Ваш образ, незабутній'}</p><span>from €220</span></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: When + Examples -->
+        <div class="bw-s" id="bwS2">
+          <div class="bw-s2-split">
+            <div class="bw-s2-gallery" id="bwS2Gallery"></div>
+            <div class="bw-s2-form">
+              <div class="bw-step-tag">02 / 04</div>
+              <h2>{lang === 'en' ? <Fragment>When are you <em>thinking?</em></Fragment> : lang === 'ru' ? <Fragment>Когда вы <em>планируете?</em></Fragment> : lang === 'es' ? <Fragment>¿Cuándo lo estás <em>pensando?</em></Fragment> : <Fragment>Коли ви <em>плануєте?</em></Fragment>}</h2>
+              <div class="bw-when-opts" id="bwWhenOpts">
+                <button class="bw-opt" onclick="bwSelectWhen(this,'soon')"><strong>{lang === 'en' ? 'This month' : lang === 'ru' ? 'В этом месяце' : lang === 'es' ? 'Este mes' : 'Цього місяця'}</strong><span>{lang === 'en' ? "Let's make it happen" : lang === 'ru' ? 'Давайте организуем' : lang === 'es' ? 'Hagámoslo posible' : 'Давайте організуємо'}</span></button>
+                <button class="bw-opt" onclick="bwSelectWhen(this,'next')"><strong>{lang === 'en' ? 'Next month' : lang === 'ru' ? 'В следующем месяце' : lang === 'es' ? 'El próximo mes' : 'Наступного місяця'}</strong><span>{lang === 'en' ? 'Perfect timing to plan' : lang === 'ru' ? 'Отличное время' : lang === 'es' ? 'Momento perfecto' : 'Ідеальний час'}</span></button>
+                <button class="bw-opt" onclick="bwSelectWhen(this,'later')"><strong>{lang === 'en' ? 'In 2–3 months' : lang === 'ru' ? 'Через 2–3 месяца' : lang === 'es' ? 'En 2–3 meses' : 'Через 2–3 місяці'}</strong><span>{lang === 'en' ? 'Best availability' : lang === 'ru' ? 'Лучшая доступность' : lang === 'es' ? 'Mejor disponibilidad' : 'Краща доступність'}</span></button>
+                <button class="bw-opt" onclick="bwSelectWhen(this,'flex')"><strong>{lang === 'en' ? "I'm flexible" : lang === 'ru' ? 'Гибкие даты' : lang === 'es' ? 'Soy flexible' : 'Гнучкі дати'}</strong><span>{lang === 'en' ? 'Tell me what works best' : lang === 'ru' ? 'Предложите лучший вариант' : lang === 'es' ? 'Dime qué funciona mejor' : 'Запропонуйте найкращий варіант'}</span></button>
+              </div>
+              <button class="bw-back" onclick="bwBack()">{lang === 'en' ? '← Back' : lang === 'ru' ? '← Назад' : lang === 'es' ? '← Atrás' : '← Назад'}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Package + Price -->
+        <div class="bw-s" id="bwS3">
+          <div class="bw-s3-bg"><img id="bwS3Img" src="" alt="" loading="lazy"/></div>
+          <div class="bw-s3-panel">
+            <div class="bw-step-tag">03 / 04</div>
+            <h2>{lang === 'en' ? <Fragment>Build your <em>experience</em></Fragment> : lang === 'ru' ? <Fragment>Выберите <em>формат</em></Fragment> : lang === 'es' ? <Fragment>Elige tu <em>experiencia</em></Fragment> : <Fragment>Оберіть <em>формат</em></Fragment>}</h2>
+            <div class="bw-pkgs" id="bwPkgs"></div>
+            <button class="bw-back" onclick="bwBack()">{lang === 'en' ? '← Back' : lang === 'ru' ? '← Назад' : lang === 'es' ? '← Atrás' : '← Назад'}</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Summary + Book -->
+        <div class="bw-s" id="bwS4">
+          <div class="bw-s4-wrap">
+            <div class="bw-s4-photo"><img id="bwS4Img" src="" alt="" loading="lazy"/></div>
+            <div class="bw-s4-panel">
+              <div class="bw-step-tag">04 / 04</div>
+              <div class="bw-s4-check">✓</div>
+              <h2 id="bwS4Title">{lang === 'en' ? <Fragment>Your session is <em>ready</em></Fragment> : lang === 'ru' ? <Fragment>Ваша съёмка <em>готова</em></Fragment> : lang === 'es' ? <Fragment>Tu sesión está <em>lista</em></Fragment> : <Fragment>Ваша зйомка <em>готова</em></Fragment>}</h2>
+              <div class="bw-s4-summary" id="bwS4Summary"></div>
+              <p class="bw-scarcity">⚡ {lang === 'en' ? '4 spots remaining this month' : lang === 'ru' ? 'Осталось 4 места в этом месяце' : lang === 'es' ? 'Solo quedan 4 plazas este mes' : 'Залишилось 4 місця цього місяця'}</p>
+              <a class="bw-book-btn" id="bwBookBtn" href="#" target="_blank" rel="noopener">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                {lang === 'en' ? 'Reserve on WhatsApp' : lang === 'ru' ? 'Написать в WhatsApp' : lang === 'es' ? 'Reservar por WhatsApp' : 'Написати у WhatsApp'}
+              </a>
+              <button class="bw-back" onclick="bwBack()">{lang === 'en' ? '← Change selection' : lang === 'ru' ? '← Изменить выбор' : lang === 'es' ? '← Cambiar selección' : '← Змінити вибір'}</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script is:inline define:vars={{ bkWA: WA, bkLang: lang }}>
+  /* ── Gallery navigation ───────────────────────────────────── */
+  let galIdx = 0;
+  const GAL = [
+    { type:'family',  num:'01', title: bkLang==='en'?'Family':bkLang==='ru'?'Семья':bkLang==='es'?'Familia':"Сім'я",          sub: bkLang==='en'?'Before they grow up':bkLang==='ru'?'Пока они маленькие':bkLang==='es'?'Antes de que crezcan':'Поки вони маленькі',         from:'from €120'  },
+    { type:'couple',  num:'02', title:'Love Story',                                                                                sub: bkLang==='en'?'The way you look at each other':bkLang==='ru'?'Взгляды, которые говорят всё':bkLang==='es'?'La forma en que se miran':'Погляди, що говорять все', from:'from €120'  },
+    { type:'wedding', num:'03', title: bkLang==='en'?'Wedding':bkLang==='ru'?'Свадьба':bkLang==='es'?'Boda':'Весілля',          sub: bkLang==='en'?'Your most beautiful day':bkLang==='ru'?'Самый красивый день':bkLang==='es'?'Tu día más hermoso':'Найкрасивіший день',     from:'from €560'  },
+    { type:'brand',   num:'04', title: bkLang==='en'?'Personal Brand':bkLang==='ru'?'Личный бренд':bkLang==='es'?'Marca personal':'Особистий бренд', sub: bkLang==='en'?'Your image, unforgettable':bkLang==='ru'?'Ваш образ, незабываемый':bkLang==='es'?'Tu imagen, inolvidable':'Ваш образ, незабутній', from:'from €220' },
+  ];
+
+  function galGoTo(i) {
+    galIdx = Math.max(0, Math.min(3, i));
+    const c = document.getElementById('galCorridors');
+    if (c) c.style.transform = `translateX(-${galIdx * 100}vw)`;
+    document.querySelectorAll('.gal-dot').forEach((d,j) => d.classList.toggle('active', j===galIdx));
+    // Sync tabs
+    document.querySelectorAll('.gal-tab').forEach((t, idx) => t.classList.toggle('active', idx === galIdx));
+    const r = GAL[galIdx];
+    const np = document.getElementById('galNameplate');
+    if (np) {
+      np.classList.add('gal-nameplate--fade');
+      setTimeout(() => {
+        document.getElementById('galRoomNum').textContent = r.num;
+        document.getElementById('galRoomTitle').textContent = r.title;
+        document.getElementById('galRoomSub').textContent = r.sub;
+        document.getElementById('galRoomFrom').textContent = r.from;
+        document.getElementById('galBookBtn').onclick = () => bkOpen(r.type);
+        np.classList.remove('gal-nameplate--fade');
+      }, 220);
+    }
+  }
+
+  document.getElementById('galPrev')?.addEventListener('click', () => galGoTo(galIdx-1));
+  document.getElementById('galNext')?.addEventListener('click', () => galGoTo(galIdx+1));
+  document.querySelectorAll('.gal-dot').forEach(d => d.addEventListener('click', () => galGoTo(+d.dataset.i)));
+
+  // Keyboard navigation (lightbox takes priority, then booking, then gallery)
+  document.addEventListener('keydown', e => {
+    const lb = document.getElementById('galLb');
+    if (lb && lb.classList.contains('is-open')) {
+      if (e.key === 'Escape') { e.preventDefault(); galLbClose(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); galLbPrev(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); galLbNext(); }
+      return;
+    }
+    const bk = document.getElementById('bk');
+    if (bk?.classList.contains('is-open')) {
+      if (e.key === 'Escape') bkClose();
+      return;
+    }
+    const hall = document.getElementById('gallery-hall');
+    if (!hall) return;
+    const r = hall.getBoundingClientRect();
+    if (r.top > 100 || r.bottom < 100) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); galGoTo(galIdx-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); galGoTo(galIdx+1); }
+  });
+
+  // Touch swipe for corridor navigation
+  let _tx = 0, _tdx = 0;
+  document.getElementById('gallery-hall')?.addEventListener('touchstart', e => { _tx = e.touches[0].clientX; _tdx = 0; }, {passive:true});
+  document.getElementById('gallery-hall')?.addEventListener('touchmove', e => { _tdx = e.touches[0].clientX - _tx; }, {passive:true});
+  document.getElementById('gallery-hall')?.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - _tx;
+    if (Math.abs(dx) > 45) galGoTo(galIdx + (dx < 0 ? 1 : -1));
+  }, {passive:true});
+
+  // Frame click → lightbox (delegation from hall, bypasses scroll container)
+  document.getElementById('gallery-hall')?.addEventListener('click', e => {
+    // Ignore if this was a scroll drag (pointer moved >8px)
+    if (Math.abs(_tdx) > 8) return;
+    const frame = e.target.closest('.gal-frame');
+    if (frame) galLbOpen(frame);
+  });
+
+  /* ── Booking flow ─────────────────────────────────────────── */
+  const ROOMS = {
+    family: {
+      title: bkLang==='en'?'Family':bkLang==='ru'?'Семья':bkLang==='es'?'Familia':"Сім'я",
+      photos: ['/photos/portfolio/family2.jpg','/photos/portfolio/w6.jpg','/photos/portfolio/w7.jpg','/photos/portfolio/w3.jpg'],
+      moods: [
+        { id:'candid',   label: bkLang==='en'?'Laughter & real moments':bkLang==='ru'?'Смех и живые моменты':bkLang==='es'?'Risas y momentos reales':'Сміх і живі моменти' },
+        { id:'portrait', label: bkLang==='en'?'Timeless portraits':bkLang==='ru'?'Вечные портреты':bkLang==='es'?'Retratos atemporales':'Вічні портрети' },
+        { id:'kids',     label: bkLang==='en'?'Just the little ones':bkLang==='ru'?'Только дети':bkLang==='es'?'Solo los pequeños':'Тільки діти' },
+        { id:'whole',    label: bkLang==='en'?'Our whole family story':bkLang==='ru'?'Вся история семьи':bkLang==='es'?'Toda nuestra historia familiar':'Вся історія сім\'ї' },
+      ],
+      pkgs: [
+        { id:'mini',  name: bkLang==='en'?'Mini · 30 min':bkLang==='ru'?'Мини · 30 мин':bkLang==='es'?'Mini · 30 min':'Міні · 30 хв',       desc: bkLang==='en'?'10+ edited photos':bkLang==='es'?'10+ fotos editadas':'10+ фото', price:120 },
+        { id:'std',   name: bkLang==='en'?'Classic · 1 hour':bkLang==='ru'?'Классик · 1 ч':bkLang==='es'?'Clásico · 1 hora':'Класик · 1 год',   desc: bkLang==='en'?'25+ edited photos':bkLang==='es'?'25+ fotos editadas':'25+ фото', price:220 },
+        { id:'prem',  name: bkLang==='en'?'Story · 2 hours':bkLang==='ru'?'История · 2 ч':bkLang==='es'?'Historia · 2 horas':'Історія · 2 год',   desc: bkLang==='en'?'50+ photos + album':bkLang==='es'?'50+ fotos + álbum':'50+ фото + альбом', price:320 },
+      ],
+    },
+    couple: {
+      title: 'Love Story',
+      photos: ['/photos/portfolio/couple1.jpg','/photos/portfolio/w1.jpg','/photos/portfolio/w2.jpg','/photos/portfolio/w4.jpg'],
+      moods: [
+        { id:'golden',    label: bkLang==='en'?'Golden hour romance':bkLang==='ru'?'Романтика золотого часа':bkLang==='es'?'Romance de hora dorada':'Романтика золотої години' },
+        { id:'adventure', label: bkLang==='en'?'Adventure & nature':bkLang==='ru'?'Приключения на природе':bkLang==='es'?'Aventura y naturaleza':'Пригоди на природі' },
+        { id:'urban',     label: bkLang==='en'?'Urban editorial':bkLang==='ru'?'Городской стиль':bkLang==='es'?'Editorial urbano':'Міський стиль' },
+        { id:'emotion',   label: bkLang==='en'?'Pure emotion, close-up':bkLang==='ru'?'Чистые эмоции':bkLang==='es'?'Emoción pura, primer plano':'Чисті емоції' },
+      ],
+      pkgs: [
+        { id:'hour',  name: bkLang==='en'?'Golden Hour · 1 hr':bkLang==='ru'?'Золотой час · 1 ч':bkLang==='es'?'Hora dorada · 1 hr':'Золота година · 1 год', desc: bkLang==='en'?'20+ edited photos':bkLang==='es'?'20+ fotos editadas':'20+ фото', price:120 },
+        { id:'story', name: bkLang==='en'?'Love Story · 2 hr':bkLang==='ru'?'История любви · 2 ч':bkLang==='es'?'Love Story · 2 hr':'Історія кохання · 2 год', desc: bkLang==='en'?'35+ photos':bkLang==='es'?'35+ fotos':'35+ фото', price:220 },
+        { id:'day',   name: bkLang==='en'?'Full Day':bkLang==='ru'?'Весь день':bkLang==='es'?'Día completo':'Весь день',                    desc: bkLang==='en'?'60+ photos + video':bkLang==='es'?'60+ fotos + vídeo':'60+ фото + відео', price:380 },
+      ],
+    },
+    wedding: {
+      title: bkLang==='en'?'Wedding':bkLang==='ru'?'Свадьба':bkLang==='es'?'Boda':'Весілля',
+      photos: ['/photos/portfolio/w5.jpg','/photos/portfolio/w1.jpg','/photos/portfolio/w2.jpg','/photos/portfolio/couple1.jpg'],
+      moods: [
+        { id:'ceremony',   label: bkLang==='en'?'Ceremony only':bkLang==='ru'?'Только церемония':bkLang==='es'?'Solo la ceremonia':'Тільки церемонія' },
+        { id:'fullday',    label: bkLang==='en'?'Full wedding day':bkLang==='ru'?'Весь день свадьбы':bkLang==='es'?'Día completo de boda':'Весь день весілля' },
+        { id:'elopement',  label: bkLang==='en'?'Just the two of us':bkLang==='ru'?'Только мы двое':bkLang==='es'?'Solo nosotros dos':'Тільки ми двоє' },
+        { id:'editorial',  label: bkLang==='en'?'Editorial & luxury':bkLang==='ru'?'Editorial и люкс':bkLang==='es'?'Editorial y lujo':'Editorial і люкс' },
+      ],
+      pkgs: [
+        { id:'cer',  name: bkLang==='en'?'Ceremony · 3 hr':bkLang==='ru'?'Церемония · 3 ч':bkLang==='es'?'Ceremonia · 3 hr':'Церемонія · 3 год', desc: bkLang==='en'?'50+ photos':bkLang==='es'?'50+ fotos':'50+ фото', price:560 },
+        { id:'full', name: bkLang==='en'?'Full Day · 8 hr':bkLang==='ru'?'Весь день · 8 ч':bkLang==='es'?'Día completo · 8 hr':'Весь день · 8 год', desc: bkLang==='en'?'200+ photos':bkLang==='es'?'200+ fotos':'200+ фото', price:980 },
+        { id:'ed',   name: bkLang==='en'?'Editorial Package':bkLang==='ru'?'Editorial-пакет':bkLang==='es'?'Paquete editorial':'Editorial-пакет',   desc: bkLang==='en'?'Full day + album + video':bkLang==='es'?'Día completo + álbum + vídeo':'Весь день + альбом + відео', price:1400 },
+      ],
+    },
+    brand: {
+      title: bkLang==='en'?'Personal Brand':bkLang==='ru'?'Личный бренд':bkLang==='es'?'Marca personal':'Особистий бренд',
+      photos: ['/photos/portfolio/w4.jpg','/photos/portfolio/w3.jpg','/photos/portfolio/w7.jpg','/photos/portfolio/couple1.jpg'],
+      moods: [
+        { id:'headshots', label: bkLang==='en'?'Professional headshots':bkLang==='ru'?'Профессиональные портреты':bkLang==='es'?'Retratos profesionales':'Професійні портрети' },
+        { id:'lifestyle', label: bkLang==='en'?'Lifestyle & behind scenes':bkLang==='ru'?'Лайфстайл и бэкстейдж':bkLang==='es'?'Lifestyle y entre bastidores':'Лайфстайл і бекстейдж' },
+        { id:'editorial', label: bkLang==='en'?'Editorial / fashion':bkLang==='ru'?'Editorial / мода':bkLang==='es'?'Editorial / moda':'Editorial / мода' },
+        { id:'content',   label: bkLang==='en'?'Content creator kit':bkLang==='ru'?'Контент-кит':bkLang==='es'?'Kit para creadores':'Контент-кіт' },
+      ],
+      pkgs: [
+        { id:'s', name: bkLang==='en'?'Starter · 1 hr':bkLang==='ru'?'Старт · 1 ч':bkLang==='es'?'Inicio · 1 hr':'Старт · 1 год',           desc: bkLang==='en'?'20 content photos':bkLang==='es'?'20 fotos de contenido':'20 фото', price:220 },
+        { id:'m', name: bkLang==='en'?'Business · 2 hr':bkLang==='ru'?'Бизнес · 2 ч':bkLang==='es'?'Negocio · 2 hr':'Бізнес · 2 год',         desc: bkLang==='en'?'40 photos + story set':bkLang==='es'?'40 fotos + stories':'40 фото + сторіс', price:360 },
+        { id:'l', name: bkLang==='en'?'Full Brand Day':bkLang==='ru'?'Полный день бренда':bkLang==='es'?'Día completo de marca':'Повний день бренду', desc: bkLang==='en'?'80+ photos + video':bkLang==='es'?'80+ fotos + vídeo':'80+ фото + відео', price:560 },
+      ],
+    },
+  };
+
+  const WHEN_OPTS = [
+    { id:'month', icon:'🔥', label: bkLang==='en'?'This month':bkLang==='ru'?'В этом месяце':bkLang==='es'?'Este mes':'Цього місяця',    hint: bkLang==='en'?"Let's make it happen":bkLang==='ru'?'Давайте организуем':bkLang==='es'?'Hagámoslo posible':'Давайте організуємо' },
+    { id:'next',  icon:'🌙', label: bkLang==='en'?'Next month':bkLang==='ru'?'В следующем месяце':bkLang==='es'?'El próximo mes':'Наступного місяця', hint: bkLang==='en'?'Great timing to plan':bkLang==='ru'?'Отличное время':bkLang==='es'?'Momento perfecto':'Чудовий час' },
+    { id:'soon',  icon:'✨', label: bkLang==='en'?'In 2–3 months':bkLang==='ru'?'Через 2–3 месяца':bkLang==='es'?'En 2–3 meses':'Через 2–3 місяці', hint: bkLang==='en'?'Best availability':bkLang==='ru'?'Лучшая доступность':bkLang==='es'?'Mejor disponibilidad':'Найкраща доступність' },
+    { id:'flex',  icon:'💫', label: bkLang==='en'?"I'm flexible":bkLang==='ru'?'Гибко':bkLang==='es'?'Soy flexible':'Гнучко',               hint: bkLang==='en'?'We\'ll figure it out':bkLang==='ru'?'Разберёмся вместе':bkLang==='es'?'Lo decidimos juntos':'Разберемось разом' },
+  ];
+
+  const MOOD_ICONS = ['🌅','🌿','🏛','💫'];
+
+  let BK = { type:null, mood:null, when:null, pkg:null, pkgPrice:0, step:0 };
+
+  function bkOpen(type) {
+    BK = { type: type||null, mood:null, when:null, pkg:null, pkgPrice:0, step: type ? 1 : 0 };
+    const el = document.getElementById('bk');
+    el.removeAttribute('aria-hidden');
+    el.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    bkRender();
+  }
+
+  function bkClose() {
+    const el = document.getElementById('bk');
+    el.setAttribute('aria-hidden','true');
+    el.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  function bkBg(src) {
+    const img = document.getElementById('bkBgImg');
+    const bg = document.getElementById('bkBg');
+    if (!img || !bg) return;
+    if (src) { img.src = src; bg.style.opacity='1'; }
+    else bg.style.opacity='0';
+  }
+
+  function bkThumbs(photos) {
+    const el = document.getElementById('bkThumbs');
+    if (!el) return;
+    if (!photos.length) { el.style.display='none'; return; }
+    el.style.display='flex';
+    el.innerHTML = photos.map(s=>`<div class="bk-thumb"><img src="${s}" alt="" loading="lazy"/></div>`).join('');
+  }
+
+  function bkTrail() {
+    const el = document.getElementById('bkTrail');
+    if (!el) return;
+    const chips = [];
+    if (BK.type) chips.push(ROOMS[BK.type].title);
+    if (BK.mood) { const m=ROOMS[BK.type]?.moods.find(x=>x.id===BK.mood); if(m) chips.push(m.label); }
+    if (BK.when) { const w=WHEN_OPTS.find(x=>x.id===BK.when); if(w) chips.push(w.label); }
+    el.innerHTML = chips.map(c=>`<span class="bk-chip">${c}</span>`).join('');
+  }
+
+  function bkRender() {
+    const main = document.getElementById('bkMain');
+    const fill = document.getElementById('bkFill');
+    // 3 steps: 0=type, 1=package, 2=form
+    if (fill) fill.style.width = `${((BK.step + 1) / 3) * 100}%`;
+    bkTrail();
+
+    let html = '';
+    const L = (en, ru, uk, es) => bkLang === 'en' ? en : bkLang === 'ru' ? ru : bkLang === 'es' ? (es !== undefined ? es : en) : uk;
+    const back = `<button class="bk-back" onclick="bkBack()">← ${L('Back', 'Назад', 'Назад', 'Atrás')}</button>`;
+
+    if (BK.step === 0) {
+      html = `<div class="bk-qhead">
+        <h2>${L("What are we <em>creating</em> together?", "Что мы <em>создаём</em> вместе?", "Що ми <em>створюємо</em> разом?", "¿Qué <em>creamos</em> juntos?")}</h2>
+      </div>
+      <div class="bk-opts bk-opts--photo">
+        ${Object.entries(ROOMS).map(([t, r]) => `<button class="bk-photo-opt" onclick="bkPickType('${t}')" style="--op:url('${r.photos[0]}')"><span>${r.title}</span></button>`).join('')}
+      </div>`;
+      bkBg(''); bkThumbs([]);
+
+    } else if (BK.step === 1) {
+      const r = ROOMS[BK.type];
+      const popularIdx = Math.floor(r.pkgs.length / 2);
+      const popularLabel = L('Most popular', 'Популярный', 'Популярний', 'Más popular');
+      html = `<div class="bk-qhead">
+        <h2>${L("Choose your <em>experience</em>", "Выберите <em>формат</em>", "Оберіть <em>формат</em>", "Elige tu <em>experiencia</em>")}</h2>
+      </div>
+      <div class="bk-pkgs">
+        ${r.pkgs.map((p, i) => `<button class="bk-pkg${i === popularIdx ? ' is-popular' : ''}" onclick="bkPickPkg('${p.id}', ${p.price})" style="--di:${i}">
+          ${i === popularIdx ? `<span class="bk-pkg-badge">${popularLabel}</span>` : ''}
+          <div><div class="bk-pkg-name">${p.name}</div><div class="bk-pkg-desc">${p.desc}</div></div>
+          <div class="bk-pkg-price">€${p.price}</div>
+        </button>`).join('')}
+      </div>${back}`;
+      bkBg(r.photos[0]); bkThumbs(r.photos.slice(1));
+
+    } else if (BK.step === 2) {
+      const r = ROOMS[BK.type];
+      const p = r.pkgs.find(x => x.id === BK.pkg);
+      html = `<div class="bk-qhead">
+        <h2>${L("Let's make it <em>happen</em>", "Давайте воплотим <em>в жизнь</em>", "Давайте <em>зробимо це</em>", "Hagámoslo <em>realidad</em>")}</h2>
+      </div>
+      <div class="bk-summary">${r.title} · ${p?.name} · <strong>€${p?.price}</strong></div>
+      <form class="bk-form" id="bkForm" onsubmit="bkSubmit(event)">
+        <div class="bk-field"><label>${L('Your name', 'Ваше имя', "Ваше ім'я", 'Tu nombre')}</label><input type="text" name="bkName" required placeholder="Maria"/></div>
+        <div class="bk-field"><label>Email</label><input type="email" name="bkEmail" required placeholder="hello@example.com"/></div>
+        <div class="bk-field"><label>${L('Message (optional)', 'Сообщение (необязательно)', "Повідомлення (необов'язково)", 'Mensaje (opcional)')}</label><textarea name="bkMsg" rows="2" placeholder="${L('Any wishes?', 'Особые пожелания?', 'Особливі побажання?', '¿Algún deseo?')}"></textarea></div>
+        <button type="submit" class="bk-submit">${L('Send my request →', 'Отправить заявку →', 'Надіслати заявку →', 'Enviar mi solicitud →')}</button>
+      </form>${back}`;
+      bkBg(r.photos[1] || r.photos[0]); bkThumbs(r.photos);
+
+    } else {
+      html = `<div class="bk-success">
+        <div class="bk-success-check">✓</div>
+        <h2>${L('Request <em>sent!</em>', 'Заявка <em>отправлена!</em>', 'Заявку <em>надіслано!</em>', '¡Solicitud <em>enviada!</em>')}</h2>
+        <p>${L("I'll get back to you within 24 hours.", "Я отвечу в течение 24 часов.", "Я відповім протягом 24 годин.", "Me pondré en contacto contigo en 24 horas.")}</p>
+        <div class="bk-success-links">
+          <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">Instagram ↗</a>
+          <a href="https://wa.me/${bkWA}" target="_blank" rel="noopener">WhatsApp ↗</a>
+        </div>
+        <button class="bk-back" onclick="bkClose()">${L('Close', 'Закрыть', 'Закрити', 'Cerrar')}</button>
+      </div>`;
+      bkBg(''); bkThumbs([]);
+    }
+
+    main.style.opacity = '0'; main.style.transform = 'translateY(16px)';
+    main.innerHTML = html;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      main.style.transition = 'opacity 0.32s, transform 0.32s';
+      main.style.opacity = '1'; main.style.transform = 'translateY(0)';
+    }));
+  }
+
+  function bkPickType(t) { BK.type = t; BK.step = 1; bkRender(); }
+  function bkPickPkg(id, price) { BK.pkg = id; BK.pkgPrice = price; BK.step = 2; bkRender(); }
+  function bkBack() { if (BK.step > 0) { BK.step--; bkRender(); } else bkClose(); }
+
+  function bkSubmit(e) {
+    e.preventDefault();
+    const f=e.target;
+    const r=ROOMS[BK.type]; const p=r.pkgs.find(x=>x.id===BK.pkg); const w=WHEN_OPTS.find(x=>x.id===BK.when);
+    const msg=`Hi Maria! 📸 ${r.title} · ${p?.name} · ${w?.label} · €${p?.price}. Name: ${f.bkName.value}. Email: ${f.bkEmail.value}.${f.bkMsg.value?' Note: '+f.bkMsg.value:''}`;
+    window.open(`https://wa.me/${bkWA}?text=${encodeURIComponent(msg)}`,'_blank');
+    BK.step=5; bkRender();
+  }
+
+  // Compat aliases used by services list
+  function bwOpenFor(t) { bkOpen(t); }
+  function bwOpen() { bkOpen(null); }
+
+  document.getElementById('bkX')?.addEventListener('click', bkClose);
+
+  // ── Lightbox ──
+  let LB_IMGS = [], LB_IDX = 0;
+
+  function galLbOpen(frame) {
+    // Collect all frames from the currently visible corridor
+    const corridors = document.querySelectorAll('.gal-corridor');
+    const corridor = corridors[galIdx] || frame.closest('.gal-corridor');
+    if (!corridor) return;
+    const frames = Array.from(corridor.querySelectorAll('.gal-frame'));
+    LB_IMGS = frames.map(f => { const img = f.querySelector('img'); return img ? img.src : ''; }).filter(Boolean);
+    LB_IDX = Math.max(0, frames.indexOf(frame));
+    const lb = document.getElementById('galLb');
+    const lbImg = document.getElementById('galLbImg');
+    lbImg.src = LB_IMGS[LB_IDX];
+    galLbCounter();
+    lb.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function galLbClose() {
+    document.getElementById('galLb').classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  function galLbPrev() {
+    LB_IDX = (LB_IDX - 1 + LB_IMGS.length) % LB_IMGS.length;
+    document.getElementById('galLbImg').src = LB_IMGS[LB_IDX];
+    galLbCounter();
+  }
+
+  function galLbNext() {
+    LB_IDX = (LB_IDX + 1) % LB_IMGS.length;
+    document.getElementById('galLbImg').src = LB_IMGS[LB_IDX];
+    galLbCounter();
+  }
+
+  function galLbCounter() {
+    const el = document.getElementById('galLbCounter');
+    if (el) el.textContent = `${LB_IDX + 1} / ${LB_IMGS.length}`;
+  }
+
+  // Expose all onclick-called functions to global scope
+  // (define:vars wraps the script in an IIFE, so explicit window assignment is required)
+  window.galGoTo = galGoTo;
+  window.bkOpen = bkOpen;
+  window.bkClose = bkClose;
+  window.bkPickType = bkPickType;
+  window.bkPickPkg = bkPickPkg;
+  window.bkBack = bkBack;
+  window.bkSubmit = bkSubmit;
+  window.bwOpenFor = bwOpenFor;
+  window.bwOpen = bwOpen;
+  window.galLbOpen = galLbOpen;
+  window.galLbClose = galLbClose;
+  window.galLbPrev = galLbPrev;
+  window.galLbNext = galLbNext;
+
+</script>
+
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="footer-brand" href={`/${lang}/`}>Maria <em>Kokulina</em></a>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#services">{d.navServices}</a>
+        <a href="#gallery">{d.navGallery}</a>
+        <a href="#pricing">{d.navPricing}</a>
+        <a href={waHref} target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">Instagram</a>
+      </nav>
+      <span class="footer-meta">© <span id="year"></span> · {d.footerLocation}</span>
+    </div>
+  </footer>
+
+</Layout>
