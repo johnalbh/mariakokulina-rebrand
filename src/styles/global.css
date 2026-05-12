@@ -2294,6 +2294,155 @@ select:focus, input:focus { border-color: var(--gold); outline: none; }
   .bk-qhead h2 { font-size: 1.6rem; }
 }
 
+/* ── Before / After slider ────────────────────────────── */
+.ba-section {
+  background: var(--charcoal-2);
+  padding: clamp(4rem, 8vw, 7rem) 0 0;
+  overflow: hidden;
+}
+.ba-section .section-head { color: var(--ivory); padding-bottom: clamp(2rem, 4vw, 3rem); }
+.ba-section .section-head h2 { color: var(--ivory); }
+.ba-section .section-head p { color: rgba(248,244,238,0.55); }
+.ba-section .divider-gold { background: var(--gold-2); }
+
+.ba-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+/* Pair thumbnails */
+.ba-pairs {
+  display: flex;
+  gap: 0.6rem;
+}
+.ba-pair-btn {
+  width: 56px; height: 44px;
+  border: 2px solid rgba(191,144,96,0.2);
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  transition: border-color 0.2s, transform 0.2s;
+  opacity: 0.55;
+}
+.ba-pair-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ba-pair-btn.active, .ba-pair-btn:hover { border-color: var(--gold-2); opacity: 1; }
+.ba-pair-btn.active { transform: scale(1.08); }
+
+/* Main slider container */
+.ba-slider {
+  position: relative;
+  width: min(860px, 92vw);
+  cursor: col-resize;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ba-layer { position: relative; }
+.ba-after-layer { display: block; }
+.ba-before-layer {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 50% 0 0);
+}
+
+.ba-layer img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* The BEFORE image appears flat/raw via CSS filter */
+.ba-before-layer img {
+  filter: saturate(0.25) contrast(1.05) brightness(1.04);
+}
+
+.ba-label {
+  position: absolute;
+  top: 1rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.ba-label--after {
+  right: 1rem;
+  background: rgba(191,144,96,0.85);
+  color: var(--charcoal);
+}
+.ba-label--before {
+  left: 1rem;
+  background: rgba(28,24,16,0.75);
+  color: rgba(248,244,238,0.8);
+  border: 1px solid rgba(248,244,238,0.18);
+}
+
+/* Draggable divider */
+.ba-divider {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  cursor: col-resize;
+  touch-action: none;
+}
+.ba-divider-line {
+  flex: 1;
+  width: 2px;
+  background: rgba(255,255,255,0.85);
+  box-shadow: 0 0 8px rgba(0,0,0,0.4);
+}
+.ba-divider-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.35);
+  color: var(--charcoal);
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+.ba-divider:hover .ba-divider-btn, .ba-divider:active .ba-divider-btn { transform: scale(1.1); }
+
+.ba-hint {
+  position: absolute;
+  bottom: 1rem; left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  pointer-events: none;
+  transition: opacity 0.4s;
+  white-space: nowrap;
+}
+.ba-hint--hidden { opacity: 0; }
+
+@media (max-width: 600px) {
+  .ba-layer img { aspect-ratio: 3/4; }
+  .ba-divider-btn { width: 34px; height: 34px; }
+}
+
 /* ── About Maria section ───────────────────────────────── */
 .about-section {
   background: var(--charcoal);

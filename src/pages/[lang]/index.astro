@@ -351,6 +351,56 @@ const marqueeItems = lang === 'en'
       </button>
     </div>
 
+    <!-- ── BEFORE / AFTER ── -->
+    <section class="ba-section" id="edit" aria-label={d.baTitle}>
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="divider-gold"></div>
+          <h2>{d.baTitle}</h2>
+          <p>{d.baSubtitle}</p>
+        </div>
+      </div>
+      <div class="ba-stage reveal">
+        <!-- Photo pair selector -->
+        <div class="ba-pairs">
+          <button class="ba-pair-btn active" data-pair="0" aria-label="Pair 1">
+            <img src="/photos/portfolio/w5.jpg" alt="" loading="lazy"/>
+          </button>
+          <button class="ba-pair-btn" data-pair="1" aria-label="Pair 2">
+            <img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/>
+          </button>
+          <button class="ba-pair-btn" data-pair="2" aria-label="Pair 3">
+            <img src="/photos/portfolio/family2.jpg" alt="" loading="lazy"/>
+          </button>
+        </div>
+
+        <!-- Main slider -->
+        <div class="ba-slider" id="baSlider" aria-label={d.baDrag}>
+          <!-- AFTER layer (base) -->
+          <div class="ba-layer ba-after-layer">
+            <img id="baAfterImg" src="/photos/portfolio/w5.jpg" alt="After" draggable="false"/>
+            <span class="ba-label ba-label--after">{d.baAfter}</span>
+          </div>
+          <!-- BEFORE layer (clipped) -->
+          <div class="ba-layer ba-before-layer" id="baBeforeLayer">
+            <img id="baBeforeImg" src="/photos/portfolio/w5.jpg" alt="Before" draggable="false"/>
+            <span class="ba-label ba-label--before">{d.baBefore}</span>
+          </div>
+          <!-- Divider handle -->
+          <div class="ba-divider" id="baDivider">
+            <div class="ba-divider-line"></div>
+            <div class="ba-divider-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3l-5 9 5 9M16 3l5 9-5 9"/>
+              </svg>
+            </div>
+            <div class="ba-divider-line"></div>
+          </div>
+          <p class="ba-hint">{d.baDrag}</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ── ABOUT MARIA ── -->
     <section class="about-section" id="about" aria-labelledby="aboutTitle">
       <div class="about-inner">
@@ -925,6 +975,86 @@ const marqueeItems = lang === 'en'
   window.galLbClose = galLbClose;
   window.galLbPrev = galLbPrev;
   window.galLbNext = galLbNext;
+
+  /* ── Before / After slider ─────────────────────────── */
+  (function() {
+    const slider   = document.getElementById('baSlider');
+    const divider  = document.getElementById('baDivider');
+    const before   = document.getElementById('baBeforeLayer');
+    const hint     = slider && slider.querySelector('.ba-hint');
+    if (!slider || !divider || !before) return;
+
+    const BA_PHOTOS = [
+      '/photos/portfolio/w5.jpg',
+      '/photos/portfolio/couple1.jpg',
+      '/photos/portfolio/family2.jpg',
+    ];
+
+    let pos = 50;  // percentage
+    let dragging = false;
+    let animated = false;
+
+    function setPos(pct) {
+      pos = Math.max(2, Math.min(98, pct));
+      before.style.clipPath = `inset(0 ${100 - pos}% 0 0)`;
+      divider.style.left = pos + '%';
+    }
+
+    setPos(50);
+
+    // Auto-reveal animation on scroll enter
+    const baObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting || animated) return;
+        animated = true;
+        baObs.disconnect();
+        // sweep: 50 → 25 → 75 → 50
+        const frames = [50, 45, 35, 25, 30, 40, 55, 70, 75, 68, 58, 50];
+        frames.forEach((f, i) => setTimeout(() => setPos(f), i * 90));
+        if (hint) setTimeout(() => hint.classList.add('ba-hint--hidden'), 1200);
+      });
+    }, { threshold: 0.3 });
+    baObs.observe(slider);
+
+    // Mouse drag
+    function getPercent(e) {
+      const r = slider.getBoundingClientRect();
+      return ((e.clientX - r.left) / r.width) * 100;
+    }
+    divider.addEventListener('mousedown', () => { dragging = true; });
+    slider.addEventListener('mousemove', e => { if (dragging) { setPos(getPercent(e)); if (hint) hint.classList.add('ba-hint--hidden'); } });
+    window.addEventListener('mouseup', () => { dragging = false; });
+
+    // Touch drag
+    divider.addEventListener('touchstart', e => { dragging = true; e.preventDefault(); }, { passive: false });
+    slider.addEventListener('touchmove', e => {
+      if (!dragging) return;
+      const r = slider.getBoundingClientRect();
+      setPos(((e.touches[0].clientX - r.left) / r.width) * 100);
+      if (hint) hint.classList.add('ba-hint--hidden');
+    }, { passive: true });
+    window.addEventListener('touchend', () => { dragging = false; });
+
+    // Click on slider to jump
+    slider.addEventListener('click', e => {
+      if (e.target.closest('#baDivider')) return;
+      setPos(getPercent(e));
+      if (hint) hint.classList.add('ba-hint--hidden');
+    });
+
+    // Pair selector
+    document.querySelectorAll('.ba-pair-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const src = BA_PHOTOS[+this.dataset.pair];
+        document.getElementById('baAfterImg').src = src;
+        document.getElementById('baBeforeImg').src = src;
+        document.querySelectorAll('.ba-pair-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        setPos(50);
+        animated = false;
+      });
+    });
+  })();
 
 </script>
 

@@ -35,6 +35,9 @@ export interface Locale {
   aboutBody: string; aboutBody2: string;
   aboutStat1Label: string; aboutStat2Label: string; aboutStat3Label: string;
   aboutCredentials: string;
+  // Before/After
+  baTitle: string; baSubtitle: string;
+  baBefore: string; baAfter: string; baDrag: string;
   // Gallery
   galleryTitle: string; gallerySubtitle: string; galleryViewAll: string;
   galPortraits: string;
@@ -135,6 +138,8 @@ export const ui: Record<Lang, Locale> = {
     aboutBody2: 'Shooting with me is an adventure and joyful time with your loved ones — no posing, no stiffness. Just real emotions, real connections, and images you will treasure for ever.',
     aboutStat1Label: 'families', aboutStat2Label: 'years', aboutStat3Label: 'brands',
     aboutCredentials: 'Commercial work for Freepik · Amazon · Etsy',
+    baTitle: 'The Edit', baSubtitle: 'Warm, cinematic, timeless — see how a session is transformed.',
+    baBefore: 'BEFORE', baAfter: 'AFTER', baDrag: 'Drag to reveal',
     galleryTitle: 'From the Lens',
     gallerySubtitle: 'A glimpse of recent sessions across Costa del Sol.',
     galleryViewAll: 'View Full Portfolio →',
@@ -256,6 +261,8 @@ export const ui: Record<Lang, Locale> = {
     aboutBody2: 'Съёмка со мной — это приключение и счастливое время с теми, кого вы любите. Без позирования, без напряжения. Только настоящие эмоции и снимки, которые вы будете хранить вечно.',
     aboutStat1Label: 'семей', aboutStat2Label: 'лет', aboutStat3Label: 'бренда',
     aboutCredentials: 'Коммерческие съёмки для Freepik · Amazon · Etsy',
+    baTitle: 'Редактура', baSubtitle: 'Тёплый, кинематографичный, вне времени — видите разницу?',
+    baBefore: 'ДО', baAfter: 'ПОСЛЕ', baDrag: 'Перетащите',
     galleryTitle: 'Из объектива',
     gallerySubtitle: 'Фрагменты последних сессий на Коста-дель-Соль.',
     galleryViewAll: 'Смотреть всё портфолио →',
@@ -377,6 +384,8 @@ export const ui: Record<Lang, Locale> = {
     aboutBody2: 'Зйомка зі мною — це пригода і щасливий час з тими, кого ви любите. Без позування, без напруги. Тільки справжні емоції і знімки, які ви будете зберігати вічно.',
     aboutStat1Label: 'сімей', aboutStat2Label: 'років', aboutStat3Label: 'бренди',
     aboutCredentials: 'Комерційні зйомки для Freepik · Amazon · Etsy',
+    baTitle: 'Редагування', baSubtitle: 'Теплий, кінематографічний, поза часом — відчуйте різницю.',
+    baBefore: 'ДО', baAfter: 'ПІСЛЯ', baDrag: 'Перетягніть',
     galleryTitle: 'З об\'єктива',
     gallerySubtitle: 'Фрагменти останніх зйомок на Коста-дель-Соль.',
     galleryViewAll: 'Дивитися все портфоліо →',
@@ -498,6 +507,8 @@ export const ui: Record<Lang, Locale> = {
     aboutBody2: 'Fotografiar conmigo es una aventura y un tiempo feliz con tus seres queridos — sin posados, sin rigidez. Solo emociones reales, conexiones auténticas e imágenes que atesorarás para siempre.',
     aboutStat1Label: 'familias', aboutStat2Label: 'años', aboutStat3Label: 'marcas',
     aboutCredentials: 'Trabajo comercial para Freepik · Amazon · Etsy',
+    baTitle: 'La Edición', baSubtitle: 'Cálida, cinematográfica, atemporal — ve la transformación.',
+    baBefore: 'ANTES', baAfter: 'DESPUÉS', baDrag: 'Desliza para revelar',
     galleryTitle: 'Desde el objetivo',
     gallerySubtitle: 'Un vistazo a las sesiones recientes en Costa del Sol.',
     galleryViewAll: 'Ver portafolio completo →',
