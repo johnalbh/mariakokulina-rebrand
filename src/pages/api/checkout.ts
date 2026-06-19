@@ -21,7 +21,12 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const bookingId = await saveBooking({ session, client, answers: body.answers ?? {} });
-    const origin = new URL(request.url).origin;
+    // On Vercel, request.url has an internal host — derive the public origin from headers.
+    const fwdHost = request.headers.get('x-forwarded-host');
+    const fwdProto = request.headers.get('x-forwarded-proto') ?? 'https';
+    const origin =
+      request.headers.get('origin') ||
+      (fwdHost ? `${fwdProto}://${fwdHost}` : new URL(request.url).origin);
     const url = await createDepositCheckout({
       session,
       lang: body.lang ?? 'es',
