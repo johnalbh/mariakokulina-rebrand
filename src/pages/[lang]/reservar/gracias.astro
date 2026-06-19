@@ -1,0 +1,28 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'es' } }, { params: { lang: 'ru' } }, { params: { lang: 'uk' } }];
+}
+
+const lang = Astro.params.lang as 'es' | 'en' | 'ru' | 'uk';
+const WA = '34600459242';
+const waHref = `https://wa.me/${WA}`;
+const C = {
+  es: { t: '¡Reserva confirmada!', b: 'Tu señal se ha registrado y tu fecha está asegurada. Te enviaré un email con todos los detalles. ¡Nos vemos pronto!', cta: 'Volver al inicio' },
+  en: { t: 'Booking confirmed!', b: "Your deposit is registered and your date is secured. I'll email you all the details. See you soon!", cta: 'Back to home' },
+  ru: { t: 'Бронирование подтверждено!', b: 'Предоплата получена, дата закреплена. Все детали пришлю на email. До скорой встречи!', cta: 'На главную' },
+  uk: { t: 'Бронювання підтверджено!', b: 'Завдаток отримано, дату закріплено. Усі деталі надішлю на email. До зустрічі!', cta: 'На головну' },
+}[lang];
+---
+
+<Layout lang={lang} title={C.t} description={C.b} waHref={waHref}>
+  <main style="min-height: 88vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: var(--ivory);">
+    <div style="max-width: 440px;">
+      <div style="width:68px; height:68px; margin:0 auto 1.2rem; border-radius:50%; background:var(--rose-cta); color:#fff; display:flex; align-items:center; justify-content:center; font-size:2rem;">✓</div>
+      <h1 style="font-family:'Cormorant Garamond',serif; font-weight:500; font-size:clamp(2rem,7vw,2.6rem); color:var(--charcoal); margin:0 0 0.8rem;">{C.t}</h1>
+      <p style="color:var(--warm-mid); margin:0 0 1.8rem; line-height:1.6;">{C.b}</p>
+      <a href={`/${lang}/`} class="btn btn-primary">{C.cta}</a>
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,30 @@
+/* Booking flow — mobile-first, reuses the site's design tokens (ivory + rosé CTA) */
+.bk2-wrap { max-width: 440px; margin: 0 auto; padding: 1.5rem 1.1rem 4rem; }
+.bk2-h { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 6vw, 2.4rem); font-weight: 500; line-height: 1.1; margin: 0 0 0.3rem; color: var(--charcoal); }
+.bk2-sub { color: var(--warm-mid); font-size: 0.95rem; margin: 0 0 1.4rem; }
+.bk2-steps { display: flex; gap: 0.4rem; margin-bottom: 1.4rem; }
+.bk2-step { flex: 1; height: 3px; border-radius: 2px; background: var(--ivory-3); transition: background 0.3s; }
+.bk2-step.is-on { background: var(--rose-cta); }
+.bk2-cards { display: flex; flex-direction: column; gap: 0.8rem; }
+.bk2-card { display: flex; gap: 0.9rem; align-items: center; text-align: left; padding: 0.7rem; border: 1px solid var(--line); border-radius: 14px; background: var(--white); cursor: pointer; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; font: inherit; }
+.bk2-card:hover { border-color: var(--rose-cta); transform: translateY(-2px); box-shadow: 0 12px 30px -18px rgba(28,24,16,0.3); }
+.bk2-card img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+.bk2-card-body { flex: 1; min-width: 0; }
+.bk2-card-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--charcoal); }
+.bk2-card-meta { color: var(--warm-mid); font-size: 0.82rem; margin: 0.15rem 0; line-height: 1.35; }
+.bk2-card-price { color: var(--rose-deep); font-weight: 600; font-size: 0.9rem; }
+.bk2-badge { display: inline-block; background: var(--rose-soft); color: var(--rose-deep); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.15rem 0.5rem; border-radius: 999px; margin-top: 0.35rem; }
+.bk2-field { margin-bottom: 0.85rem; }
+.bk2-field label { display: block; font-size: 0.78rem; color: var(--warm-mid); margin-bottom: 0.3rem; letter-spacing: 0.02em; }
+.bk2-field input, .bk2-field select, .bk2-field textarea { width: 100%; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 0.95rem; background: var(--white); color: var(--charcoal); box-sizing: border-box; }
+.bk2-field input:focus, .bk2-field select:focus, .bk2-field textarea:focus { outline: none; border-color: var(--rose-cta); }
+.bk2-summary { background: var(--ivory-2); border-radius: 12px; padding: 1rem 1.1rem; margin: 1.2rem 0; }
+.bk2-summary-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; padding: 0.25rem 0; color: var(--charcoal); }
+.bk2-summary-row.muted { color: var(--warm-mid); }
+.bk2-summary-row.total { font-weight: 700; border-top: 1px solid var(--line); margin-top: 0.4rem; padding-top: 0.5rem; }
+.bk2-btn { width: 100%; padding: 0.95rem; border: none; border-radius: 12px; background: var(--rose-cta); color: #fff; font: inherit; font-weight: 600; font-size: 0.98rem; cursor: pointer; transition: background 0.2s; }
+.bk2-btn:hover { background: var(--rose-cta-hover); }
+.bk2-btn:disabled { opacity: 0.6; cursor: wait; }
+.bk2-back { background: none; border: none; color: var(--warm-mid); font: inherit; font-size: 0.85rem; cursor: pointer; padding: 0.2rem 0 0.8rem; }
+.bk2-badges { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 1rem; color: var(--warm-mid); font-size: 0.75rem; }
+.bk2-err { color: #b3261e; font-size: 0.85rem; margin-top: 0.6rem; text-align: center; }
