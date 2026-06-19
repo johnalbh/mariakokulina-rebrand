@@ -71,10 +71,11 @@ const pricing = [
 ];
 
 const services = [
-  { title: d.expFamilyTitle, body: d.expFamilyBody, from: d.cardFromFamily, type: 'family' },
-  { title: d.expCoupleTitle, body: d.expCoupleBody, from: d.cardFromCouple, type: 'couple' },
-  { title: d.expWeddingTitle, body: d.expWeddingBody, from: d.cardFromWedding, type: 'wedding' },
-  { title: d.expBrandTitle, body: d.expBrandBody, from: d.cardFromBrand, type: 'brand' },
+  { title: d.expWeddingTitle, body: d.expWeddingBody, from: d.cardFromWedding, photo: '/photos/portfolio/w5.jpg', alt: 'Destination wedding photography in Marbella, Costa del Sol' },
+  { title: d.expTouristTitle, body: d.expTouristBody, from: d.cardFromTourist, photo: '/photos/portfolio/w2.jpg', alt: 'Vacation photoshoot in Málaga old town' },
+  { title: d.expCoupleTitle, body: d.expCoupleBody, from: d.cardFromCouple, photo: '/photos/portfolio/couple1.jpg', alt: 'Couple photoshoot at sunset on the Costa del Sol' },
+  { title: d.expFamilyTitle, body: d.expFamilyBody, from: d.cardFromFamily, photo: '/photos/portfolio/family2.jpg', alt: 'Family photo session in Málaga' },
+  { title: d.expBrandTitle, body: d.expBrandBody, from: d.cardFromBrand, photo: '/photos/portfolio/w4.jpg', alt: 'Personal brand photoshoot in Puerto Banús, Marbella' },
 ];
 
 const gallery = [
@@ -84,6 +85,48 @@ const gallery = [
   { label: d.galWedding, src: '/photos/portfolio/w1.jpg' },
   { label: d.galFamily2, src: '/photos/portfolio/w6.jpg' },
   { label: d.galCouple2, src: '/photos/portfolio/w7.jpg' },
+];
+
+// Localized alt labels for gallery images (image SEO + a11y)
+const galAlt: Record<string, Record<string, string>> = {
+  en: { portrait: 'Portrait photography', family: 'Family photoshoot', couple: 'Couple photoshoot', wedding: 'Wedding photography', brand: 'Personal brand photoshoot' },
+  es: { portrait: 'Fotografía de retrato', family: 'Sesión familiar', couple: 'Sesión de pareja', wedding: 'Fotografía de boda', brand: 'Sesión de marca personal' },
+  ru: { portrait: 'Портретная съёмка', family: 'Семейная фотосессия', couple: 'Съёмка пары', wedding: 'Свадебная фотография', brand: 'Съёмка личного бренда' },
+  uk: { portrait: 'Портретна зйомка', family: 'Сімейна фотосесія', couple: 'Зйомка пари', wedding: 'Весільна фотографія', brand: 'Зйомка особистого бренду' },
+};
+const ga = galAlt[lang] ?? galAlt.en;
+
+const galCorridors = [
+  { cat: 'portrait', frames: [
+    { src: 'portrait1.jpg', fh: 75, eager: true, loc: 'Málaga' },
+    { src: 'portrait2.jpg', fh: 62, loc: 'Costa del Sol' },
+    { src: 'family1.jpg', fh: 84, loc: 'Málaga' },
+    { src: 'w3.jpg', fh: 68, loc: 'Costa del Sol' },
+  ] },
+  { cat: 'family', frames: [
+    { src: 'family2.jpg', fh: 66, loc: 'Marbella' },
+    { src: 'w6.jpg', fh: 80, loc: 'Mijas' },
+    { src: 'w7.jpg', fh: 56, loc: 'Costa del Sol' },
+    { src: 'family1.jpg', fh: 72, loc: 'Málaga' },
+  ] },
+  { cat: 'couple', frames: [
+    { src: 'couple1.jpg', fh: 74, loc: 'Marbella' },
+    { src: 'w1.jpg', fh: 60, loc: 'Costa del Sol' },
+    { src: 'w2.jpg', fh: 83, loc: 'Málaga' },
+    { src: 'w4.jpg', fh: 64, loc: 'Marbella' },
+  ] },
+  { cat: 'wedding', frames: [
+    { src: 'w5.jpg', fh: 78, loc: 'Marbella' },
+    { src: 'w1.jpg', fh: 62, loc: 'Costa del Sol' },
+    { src: 'w2.jpg', fh: 86, loc: 'Málaga' },
+    { src: 'couple1.jpg', fh: 58, loc: 'Marbella' },
+  ] },
+  { cat: 'brand', frames: [
+    { src: 'w4.jpg', fh: 70, loc: 'Puerto Banús' },
+    { src: 'w3.jpg', fh: 84, loc: 'Costa del Sol' },
+    { src: 'w7.jpg', fh: 58, loc: 'Costa del Sol' },
+    { src: 'couple1.jpg', fh: 75, loc: 'Marbella' },
+  ] },
 ];
 
 const testimonials = [
@@ -106,6 +149,16 @@ const faqs = [
   { q: d.faq4Q, a: d.faq4A },
   { q: d.faq5Q, a: d.faq5A },
 ];
+
+const faqSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+});
 
 const steps = [
   { n: '01', t: d.step1Title, b: d.step1Body },
@@ -135,7 +188,7 @@ const marqueeItems = lang === 'en'
       </a>
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#services">{d.navServices}</a>
-        <a href="#gallery">{d.navGallery}</a>
+        <a href="#gallery-hall">{d.navGallery}</a>
         <a href="#about">{d.navAbout}</a>
         <a href="#" onclick="bwOpen(); return false;">{d.navPlanner}</a>
         <a href="#pricing">{d.navPricing}</a>
@@ -158,7 +211,7 @@ const marqueeItems = lang === 'en'
     <!-- ── HERO ── -->
     <section class="hero" id="hero">
       <div class="hero-bg">
-        <img src="/photos/portfolio/w2.jpg" alt="Maria Kokulina Photography" class="hero-parallax"/>
+        <img src="/photos/portfolio/w2.jpg" alt="Wedding and vacation photographer in Málaga and Marbella — Maria Kokulina" class="hero-parallax"/>
         <div class="hero-vignette"></div>
       </div>
       <div class="hero-content">
@@ -174,8 +227,8 @@ const marqueeItems = lang === 'en'
           </span>
         </div>
 
-        <h1 class="hero-name">Maria<br/><em>Kokulina</em></h1>
-        <p class="hero-sub">{lang === 'en' ? 'Lifestyle Photography' : lang === 'ru' ? 'Лайфстайл-фотография' : lang === 'es' ? 'Fotografía Lifestyle' : 'Лайфстайл-фотографія'}</p>
+        <p class="hero-name">Maria<br/><em>Kokulina</em></p>
+        <h1 class="hero-sub">{lang === 'en' ? 'Weddings · Couples · Vacation Shoots · Málaga & Marbella' : lang === 'ru' ? 'Свадьбы · Пары · Путешествия · Малага и Марбелья' : lang === 'es' ? 'Bodas · Parejas · Viajes · Málaga y Marbella' : 'Весілля · Пари · Подорожі · Малага та Марбелья'}</h1>
 
         <div class="hero-thumbs" aria-label="Session types">
           <button class="hero-thumb" onclick="galGoTo(0);document.getElementById('gallery-hall').scrollIntoView({behavior:'smooth'})">
@@ -252,57 +305,17 @@ const marqueeItems = lang === 'en'
 
       <!-- Scrolling corridors -->
       <div class="gal-corridors" id="galCorridors">
-
-        <!-- 0: Portraits -->
-        <div class="gal-corridor" data-i="0">
-          <div class="gal-frames">
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:75vh"><img src="/photos/portfolio/portrait1.jpg" alt="" loading="eager"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:62vh"><img src="/photos/portfolio/portrait2.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:84vh"><img src="/photos/portfolio/family1.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:68vh"><img src="/photos/portfolio/w3.jpg" alt="" loading="lazy"/></div>
+        {galCorridors.map((room, ci) => (
+          <div class="gal-corridor" data-i={ci}>
+            <div class="gal-frames">
+              {room.frames.map((f) => (
+                <div class="gal-frame" onclick="galLbOpen(this)" style={`--fh:${f.fh}vh`}>
+                  <img src={`/photos/portfolio/${f.src}`} alt={`${ga[room.cat]} — ${f.loc}`} loading={f.eager ? 'eager' : 'lazy'}/>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-
-        <!-- 1: Family -->
-        <div class="gal-corridor" data-i="1">
-          <div class="gal-frames">
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:66vh"><img src="/photos/portfolio/family2.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:80vh"><img src="/photos/portfolio/w6.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:56vh"><img src="/photos/portfolio/w7.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:72vh"><img src="/photos/portfolio/family1.jpg" alt="" loading="lazy"/></div>
-          </div>
-        </div>
-
-        <!-- 2: Love Story -->
-        <div class="gal-corridor" data-i="2">
-          <div class="gal-frames">
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:74vh"><img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:60vh"><img src="/photos/portfolio/w1.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:83vh"><img src="/photos/portfolio/w2.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:64vh"><img src="/photos/portfolio/w4.jpg" alt="" loading="lazy"/></div>
-          </div>
-        </div>
-
-        <!-- 3: Wedding -->
-        <div class="gal-corridor" data-i="3">
-          <div class="gal-frames">
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:78vh"><img src="/photos/portfolio/w5.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:62vh"><img src="/photos/portfolio/w1.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:86vh"><img src="/photos/portfolio/w2.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:58vh"><img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/></div>
-          </div>
-        </div>
-
-        <!-- 4: Brand -->
-        <div class="gal-corridor" data-i="4">
-          <div class="gal-frames">
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:70vh"><img src="/photos/portfolio/w4.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:84vh"><img src="/photos/portfolio/w3.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:58vh"><img src="/photos/portfolio/w7.jpg" alt="" loading="lazy"/></div>
-            <div class="gal-frame" onclick="galLbOpen(this)" style="--fh:75vh"><img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/></div>
-          </div>
-        </div>
-
+        ))}
       </div>
 
       <!-- Navigation arrows -->
@@ -350,6 +363,32 @@ const marqueeItems = lang === 'en'
         {lang === 'en' ? 'Book your session →' : lang === 'ru' ? 'Забронировать съёмку →' : lang === 'es' ? 'Reservar tu sesión →' : 'Забронювати зйомку →'}
       </button>
     </div>
+
+    <!-- ── SERVICES / EXPERIENCES ── -->
+    <section class="section container" id="services" aria-labelledby="servicesTitle">
+      <div class="section-head reveal">
+        <div class="divider-gold"></div>
+        <h2 id="servicesTitle">{d.experiencesTitle}</h2>
+        <p>{d.experiencesSubtitle}</p>
+      </div>
+      <div class="services-grid">
+        {services.map((s, i) => (
+          <article class="svc-card reveal" style={`--i:${i}`}>
+            <div class="svc-card-photo">
+              <img src={s.photo} alt={s.alt} loading="lazy"/>
+            </div>
+            <div class="svc-card-body">
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+              <div class="svc-card-foot">
+                <span class="svc-card-from">{s.from}</span>
+                <a class="svc-card-cta" href={waHref} target="_blank" rel="noopener">{d.priceCta} →</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
 
     <!-- ── BEFORE / AFTER ── -->
     <section class="ba-section" id="edit" aria-label={d.baTitle}>
@@ -407,7 +446,7 @@ const marqueeItems = lang === 'en'
         <div class="about-photo-col reveal">
           <div class="about-photo-wrap">
             <div class="about-photo-frame">
-            <img src="/photos/portfolio/portrait1.jpg" alt="Maria Kokulina" loading="lazy"/>
+            <img src="/photos/portfolio/portrait1.jpg" alt="Maria Kokulina, wedding and vacation photographer based in Málaga" loading="lazy"/>
             <a class="about-ig-badge" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener" aria-label="Instagram">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
               @mariakokulina
@@ -513,6 +552,7 @@ const marqueeItems = lang === 'en'
           </details>
         ))}
       </div>
+      <script type="application/ld+json" set:html={faqSchema} />
     </section>
 
     <!-- ── FINAL CTA ── -->
@@ -1066,7 +1106,7 @@ const marqueeItems = lang === 'en'
       <a class="footer-brand" href={`/${lang}/`}>Maria <em>Kokulina</em></a>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="#services">{d.navServices}</a>
-        <a href="#gallery">{d.navGallery}</a>
+        <a href="#gallery-hall">{d.navGallery}</a>
         <a href="#pricing">{d.navPricing}</a>
         <a href={waHref} target="_blank" rel="noopener">WhatsApp</a>
         <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">Instagram</a>

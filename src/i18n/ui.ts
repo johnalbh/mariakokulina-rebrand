@@ -24,7 +24,8 @@ export interface Locale {
   expCoupleTitle: string; expCoupleBody: string;
   expWeddingTitle: string; expWeddingBody: string;
   expBrandTitle: string; expBrandBody: string;
-  cardFromFamily: string; cardFromCouple: string; cardFromWedding: string; cardFromBrand: string;
+  expTouristTitle: string; expTouristBody: string;
+  cardFromFamily: string; cardFromCouple: string; cardFromWedding: string; cardFromBrand: string; cardFromTourist: string;
   // Journey
   journeyTitle: string; journeySubtitle: string;
   step1Title: string; step1Body: string;
@@ -102,8 +103,8 @@ export interface Locale {
 
 export const ui: Record<Lang, Locale> = {
   en: {
-    metaTitle: 'Maria Kokulina | Lifestyle Photographer Malaga & Marbella',
-    metaDescription: 'Luxury lifestyle photographer in Malaga, Marbella and Costa del Sol. Family, couple, wedding and personal brand sessions in English, Russian and Ukrainian.',
+    metaTitle: 'Wedding & Vacation Photographer in Málaga | Maria Kokulina',
+    metaDescription: 'Premium wedding, couple and vacation photographer in Málaga, Marbella and Costa del Sol. Sneak peek of your photos in 48h · EN · ES · RU · UA.',
     navServices: 'Services', navGallery: 'Gallery', navAbout: 'About', navPlanner: 'Planner', navPricing: 'Pricing',
     bookNowTop: 'Book Now', waTooltip: 'Book Now',
     heroEyebrow: 'Malaga · Marbella · Costa del Sol',
@@ -120,10 +121,12 @@ export const ui: Record<Lang, Locale> = {
     expCoupleTitle: 'Couple & Proposal Story',
     expCoupleBody: 'From surprise proposals to anniversary shoots, with cinematic direction and sunset timing.',
     expWeddingTitle: 'Wedding Editorial',
-    expWeddingBody: 'Documentary + editorial style for destination weddings in Malaga and Marbella.',
+    expWeddingBody: 'Full-day documentary + editorial coverage for destination weddings in Málaga and Marbella. Engagement session and fine-art album available.',
+    expTouristTitle: 'Vacation Photoshoot',
+    expTouristBody: 'Visiting Málaga? Capture your trip in the old town, on the beach or at a hidden viewpoint — a short, fun session with your photos in 48h, before you fly home.',
     expBrandTitle: 'Personal Brand',
     expBrandBody: 'Visual content for founders, experts and hospitality brands who need premium image positioning.',
-    cardFromFamily: 'from €110', cardFromCouple: 'from €110', cardFromWedding: 'from €560', cardFromBrand: 'from €200',
+    cardFromFamily: 'from €110', cardFromCouple: 'from €110', cardFromWedding: 'from €560', cardFromBrand: 'from €200', cardFromTourist: 'from €110',
     journeyTitle: 'Your Journey',
     journeySubtitle: 'From first message to final gallery in 3 simple steps.',
     step1Title: 'Book in 60 Seconds',
@@ -181,7 +184,7 @@ export const ui: Record<Lang, Locale> = {
     faq4Q: 'Do you shoot outside Malaga and Marbella?', faq4A: 'Yes, I cover all of Costa del Sol including Mijas, Benalmádena and Nerja, and can travel for destination shoots.',
     faq5Q: 'What if it rains?', faq5A: 'We reschedule at no cost. Spain has 300+ sunny days a year, but your session is always protected.',
     finalTitle: 'Ready for a Session People Remember?',
-    finalSubtitle: 'Tap below and send your booking request now.',
+    finalSubtitle: 'Your most important day, photographed in the language of your emotions — and in your own. ES · EN · RU · UA.',
     finalCta: 'Start on WhatsApp',
     footerLocation: 'Malaga · Marbella · Costa del Sol',
     defaultMessage: 'Hi Maria! I would like to book a photoshoot in Costa del Sol. Could you share available dates?',
@@ -225,8 +228,8 @@ export const ui: Record<Lang, Locale> = {
   },
 
   ru: {
-    metaTitle: 'Мария Кокулина | Фотограф в Малаге и Марбелье',
-    metaDescription: 'Премиальный лайфстайл-фотограф в Малаге, Марбелье и Коста-дель-Соль. Семьи, пары, свадьбы и личный бренд. Русский, английский, украинский.',
+    metaTitle: 'Свадебный фотограф в Малаге и Марбелье | Мария Кокулина',
+    metaDescription: 'Премиальный фотограф в Малаге, Марбелье и на Коста-дель-Соль: свадьбы, пары и фотосессии для путешественников. Превью за 48 ч · RU · EN · ES · UA.',
     navServices: 'Форматы', navGallery: 'Галерея', navAbout: 'О Марии', navPlanner: 'Планировщик', navPricing: 'Цены',
     bookNowTop: 'Забронировать', waTooltip: 'Забронировать',
     heroEyebrow: 'Малага · Марбелья · Коста-дель-Соль',
@@ -243,10 +246,12 @@ export const ui: Record<Lang, Locale> = {
     expCoupleTitle: 'Love Story и предложение',
     expCoupleBody: 'От сюрприз-предложения до годовщины — с кинематографичной режиссурой и светом заката.',
     expWeddingTitle: 'Свадебный editorial',
-    expWeddingBody: 'Документальный + editorial стиль для свадеб в Малаге и Марбелье.',
+    expWeddingBody: 'Документальная + editorial съёмка полного дня для свадеб в Малаге и Марбелье. Доступны love story и премиальный альбом.',
+    expTouristTitle: 'Фотосессия в путешествии',
+    expTouristBody: 'Приехали в Малагу? Запечатлейте поездку в старом городе, на пляже или на скрытой смотровой площадке — короткая лёгкая съёмка, а фото за 48 часов, ещё до отъезда.',
     expBrandTitle: 'Личный бренд',
     expBrandBody: 'Контент для экспертов, предпринимателей и отелей, которым нужен премиальный визуальный образ.',
-    cardFromFamily: 'от €110', cardFromCouple: 'от €110', cardFromWedding: 'от €560', cardFromBrand: 'от €200',
+    cardFromFamily: 'от €110', cardFromCouple: 'от €110', cardFromWedding: 'от €560', cardFromBrand: 'от €200', cardFromTourist: 'от €110',
     journeyTitle: 'Как это работает',
     journeySubtitle: 'От первого сообщения до готовой галереи — три простых шага.',
     step1Title: 'Бронь за 60 секунд',
@@ -304,7 +309,7 @@ export const ui: Record<Lang, Locale> = {
     faq4Q: 'Снимаете за пределами Малаги и Марбельи?', faq4A: 'Да, работаю по всему Коста-дель-Соль: Михас, Бенальмадена, Нерха и выездные съёмки.',
     faq5Q: 'Что будет, если дождь?', faq5A: 'Переносим без доплат. В Испании 300+ солнечных дней, но ваша съёмка всегда защищена.',
     finalTitle: 'Готовы к съёмке, которую запомнят?',
-    finalSubtitle: 'Нажмите кнопку и отправьте запрос прямо сейчас.',
+    finalSubtitle: 'Ваш самый важный день — на языке ваших эмоций и на вашем родном. RU · EN · ES · UA.',
     finalCta: 'Начать в WhatsApp',
     footerLocation: 'Малага · Марбелья · Коста-дель-Соль',
     defaultMessage: 'Привет, Мария! Хочу забронировать фотосессию на Коста-дель-Соль. Подскажите свободные даты, пожалуйста.',
@@ -348,8 +353,8 @@ export const ui: Record<Lang, Locale> = {
   },
 
   uk: {
-    metaTitle: 'Марія Кокуліна | Фотограф в Малазі та Марбельї',
-    metaDescription: 'Преміальний лайфстайл-фотограф у Малазі, Марбельї та Коста-дель-Соль. Сім\'ї, пари, весілля та особистий бренд. Українська, англійська, російська.',
+    metaTitle: 'Весільний фотограф у Малазі та Марбельї | Марія Кокуліна',
+    metaDescription: 'Преміальний фотограф у Малазі, Марбельї та на Коста-дель-Соль: весілля, пари та фотосесії для мандрівників. Прев\'ю за 48 год · UA · EN · ES · RU.',
     navServices: 'Формати', navGallery: 'Галерея', navAbout: 'Про Марію', navPlanner: 'Планувальник', navPricing: 'Ціни',
     bookNowTop: 'Забронювати', waTooltip: 'Забронювати',
     heroEyebrow: 'Малага · Марбелья · Коста-дель-Соль',
@@ -366,10 +371,12 @@ export const ui: Record<Lang, Locale> = {
     expCoupleTitle: 'Love Story та освідчення',
     expCoupleBody: 'Від сюрприз-освідчення до річниці — з кінематографічним підходом і світлом заходу сонця.',
     expWeddingTitle: 'Весільний editorial',
-    expWeddingBody: 'Документальний + editorial стиль для весіль у Малазі та Марбельї.',
+    expWeddingBody: 'Документальна + editorial зйомка повного дня для весіль у Малазі та Марбельї. Доступні love story та преміальний альбом.',
+    expTouristTitle: 'Фотосесія у подорожі',
+    expTouristBody: 'Завітали до Малаги? Збережіть свою подорож у старому місті, на пляжі чи на прихованому оглядовому майданчику — коротка легка зйомка, а фото за 48 годин, ще до від’їзду.',
     expBrandTitle: 'Особистий бренд',
     expBrandBody: 'Контент для експертів, підприємців і готельних брендів преміум-сегмента.',
-    cardFromFamily: 'від €110', cardFromCouple: 'від €110', cardFromWedding: 'від €560', cardFromBrand: 'від €200',
+    cardFromFamily: 'від €110', cardFromCouple: 'від €110', cardFromWedding: 'від €560', cardFromBrand: 'від €200', cardFromTourist: 'від €110',
     journeyTitle: 'Як це працює',
     journeySubtitle: 'Від першого повідомлення до готової галереї — три прості кроки.',
     step1Title: 'Бронювання за 60 секунд',
@@ -427,7 +434,7 @@ export const ui: Record<Lang, Locale> = {
     faq4Q: 'Знімаєте за межами Малаги та Марбельї?', faq4A: 'Так, охоплюю весь Коста-дель-Соль: Міхас, Бенальмадена, Нерха та виїзні зйомки.',
     faq5Q: 'Що буде, якщо дощ?', faq5A: 'Переносимо без доплат. В Іспанії 300+ сонячних днів, але ваша зйомка завжди захищена.',
     finalTitle: 'Готові до зйомки, яку запам\'ятають?',
-    finalSubtitle: 'Натисніть кнопку та надішліть запит прямо зараз.',
+    finalSubtitle: 'Ваш найважливіший день — мовою ваших емоцій і вашою рідною. UA · EN · ES · RU.',
     finalCta: 'Почати у WhatsApp',
     footerLocation: 'Малага · Марбелья · Коста-дель-Соль',
     defaultMessage: 'Привіт, Маріє! Хочу забронювати фотосесію на Коста-дель-Соль. Підкажіть, будь ласка, вільні дати.',
@@ -471,8 +478,8 @@ export const ui: Record<Lang, Locale> = {
   },
 
   es: {
-    metaTitle: 'Maria Kokulina | Fotógrafa Lifestyle Málaga y Marbella',
-    metaDescription: 'Fotógrafa lifestyle premium en Málaga, Marbella y Costa del Sol. Familias, parejas, bodas y marca personal en español, inglés y ruso.',
+    metaTitle: 'Fotógrafa de Bodas y Viajes en Málaga | Maria Kokulina',
+    metaDescription: 'Fotógrafa premium en Málaga, Marbella y Costa del Sol: bodas, parejas y sesiones para viajeros. Vista previa de tus fotos en 48h · ES · EN · RU · UA.',
     navServices: 'Servicios', navGallery: 'Galería', navAbout: 'Sobre mí', navPlanner: 'Planificador', navPricing: 'Precios',
     bookNowTop: 'Reservar', waTooltip: 'Reservar',
     heroEyebrow: 'Málaga · Marbella · Costa del Sol',
@@ -489,10 +496,12 @@ export const ui: Record<Lang, Locale> = {
     expCoupleTitle: 'Historia de amor y propuesta',
     expCoupleBody: 'Desde propuestas sorpresa hasta aniversarios, con dirección cinematográfica y luz del atardecer.',
     expWeddingTitle: 'Editorial de boda',
-    expWeddingBody: 'Estilo documental + editorial para bodas de destino en Málaga y Marbella.',
+    expWeddingBody: 'Cobertura documental + editorial de día completo para bodas de destino en Málaga y Marbella. Sesión de pareja y álbum fine-art disponibles.',
+    expTouristTitle: 'Sesión de viaje',
+    expTouristBody: '¿De visita en Málaga? Captura tu viaje en el casco histórico, en la playa o en un mirador escondido — una sesión corta y divertida con tus fotos en 48h, antes de volver a casa.',
     expBrandTitle: 'Marca personal',
     expBrandBody: 'Contenido visual para fundadores, expertos y marcas de hospitalidad que necesitan un posicionamiento de imagen premium.',
-    cardFromFamily: 'desde €110', cardFromCouple: 'desde €110', cardFromWedding: 'desde €560', cardFromBrand: 'desde €200',
+    cardFromFamily: 'desde €110', cardFromCouple: 'desde €110', cardFromWedding: 'desde €560', cardFromBrand: 'desde €200', cardFromTourist: 'desde €110',
     journeyTitle: 'Tu camino',
     journeySubtitle: 'Del primer mensaje a la galería final en 3 sencillos pasos.',
     step1Title: 'Reserva en 60 segundos',
@@ -550,7 +559,7 @@ export const ui: Record<Lang, Locale> = {
     faq4Q: '¿Trabajas fuera de Málaga y Marbella?', faq4A: 'Sí, cubro toda la Costa del Sol incluyendo Mijas, Benalmádena y Nerja, y puedo viajar para sesiones de destino.',
     faq5Q: '¿Qué pasa si llueve?', faq5A: 'Reprogramamos sin coste adicional. España tiene más de 300 días soleados al año, pero tu sesión siempre está protegida.',
     finalTitle: '¿Lista para una sesión que recordarán?',
-    finalSubtitle: 'Toca el botón y envía tu solicitud ahora.',
+    finalSubtitle: 'Tu día más importante, fotografiado en el idioma de tus emociones — y en el tuyo. ES · EN · RU · UA.',
     finalCta: 'Empezar en WhatsApp',
     footerLocation: 'Málaga · Marbella · Costa del Sol',
     defaultMessage: '¡Hola Maria! Me gustaría reservar una sesión de fotos en Costa del Sol. ¿Podrías compartir las fechas disponibles?',

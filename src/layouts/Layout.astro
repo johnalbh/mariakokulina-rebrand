@@ -11,16 +11,36 @@ export interface Props {
 const { lang, title, description, waHref } = Astro.props;
 const base = 'https://mariakokulina.com';
 const canonical = lang === 'en' ? `${base}/en/` : `${base}/${lang}/`;
+const ogImage = `${base}/photos/portfolio/w2.jpg`;
+
+const ogLocaleMap: Record<string, string> = { en: 'en_GB', es: 'es_ES', ru: 'ru_RU', uk: 'uk_UA' };
+const ogLocale = ogLocaleMap[lang] ?? 'en_GB';
+const ogLocaleAlternates = Object.values(ogLocaleMap).filter((l) => l !== ogLocale);
 
 const schema = JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
+  '@type': ['LocalBusiness', 'ProfessionalService'],
+  '@id': `${base}/#business`,
   name: 'Maria Kokulina Photography',
-  description: 'Luxury lifestyle photographer in Malaga, Marbella and Costa del Sol',
-  areaServed: ['Malaga', 'Marbella', 'Costa del Sol', 'Mijas'],
+  description: 'Wedding, couple and vacation photographer in Málaga, Marbella and Costa del Sol.',
+  image: ogImage,
+  url: `${base}/`,
   telephone: '+34600459242',
-  url: 'https://mariakokulina.com/',
-  priceRange: '€120–€320',
+  priceRange: '€110–€560',
+  areaServed: ['Málaga', 'Marbella', 'Mijas', 'Benalmádena', 'Nerja', 'Costa del Sol'],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Málaga',
+    addressRegion: 'Andalucía',
+    addressCountry: 'ES',
+  },
+  knowsLanguage: ['es', 'en', 'ru', 'uk'],
+  founder: {
+    '@type': 'Person',
+    name: 'Maria Kokulina',
+    jobTitle: 'Photographer',
+    sameAs: 'https://www.instagram.com/mariakokulina/',
+  },
   aggregateRating: { '@type': 'AggregateRating', ratingValue: '5', reviewCount: '47' },
   sameAs: ['https://www.instagram.com/mariakokulina/', 'https://wa.me/34600459242'],
 });
@@ -30,19 +50,30 @@ const schema = JSON.stringify({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#1C1810" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en" href={`${base}/en/`} />
     <link rel="alternate" hreflang="ru" href={`${base}/ru/`} />
     <link rel="alternate" hreflang="uk" href={`${base}/uk/`} />
     <link rel="alternate" hreflang="es" href={`${base}/es/`} />
     <link rel="alternate" hreflang="x-default" href={`${base}/en/`} />
+    <meta property="og:site_name" content="Maria Kokulina Photography" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content="Maria Kokulina Photography — Málaga & Marbella" />
+    <meta property="og:locale" content={ogLocale} />
+    {ogLocaleAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

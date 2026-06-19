@@ -8,7 +8,7 @@
     <script>
       const saved = localStorage.getItem('mk-lang');
       const browser = (navigator.language || '').slice(0, 2).toLowerCase();
-      const valid = ['en', 'ru', 'uk'];
+      const valid = ['en', 'es', 'ru', 'uk'];
       const lang = valid.includes(saved ?? '') ? saved : valid.includes(browser) ? browser : 'en';
       window.location.replace('/' + lang + '/');
     </script>
