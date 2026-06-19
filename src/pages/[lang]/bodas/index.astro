@@ -1,0 +1,26 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import WeddingFlow from '../../../components/booking/WeddingFlow.tsx';
+import { WEDDING_SESSION } from '../../../lib/booking/sessionTypes';
+import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
+import '../../../styles/booking.css';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'es' } }, { params: { lang: 'ru' } }, { params: { lang: 'uk' } }];
+}
+
+const lang = Astro.params.lang as 'es' | 'en' | 'ru' | 'uk';
+const WA = '34600459242';
+const waHref = `https://wa.me/${WA}`;
+const titles = { es: 'Fotógrafa de bodas · Reservar | Maria Kokulina', en: 'Wedding photographer · Book | Maria Kokulina', ru: 'Свадебный фотограф · Бронь | Мария Кокулина', uk: 'Весільний фотограф · Бронь | Марія Кокуліна' };
+const descs = { es: 'Reserva tu boda en la Costa del Sol o agenda una videollamada para conocernos.', en: 'Book your Costa del Sol wedding or schedule a video call to meet.', ru: 'Забронируйте свадьбу на Коста-дель-Соль или запишитесь на видеозвонок.', uk: 'Забронюйте весілля на Коста-дель-Соль або запишіться на відеодзвінок.' };
+---
+
+<Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref}>
+  <main style="min-height: 90vh; background: var(--ivory);">
+    <a href={`/${lang}/`} style="display:block; text-align:center; padding:1.2rem; font-family:'Cormorant Garamond',serif; font-size:1.3rem; color:var(--charcoal); text-decoration:none;">
+      Maria <em style="font-style:italic; color:var(--gold-2);">Kokulina</em>
+    </a>
+    <WeddingFlow client:load lang={lang} calLink={CONNECTION_CALL_LINK} session={WEDDING_SESSION} />
+  </main>
+</Layout>

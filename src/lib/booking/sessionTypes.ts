@@ -93,7 +93,27 @@ export const SESSION_TYPES: SessionType[] = [
     slots_remaining: null,
     photo: '/photos/portfolio/w4.jpg',
   },
+  {
+    id: 'wedding',
+    slug: 'boda',
+    name_i18n: { es: 'Boda', en: 'Wedding', ru: 'Свадьба', uk: 'Весілля' },
+    blurb_i18n: {
+      es: 'Cobertura editorial de tu día. Colecciones desde €1500.',
+      en: 'Editorial coverage of your day. Collections from €1500.',
+      ru: 'Editorial-съёмка вашего дня. Коллекции от €1500.',
+      uk: 'Editorial-зйомка вашого дня. Колекції від €1500.',
+    },
+    category: 'consultative',
+    duration_min: 0,
+    base_price: 1500, // "colecciones desde" — el precio final se cierra en la llamada
+    deposit_amount: 500, // retainer (señal de boda)
+    requires_connection_call: true,
+    slots_remaining: null,
+    photo: '/photos/portfolio/w5.jpg',
+  },
 ];
+
+export const WEDDING_SESSION = SESSION_TYPES.find((s) => s.slug === 'boda')!;
 
 export function getSessionBySlug(slug: string): SessionType | undefined {
   return SESSION_TYPES.find((s) => s.slug === slug);

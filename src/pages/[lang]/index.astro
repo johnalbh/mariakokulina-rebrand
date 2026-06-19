@@ -71,11 +71,11 @@ const pricing = [
 ];
 
 const services = [
-  { title: d.expWeddingTitle, body: d.expWeddingBody, from: d.cardFromWedding, photo: '/photos/portfolio/w5.jpg', alt: 'Destination wedding photography in Marbella, Costa del Sol' },
-  { title: d.expTouristTitle, body: d.expTouristBody, from: d.cardFromTourist, photo: '/photos/portfolio/w2.jpg', alt: 'Vacation photoshoot in Málaga old town' },
-  { title: d.expCoupleTitle, body: d.expCoupleBody, from: d.cardFromCouple, photo: '/photos/portfolio/couple1.jpg', alt: 'Couple photoshoot at sunset on the Costa del Sol' },
-  { title: d.expFamilyTitle, body: d.expFamilyBody, from: d.cardFromFamily, photo: '/photos/portfolio/family2.jpg', alt: 'Family photo session in Málaga' },
-  { title: d.expBrandTitle, body: d.expBrandBody, from: d.cardFromBrand, photo: '/photos/portfolio/w4.jpg', alt: 'Personal brand photoshoot in Puerto Banús, Marbella' },
+  { title: d.expWeddingTitle, body: d.expWeddingBody, from: d.cardFromWedding, photo: '/photos/portfolio/w5.jpg', alt: 'Destination wedding photography in Marbella, Costa del Sol', href: `/${lang}/bodas` },
+  { title: d.expTouristTitle, body: d.expTouristBody, from: d.cardFromTourist, photo: '/photos/portfolio/w2.jpg', alt: 'Vacation photoshoot in Málaga old town', href: `/${lang}/reservar` },
+  { title: d.expCoupleTitle, body: d.expCoupleBody, from: d.cardFromCouple, photo: '/photos/portfolio/couple1.jpg', alt: 'Couple photoshoot at sunset on the Costa del Sol', href: `/${lang}/reservar` },
+  { title: d.expFamilyTitle, body: d.expFamilyBody, from: d.cardFromFamily, photo: '/photos/portfolio/family2.jpg', alt: 'Family photo session in Málaga', href: `/${lang}/reservar` },
+  { title: d.expBrandTitle, body: d.expBrandBody, from: d.cardFromBrand, photo: '/photos/portfolio/w4.jpg', alt: 'Personal brand photoshoot in Puerto Banús, Marbella', href: `/${lang}/reservar` },
 ];
 
 const gallery = [
@@ -190,7 +190,7 @@ const marqueeItems = lang === 'en'
         <a href="#services">{d.navServices}</a>
         <a href="#gallery-hall">{d.navGallery}</a>
         <a href="#about">{d.navAbout}</a>
-        <a href="#" onclick="bwOpen(); return false;">{d.navPlanner}</a>
+        <a href={`/${lang}/reservar`}>{d.navPlanner}</a>
         <a href="#pricing">{d.navPricing}</a>
       </nav>
       <div class="header-right">
@@ -201,7 +201,7 @@ const marqueeItems = lang === 'en'
               onclick={`localStorage.setItem('mk-lang','${l}')`}>{langLabels[l]}</a>
           ))}
         </div>
-        <a class="btn btn-primary" href={waHref} target="_blank" rel="noopener">{d.bookNowTop}</a>
+        <a class="btn btn-primary" href={`/${lang}/reservar`}>{d.bookNowTop}</a>
       </div>
     </div>
   </header>
@@ -266,7 +266,7 @@ const marqueeItems = lang === 'en'
           </div>
         </div>
 
-        <button class="hero-book-btn btn-magnetic" onclick="bkOpen()">
+        <button class="hero-book-btn btn-magnetic" onclick={`location.href='/${lang}/reservar'`}>
           {lang === 'en' ? 'Book your session' : lang === 'ru' ? 'Забронировать съёмку' : lang === 'es' ? 'Reservar tu sesión' : 'Забронювати зйомку'}
         </button>
 
@@ -283,7 +283,7 @@ const marqueeItems = lang === 'en'
         <button class="gal-tab" data-i="2" onclick="galGoTo(2)">Love Story</button>
         <button class="gal-tab" data-i="3" onclick="galGoTo(3)">{lang === 'en' ? 'Wedding' : lang === 'ru' ? 'Свадьба' : lang === 'es' ? 'Boda' : 'Весілля'}</button>
         <button class="gal-tab" data-i="4" onclick="galGoTo(4)">{lang === 'en' ? 'Brand' : lang === 'ru' ? 'Бренд' : lang === 'es' ? 'Marca' : 'Бренд'}</button>
-        <button class="gal-tabs-book" onclick="bkOpen()">
+        <button class="gal-tabs-book" onclick={`location.href='/${lang}/reservar'`}>
           {lang === 'en' ? 'Book now →' : lang === 'ru' ? 'Забронировать →' : lang === 'es' ? 'Reservar →' : 'Забронювати →'}
         </button>
       </nav>
@@ -298,7 +298,7 @@ const marqueeItems = lang === 'en'
           {lang === 'en' ? 'Your story, your light' : lang === 'ru' ? 'Ваша история, ваш свет' : lang === 'es' ? 'Tu historia, tu luz' : 'Ваша історія, ваше світло'}
         </p>
         <span class="gal-nameplate-from" id="galRoomFrom">from €120</span>
-        <button class="gal-book-btn" id="galBookBtn" onclick="bkOpen('family')">
+        <button class="gal-book-btn" id="galBookBtn" onclick={`location.href='/${lang}/reservar'`}>
           {lang === 'en' ? 'Book this session' : lang === 'ru' ? 'Забронировать' : lang === 'es' ? 'Reservar' : 'Забронювати'} →
         </button>
       </div>
@@ -359,7 +359,7 @@ const marqueeItems = lang === 'en'
 
     <div class="cta-inline-banner">
       <p>{lang === 'en' ? 'Every moment deserves to be remembered.' : lang === 'ru' ? 'Каждый момент заслуживает памяти.' : lang === 'es' ? 'Cada momento merece ser recordado.' : 'Кожен момент заслуговує на пам\'ять.'}</p>
-      <button class="btn btn-primary btn-magnetic" onclick="bkOpen()">
+      <button class="btn btn-primary btn-magnetic" onclick={`location.href='/${lang}/reservar'`}>
         {lang === 'en' ? 'Book your session →' : lang === 'ru' ? 'Забронировать съёмку →' : lang === 'es' ? 'Reservar tu sesión →' : 'Забронювати зйомку →'}
       </button>
     </div>
@@ -382,7 +382,7 @@ const marqueeItems = lang === 'en'
               <p>{s.body}</p>
               <div class="svc-card-foot">
                 <span class="svc-card-from">{s.from}</span>
-                <a class="svc-card-cta" href={waHref} target="_blank" rel="noopener">{d.priceCta} →</a>
+                <a class="svc-card-cta" href={s.href}>{d.priceCta} →</a>
               </div>
             </div>
           </article>
@@ -501,7 +501,7 @@ const marqueeItems = lang === 'en'
                 {p.features.map(f => <li>{f}</li>)}
               </ul>
               <a class={`btn ${p.featured ? 'btn-primary' : 'btn-secondary'} btn-block`}
-                href={waHref} target="_blank" rel="noopener">{d.priceCta}</a>
+                href={`/${lang}/reservar`}>{d.priceCta}</a>
             </article>
           ))}
         </div>
@@ -566,7 +566,7 @@ const marqueeItems = lang === 'en'
         </h2>
         <p class="reveal">{d.finalSubtitle}</p>
         <div class="cta-final-actions reveal">
-          <a class="btn btn-primary btn-large" href={waHref} target="_blank" rel="noopener">
+          <a class="btn btn-primary btn-large" href={`/${lang}/reservar`}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0">
               <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
             </svg>
@@ -701,7 +701,7 @@ const marqueeItems = lang === 'en'
         document.getElementById('galRoomTitle').textContent = r.title;
         document.getElementById('galRoomSub').textContent = r.sub;
         document.getElementById('galRoomFrom').textContent = r.from;
-        document.getElementById('galBookBtn').onclick = () => bkOpen(r.type);
+        document.getElementById('galBookBtn').onclick = () => { location.href = '/' + bkLang + '/' + (r.type === 'wedding' ? 'bodas' : 'reservar'); };
         np.classList.remove('gal-nameplate--fade');
       }, 220);
     }

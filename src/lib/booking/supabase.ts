@@ -29,7 +29,14 @@ export async function saveBooking({ session, client, answers }: SaveBookingInput
   const { data: clientRow, error: cErr } = await supabaseAdmin
     .from('clients')
     .upsert(
-      { name: client.name, email: client.email, phone_whatsapp: client.phone_whatsapp, language: client.language },
+      {
+        name: client.name,
+        email: client.email,
+        phone_whatsapp: client.phone_whatsapp,
+        telegram: client.telegram ?? null,
+        channel: client.channel,
+        language: client.language,
+      },
       { onConflict: 'email' },
     )
     .select('id')

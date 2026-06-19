@@ -13,6 +13,7 @@ interface CheckoutParams {
   bookingId: string;
   origin: string;
   customerEmail: string;
+  channel: string;
 }
 
 /** Returns a redirect URL: a Stripe Checkout URL when configured, else a mock success URL. */
@@ -22,13 +23,17 @@ export async function createDepositCheckout({
   bookingId,
   origin,
   customerEmail,
+  channel,
 }: CheckoutParams): Promise<string> {
   const graciasBase = `${origin}/${lang}/reservar/gracias`;
+  // Consultative sessions (weddings) offer the connection call on the confirmation page.
+  const callParam = session.requires_connection_call ? '&call=1' : '';
+  const chParam = channel ? `&ch=${encodeURIComponent(channel)}` : '';
 
   if (!stripe) {
     // MOCK: simulate a paid deposit so the flow reaches confirmation.
     console.log(`[booking:mock] deposit €${session.deposit_amount} for booking ${bookingId} (${session.slug})`);
-    return `${graciasBase}?mock=1&b=${bookingId}&s=${session.slug}`;
+    return `${graciasBase}?mock=1&b=${bookingId}&s=${session.slug}${callParam}${chParam}`;
   }
 
   const checkout = await stripe.checkout.sessions.create({
@@ -47,9 +52,9 @@ export async function createDepositCheckout({
         },
       },
     ],
-    success_url: `${graciasBase}?b=${bookingId}&s=${session.slug}&session_id={CHECKOUT_SESSION_ID}`,
+    success_url: `${graciasBase}?b=${bookingId}&s=${session.slug}${callParam}${chParam}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/${lang}/reservar?canceled=1`,
-    metadata: { bookingId, sessionSlug: session.slug, lang },
+    metadata: { bookingId, sessionSlug: session.slug, lang, channel },
   });
 
   return checkout.url ?? `${graciasBase}?b=${bookingId}&s=${session.slug}`;

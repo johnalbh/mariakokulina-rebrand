@@ -28,3 +28,20 @@
 .bk2-back { background: none; border: none; color: var(--warm-mid); font: inherit; font-size: 0.85rem; cursor: pointer; padding: 0.2rem 0 0.8rem; }
 .bk2-badges { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin-top: 1rem; color: var(--warm-mid); font-size: 0.75rem; }
 .bk2-err { color: #b3261e; font-size: 0.85rem; margin-top: 0.6rem; text-align: center; }
+.bk2-ch { display: flex; gap: 0.4rem; }
+.bk2-ch-opt { flex: 1; padding: 0.6rem 0.4rem; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--warm-mid); font: inherit; font-size: 0.82rem; cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.bk2-ch-opt.is-on { border-color: var(--rose-cta); background: var(--rose-soft); color: var(--rose-deep); font-weight: 600; }
+/* Confirmation channel/connection-call blocks */
+.bk2-next { max-width: 440px; margin: 1.6rem auto 0; text-align: left; background: var(--ivory-2); border-radius: 14px; padding: 1.2rem 1.3rem; }
+.bk2-next h2 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 1.4rem; margin: 0 0 0.4rem; color: var(--charcoal); }
+.bk2-next p { color: var(--warm-mid); font-size: 0.9rem; margin: 0 0 0.9rem; }
+.bk2-next .btn { display: inline-flex; }
+.bk2-lede { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--warm-mid); line-height: 1.5; margin: 0 0 1.6rem; }
+.bk2-cta-big { display: flex; flex-direction: column; gap: 0.15rem; width: 100%; text-align: left; padding: 1.1rem 1.3rem; border: none; border-radius: 14px; background: var(--rose-cta); color: #fff; cursor: pointer; font: inherit; transition: background 0.2s, transform 0.2s; }
+.bk2-cta-big:hover { background: var(--rose-cta-hover); transform: translateY(-2px); }
+.bk2-cta-big strong { font-size: 1.05rem; font-weight: 600; }
+.bk2-cta-big span { font-size: 0.85rem; opacity: 0.85; }
+.bk2-cta-ghost { background: var(--white); color: var(--charcoal); border: 1px solid var(--line); }
+.bk2-cta-ghost:hover { background: var(--ivory-2); }
+.bk2-cta-ghost span { color: var(--warm-mid); opacity: 1; }
+.bk2-or { text-align: center; color: var(--warm-soft); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; margin: 0.9rem 0; }

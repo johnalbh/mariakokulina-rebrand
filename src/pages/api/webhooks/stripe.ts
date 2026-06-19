@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { stripe } from '../../../lib/booking/stripe';
 import { markDepositPaid } from '../../../lib/booking/supabase';
+import { notifyClient } from '../../../lib/booking/notify';
+import type { Channel } from '../../../lib/booking/types';
 
 export const prerender = false;
 
@@ -29,7 +31,13 @@ export const POST: APIRoute = async ({ request }) => {
     const bookingId = s.metadata?.bookingId;
     if (bookingId) {
       await markDepositPaid(bookingId, s.payment_intent ?? '', (s.amount_total ?? 0) / 100);
-      // TODO (Phase 2+): confirmation email (Resend) · create Cal.com event · schedule 48h reminder.
+      // Automatic confirmation through the client's chosen channel (SPEC §7).
+      await notifyClient({
+        channel: (s.metadata?.channel as Channel) ?? 'web',
+        bookingId,
+        event: 'deposit_paid',
+      });
+      // TODO (Phase 2+): create Cal.com event · schedule 48h reminder.
     }
   }
 

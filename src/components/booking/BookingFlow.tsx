@@ -17,10 +17,18 @@ const T: Record<Lang, Dict> = {
   uk: { title: 'Забронюйте зйомку', sub: 'Оберіть, залиште дані та закріпіть дату завдатком.', pick: 'Оберіть зйомку', from: 'від', min: 'хв', your: 'Ваші дані', name: "Ім'я", email: 'Email', phone: 'WhatsApp', people: 'Скільки людей?', location: 'Бажана локація', notes: 'Щось ще (необов’язково)', session: 'Зйомка', deposit: 'Завдаток сьогодні', rest: 'Решта в день зйомки', secure: 'Безпечна оплата · Stripe', instant: 'Миттєве підтвердження', back: '← Назад', required: "Заповніть ім'я, email і WhatsApp.", processing: 'Обробка…', spots: (n) => `Залишилось місць: ${n}`, pay: (a) => `Сплатити завдаток · €${a}` },
 };
 
+const CH: Record<Lang, { q: string; whatsapp: string; web: string; telegram: string; tgUser: string }> = {
+  es: { q: '¿Cómo quieres que te confirme?', whatsapp: 'WhatsApp', web: 'Email / web', telegram: 'Telegram', tgUser: 'Tu usuario de Telegram' },
+  en: { q: 'How should I confirm with you?', whatsapp: 'WhatsApp', web: 'Email / web', telegram: 'Telegram', tgUser: 'Your Telegram username' },
+  ru: { q: 'Как вам прислать подтверждение?', whatsapp: 'WhatsApp', web: 'Email / сайт', telegram: 'Telegram', tgUser: 'Ваш ник в Telegram' },
+  uk: { q: 'Як надіслати підтвердження?', whatsapp: 'WhatsApp', web: 'Email / сайт', telegram: 'Telegram', tgUser: 'Ваш нік у Telegram' },
+};
+
 export default function BookingFlow({ lang, sessions }: { lang: Lang; sessions: SessionType[] }) {
   const t = T[lang] ?? T.es;
+  const ch = CH[lang] ?? CH.es;
   const [sel, setSel] = useState<SessionType | null>(null);
-  const [client, setClient] = useState<ClientInput>({ name: '', email: '', phone_whatsapp: '', language: lang });
+  const [client, setClient] = useState<ClientInput>({ name: '', email: '', phone_whatsapp: '', telegram: '', channel: 'whatsapp', language: lang });
   const [answers, setAnswers] = useState<QuestionnaireAnswers>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -85,6 +93,20 @@ export default function BookingFlow({ lang, sessions }: { lang: Lang; sessions: 
           <div className="bk2-field"><label>{t.people}</label><input value={answers.people || ''} onChange={(e) => setAnswers({ ...answers, people: e.target.value })} /></div>
           <div className="bk2-field"><label>{t.location}</label><input value={answers.location || ''} onChange={(e) => setAnswers({ ...answers, location: e.target.value })} /></div>
           <div className="bk2-field"><label>{t.notes}</label><textarea rows={2} value={answers.notes || ''} onChange={(e) => setAnswers({ ...answers, notes: e.target.value })} /></div>
+
+          <div className="bk2-field">
+            <label>{ch.q}</label>
+            <div className="bk2-ch">
+              {(['whatsapp', 'web', 'telegram'] as const).map((c) => (
+                <button type="button" key={c} className={`bk2-ch-opt ${client.channel === c ? 'is-on' : ''}`} onClick={() => setClient({ ...client, channel: c })}>
+                  {ch[c]}
+                </button>
+              ))}
+            </div>
+          </div>
+          {client.channel === 'telegram' && (
+            <div className="bk2-field"><label>{ch.tgUser}</label><input value={client.telegram || ''} onChange={(e) => setClient({ ...client, telegram: e.target.value })} placeholder="@usuario" /></div>
+          )}
 
           <div className="bk2-summary">
             <div className="bk2-summary-row"><span>{t.session}</span><span>{name(sel)}</span></div>

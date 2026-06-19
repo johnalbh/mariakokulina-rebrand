@@ -16,10 +16,14 @@ export interface SessionType {
   photo: string;
 }
 
+export type Channel = 'whatsapp' | 'web' | 'telegram';
+
 export interface ClientInput {
   name: string;
   email: string;
   phone_whatsapp: string;
+  telegram?: string;
+  channel: Channel; // preferred confirmation/communication channel
   language: Lang;
 }
 

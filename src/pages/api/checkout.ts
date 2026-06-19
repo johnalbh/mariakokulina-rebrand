@@ -33,6 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
       bookingId,
       origin,
       customerEmail: client.email,
+      channel: client.channel ?? 'whatsapp',
     });
 
     return json({ url, bookingId });
