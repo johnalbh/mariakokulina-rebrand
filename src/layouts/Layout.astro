@@ -84,8 +84,6 @@ const schema = JSON.stringify({
   </head>
   <body>
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-    <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-    <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
     <canvas class="grain-canvas" id="grainCanvas" aria-hidden="true"></canvas>
 
     <!-- Floating WhatsApp -->
@@ -123,27 +121,7 @@ const schema = JSON.stringify({
       );
       document.querySelectorAll('.reveal, .reveal-right, .reveal-gallery').forEach(el => revealObs.observe(el));
 
-      // Custom cursor (pointer devices only)
-      if (window.matchMedia('(pointer: fine)').matches) {
-        const dot = document.getElementById('cursorDot');
-        const ring = document.getElementById('cursorRing');
-        if (dot && ring) {
-          let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-          document.addEventListener('mousemove', e => {
-            mx = e.clientX; my = e.clientY;
-            dot.style.left = mx + 'px'; dot.style.top = my + 'px';
-          });
-          document.querySelectorAll('a,button,select,input,label').forEach(el => {
-            el.addEventListener('mouseenter', () => ring.classList.add('is-hovering'));
-            el.addEventListener('mouseleave', () => ring.classList.remove('is-hovering'));
-          });
-          (function loop() {
-            rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
-            ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-            requestAnimationFrame(loop);
-          })();
-        }
-      }
+      // (custom cursor removed — native cursor)
 
       // Footer year
       const yearEl = document.getElementById('year');

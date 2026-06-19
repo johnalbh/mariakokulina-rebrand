@@ -114,8 +114,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ── Custom cursor — camera viewfinder (pointer devices only) ── */
 @media (pointer: fine) {
-  body { cursor: none; }
-  a, button, [role="button"], select, input, label, textarea { cursor: none; }
+  /* custom cursor removed — native cursor restored (cleaner / more trustworthy for luxury UX) */
 
   .cursor-dot {
     position: fixed; width: 4px; height: 4px;
