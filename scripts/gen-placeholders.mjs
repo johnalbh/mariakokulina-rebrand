@@ -11,7 +11,7 @@ const RETREAT = 'public/photos/retreat';
 const BACKUP = '.image-samples-backup';
 
 // Brand palette — light (default, warm ivory→blush) + dark (hero only, white text overlay)
-const GOLD = '#BF9060', GOLD2 = '#D4AE82', ROSE = '#A86A5E', WARM = '#5C5045', SOFT = '#8A7B6B', IVORY = '#9A8878', INK = '#1C1810';
+const GOLD = '#BF9060', GOLD2 = '#D4AE82', ROSE = '#A86A5E', WARM = '#6B665F', SOFT = '#9A938B', IVORY = '#9A8878', INK = '#20201D';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -20,7 +20,7 @@ function svg({ w, h, cat, sub, note, file, dark }) {
   const k = Math.min(w, h);
   const bg = dark
     ? `<rect width="${w}" height="${h}" fill="${INK}"/>`
-    : `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F0E8"/><stop offset="1" stop-color="#F1DDD4"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>`;
+    : `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFAF7"/><stop offset="1" stop-color="#F0E6E1"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>`;
   const cWord = dark ? IVORY : GOLD;
   const cCat = dark ? GOLD2 : ROSE;
   const cSub = dark ? IVORY : WARM;

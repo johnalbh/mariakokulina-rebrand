@@ -1,12 +1,12 @@
 /* ── Variables ── */
 :root {
-  --ivory: #F8F4EE;
-  --ivory-2: #F0E9DF;
-  --ivory-3: #E4D9CB;
-  --charcoal: #1C1810;
-  --charcoal-2: #261F17;
-  --warm-mid: #5C5045;
-  --warm-soft: #9A8878;
+  --ivory: #FAF9F6;
+  --ivory-2: #F3F1EC;
+  --ivory-3: #E8E4DD;
+  --charcoal: #20201D;
+  --charcoal-2: #2B2A27;
+  --warm-mid: #6B665F;
+  --warm-soft: #A29C93;
   --gold: #BF9060;
   --gold-2: #D4AE82;
   --gold-glow: rgba(191,144,96,0.12);
@@ -746,7 +746,7 @@ select:focus, input:focus { border-color: var(--gold); outline: none; }
   position: relative; overflow: hidden;
   border-radius: 1.5rem;
   min-height: 460px; display: flex; flex-direction: column;
-  background: #1a1410;
+  background: #1a1917;
   cursor: default;
 }
 .testi-editorial:first-child { min-height: 520px; }
