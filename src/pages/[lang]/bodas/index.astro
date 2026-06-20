@@ -1,26 +1,276 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
 import WeddingFlow from '../../../components/booking/WeddingFlow.tsx';
 import { WEDDING_SESSION } from '../../../lib/booking/sessionTypes';
 import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
+import { ui, type Lang } from '../../../i18n/ui';
 import '../../../styles/booking.css';
 
 export function getStaticPaths() {
   return [{ params: { lang: 'en' } }, { params: { lang: 'es' } }, { params: { lang: 'ru' } }, { params: { lang: 'uk' } }];
 }
 
-const lang = Astro.params.lang as 'es' | 'en' | 'ru' | 'uk';
+const lang = Astro.params.lang as Lang;
+const d = ui[lang];
 const WA = '34600459242';
-const waHref = `https://wa.me/${WA}`;
-const titles = { es: 'Fotógrafa de bodas · Reservar | Maria Kokulina', en: 'Wedding photographer · Book | Maria Kokulina', ru: 'Свадебный фотограф · Бронь | Мария Кокулина', uk: 'Весільний фотограф · Бронь | Марія Кокуліна' };
-const descs = { es: 'Reserva tu boda en la Costa del Sol o agenda una videollamada para conocernos.', en: 'Book your Costa del Sol wedding or schedule a video call to meet.', ru: 'Забронируйте свадьбу на Коста-дель-Соль или запишитесь на видеозвонок.', uk: 'Забронюйте весілля на Коста-дель-Соль або запишіться на відеодзвінок.' };
+const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(d.defaultMessage)}`;
+const L = (en: string, es: string, ru: string, uk: string) =>
+  lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
+
+const titles = { es: 'Fotógrafa de bodas en la Costa del Sol | Maria Kokulina', en: 'Wedding photographer · Costa del Sol & worldwide | Maria Kokulina', ru: 'Свадебный фотограф · Коста-дель-Соль | Мария Кокулина', uk: 'Весільний фотограф · Коста-дель-Соль | Марія Кокуліна' };
+const descs = { es: 'Bodas y destino en Málaga, Marbella y el mundo. Colecciones, proceso y disponibilidad. Editorial, luz natural, en 4 idiomas.', en: 'Weddings & destination in Málaga, Marbella & worldwide. Collections, process & availability. Editorial, natural light, in 4 languages.', ru: 'Свадьбы и destination в Малаге, Марбелье и по миру. Коллекции, процесс и доступность.', uk: 'Весілля та destination у Малазі, Марбельї та світі. Колекції, процес і доступність.' };
+
+const collections = [
+  { name: L('Ceremony', 'Ceremonia', 'Церемония', 'Церемонія'),
+    tagline: L('The essentials, beautifully', 'Lo esencial, con belleza', 'Главное, красиво', 'Головне, красиво'),
+    price: '€1.400', featured: false,
+    features: [
+      L('Up to 4 hours coverage', 'Hasta 4 horas de cobertura', 'До 4 часов съёмки', 'До 4 годин зйомки'),
+      L('1 photographer', '1 fotógrafa', '1 фотограф', '1 фотограф'),
+      L('150+ edited images', '150+ imágenes editadas', '150+ обработанных кадров', '150+ оброблених кадрів'),
+      L('Private online gallery', 'Galería online privada', 'Приватная онлайн-галерея', 'Приватна онлайн-галерея'),
+    ] },
+  { name: L('Full Day', 'Día Completo', 'Весь день', 'Весь день'),
+    tagline: L('Morning to last dance', 'De la mañana al último baile', 'С утра до последнего танца', 'З ранку до останнього танцю'),
+    price: '€2.400', featured: true,
+    features: [
+      L('Up to 10 hours coverage', 'Hasta 10 horas de cobertura', 'До 10 часов съёмки', 'До 10 годин зйомки'),
+      L('2 photographers', '2 fotógrafas', '2 фотографа', '2 фотографи'),
+      L('500+ edited images', '500+ imágenes editadas', '500+ обработанных кадров', '500+ оброблених кадрів'),
+      L('Engagement session included', 'Sesión de pareja incluida', 'Съёмка пары в подарок', 'Зйомка пари в подарунок'),
+      L('Private online gallery', 'Galería online privada', 'Приватная онлайн-галерея', 'Приватна онлайн-галерея'),
+    ] },
+  { name: L('Fine-Art', 'Fine-Art', 'Fine-Art', 'Fine-Art'),
+    tagline: L('The complete heirloom', 'El legado completo', 'Полное наследие', 'Повна спадщина'),
+    price: '€3.600', featured: false,
+    features: [
+      L('Two-day coverage', 'Cobertura de dos días', 'Съёмка два дня', 'Зйомка два дні'),
+      L('2 photographers', '2 fotógrafas', '2 фотографа', '2 фотографи'),
+      L('Fine-art album + prints', 'Álbum fine-art + impresiones', 'Fine-art альбом + печать', 'Fine-art альбом + друк'),
+      L('Highlight film', 'Vídeo resumen', 'Видео-хайлайт', 'Відео-хайлайт'),
+      L('Private online gallery', 'Galería online privada', 'Приватная онлайн-галерея', 'Приватна онлайн-галерея'),
+    ] },
+];
+
+const addons = [
+  { t: L('Fine-art album', 'Álbum fine-art', 'Fine-art альбом', 'Fine-art альбом'), d: L('Italian, hand-bound', 'Italiano, encuadernado a mano', 'Итальянский, ручная сборка', 'Італійський, ручна збірка') },
+  { t: L('Second day', 'Segundo día', 'Второй день', 'Другий день'), d: L('Welcome dinner or brunch', 'Cena de bienvenida o brunch', 'Ужин или поздний завтрак', 'Вечеря або пізній сніданок') },
+  { t: L('Highlight film', 'Vídeo resumen', 'Видео', 'Відео'), d: L('Cinematic, 3–5 min', 'Cinematográfico, 3–5 min', 'Кинематографичное, 3–5 мин', 'Кінематографічне, 3–5 хв') },
+  { t: L('Pre-wedding session', 'Sesión pre-boda', 'Love story съёмка', 'Love story зйомка'), d: L('Engagement or "getting ready"', 'Pedida o "getting ready"', 'Помолвка или сборы', 'Заручини або збори') },
+];
+
+const steps = [
+  { t: L('Consultation', 'Consulta', 'Знакомство', 'Знайомство'), b: L('We talk — by video or WhatsApp, in your language — about your day and what matters to you.', 'Hablamos — por vídeo o WhatsApp, en tu idioma — sobre tu día y lo que te importa.', 'Общаемся — по видео или в WhatsApp, на вашем языке — о вашем дне.', 'Спілкуємось — відео або WhatsApp, вашою мовою — про ваш день.') },
+  { t: L('Booking', 'Reserva', 'Бронь', 'Бронювання'), b: L('A simple contract and deposit secure your date.', 'Un contrato sencillo y la señal aseguran tu fecha.', 'Простой договор и предоплата закрепляют дату.', 'Простий договір і передоплата закріплюють дату.') },
+  { t: L('Planning', 'Planificación', 'Планирование', 'Планування'), b: L('A relaxed timeline, locations and a shot list — so the day flows.', 'Un timeline tranquilo, localizaciones y lista de fotos.', 'Спокойный тайминг, локации и список кадров.', 'Спокійний таймінг, локації та список кадрів.') },
+  { t: L('The day', 'El día', 'День съёмки', 'День зйомки'), b: L('Iʼm there, calm and unobtrusive, catching the real moments.', 'Estoy ahí, tranquila y discreta, capturando los momentos reales.', 'Я рядом, спокойно и незаметно, ловлю настоящие моменты.', 'Я поруч, спокійно й непомітно, ловлю справжні моменти.') },
+  { t: L('Delivery', 'Entrega', 'Готовые фото', 'Готові фото'), b: L('A sneak peek in 48 h, the full gallery within 4–6 weeks.', 'Un adelanto en 48 h, la galería completa en 4–6 semanas.', 'Превью за 48 ч, полная галерея за 4–6 недель.', 'Превʼю за 48 год, повна галерея за 4–6 тижнів.') },
+];
+
+const testimonials = [
+  { quote: d.testi1, name: d.testi1Name, tag: d.testi1Tag, photo: '/photos/portfolio/family2.jpg' },
+  { quote: d.testi2, name: d.testi2Name, tag: d.testi2Tag, photo: '/photos/portfolio/couple1.jpg' },
+  { quote: d.testi3, name: d.testi3Name, tag: d.testi3Tag, photo: '/photos/portfolio/w4.jpg' },
+];
+
+const faqs = [
+  { q: L('When do we get our photos?', '¿Cuándo recibimos las fotos?', 'Когда мы получим фото?', 'Коли ми отримаємо фото?'),
+    a: L('A sneak peek within 48 hours, and your full edited gallery in 4–6 weeks.', 'Un adelanto en 48 horas, y tu galería completa editada en 4–6 semanas.', 'Превью в течение 48 часов, полная галерея за 4–6 недель.', 'Превʼю протягом 48 годин, повна галерея за 4–6 тижнів.') },
+  { q: L('Do you travel? What about costs?', '¿Viajas? ¿Y los gastos?', 'Вы выезжаете? Какие расходы?', 'Ви виїжджаєте? Які витрати?'),
+    a: L('Yes — across Andalucía, Spain and worldwide. Travel within the Costa del Sol is included; further destinations add transparent travel and accommodation, agreed upfront.', 'Sí — por toda Andalucía, España y el mundo. El desplazamiento por la Costa del Sol está incluido; destinos más lejanos suman viaje y alojamiento transparentes, acordados de antemano.', 'Да — по Андалусии, Испании и всему миру. Поездки по Коста-дель-Соль включены; для дальних направлений — прозрачные расходы, согласованные заранее.', 'Так — по Андалусії, Іспанії та світу. Поїздки по Коста-дель-Соль включені; для далеких напрямків — прозорі витрати, узгоджені заздалегідь.') },
+  { q: L('How do we book? Is there a deposit?', '¿Cómo se reserva? ¿Hay señal?', 'Как забронировать? Нужна предоплата?', 'Як забронювати? Чи потрібна передоплата?'),
+    a: L('A 30% deposit and a simple contract secure your date; the balance is due before the event.', 'Una señal del 30% y un contrato sencillo aseguran tu fecha; el resto antes del evento.', 'Предоплата 30% и простой договор закрепляют дату; остаток — до события.', 'Передоплата 30% і простий договір закріплюють дату; решта — до події.') },
+  { q: L('Who owns the photos? Can we print and share?', '¿De quién son las fotos? ¿Podemos imprimir y compartir?', 'Кому принадлежат фото? Можно печатать и публиковать?', 'Кому належать фото? Чи можна друкувати й ділитися?'),
+    a: L('You receive full personal usage rights — print, share and keep them forever. I retain the right to show selected images in my portfolio.', 'Recibes plenos derechos de uso personal — imprime, comparte y guárdalas para siempre. Conservo el derecho de mostrar imágenes seleccionadas en mi portafolio.', 'Вы получаете полные права на личное использование. За мной — право показать отдельные кадры в портфолио.', 'Ви отримуєте повні права на особисте використання. За мною — право показати окремі кадри в портфоліо.') },
+  { q: L('What if it rains?', '¿Y si llueve?', 'А если дождь?', 'А якщо дощ?'),
+    a: L('Rain makes some of the most beautiful, emotional photos. We adapt with covered spots and a plan B.', 'La lluvia da algunas de las fotos más bonitas y emotivas. Nos adaptamos con lugares cubiertos y un plan B.', 'Дождь дарит одни из самых красивых кадров. Адаптируемся: укрытия и план Б.', 'Дощ дарує одні з найкрасивіших кадрів. Адаптуємось: укриття та план Б.') },
+  { q: L('Do you work with a second photographer?', '¿Trabajas con segundo fotógrafo?', 'Работаете со вторым фотографом?', 'Працюєте з другим фотографом?'),
+    a: L('Yes — a second photographer is included from the Full Day collection.', 'Sí — el segundo fotógrafo se incluye desde la colección Día Completo.', 'Да — второй фотограф включён начиная с коллекции «Весь день».', 'Так — другий фотограф включений із колекції «Весь день».') },
+];
+
+const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 ---
 
 <Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref}>
-  <main style="min-height: 90vh; background: var(--ivory);">
-    <a href={`/${lang}/`} style="display:block; text-align:center; padding:1.2rem; font-family:'Cormorant Garamond',serif; font-size:1.3rem; color:var(--charcoal); text-decoration:none;">
-      Maria <em style="font-style:italic; color:var(--gold-2);">Kokulina</em>
-    </a>
-    <WeddingFlow client:load lang={lang} calLink={CONNECTION_CALL_LINK} session={WEDDING_SESSION} />
+
+  <Header lang={lang} />
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-bg"><img src="/photos/portfolio/w5.jpg" alt="Wedding photographer in Marbella & Costa del Sol — Maria Kokulina" width="1600" height="2000" fetchpriority="high"/></div>
+      <div class="hero-content">
+        <p class="hero-eyebrow"><span>{L('Weddings & Destination', 'Bodas y Destino', 'Свадьбы и Destination', 'Весілля та Destination')}</span></p>
+        <h1 class="hero-title" set:html={L('Your <em>wedding</em>,<br>beautifully kept', 'Tu <em>boda</em>,<br>guardada con belleza', 'Ваша <em>свадьба</em>,<br>сохранённая красиво', 'Ваше <em>весілля</em>,<br>збережене красиво')}></h1>
+        <p class="hero-style">{L('Full-day editorial coverage on the Costa del Sol & worldwide — natural light, warm film tones, in four languages.', 'Cobertura editorial de día completo en la Costa del Sol y el mundo — luz natural, tonos film cálidos, en cuatro idiomas.', 'Editorial-съёмка весь день на Коста-дель-Соль и по миру — естественный свет, тёплые плёночные тона, на четырёх языках.', 'Editorial-зйомка весь день на Коста-дель-Соль і по світу — природне світло, теплі плівкові тони, чотирма мовами.')}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-large" href="#reserve">{L('Check availability', 'Consultar disponibilidad', 'Узнать дату', 'Дізнатись дату')}</a>
+          <a class="link-cta link-cta--light" href="#collections">{L('View collections', 'Ver colecciones', 'Коллекции', 'Колекції')}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLECTIONS + ADD-ONS -->
+    <section class="section container" id="collections" aria-labelledby="collTitle">
+      <div class="section-head reveal">
+        <p class="eyebrow eyebrow--gold">{L('01 — Collections', '01 — Colecciones', '01 — Коллекции', '01 — Колекції')}</p>
+        <h2 id="collTitle">{L('Clear collections, no surprises', 'Colecciones claras, sin sorpresas', 'Понятные коллекции, без сюрпризов', 'Зрозумілі колекції, без сюрпризів')}</h2>
+        <p>{L('Everything included is listed. Albums, extra hours and films are available as add-ons.', 'Todo lo incluido está a la vista. Álbumes, horas extra y vídeo como add-ons.', 'Всё включённое — на виду. Альбомы, доп. часы и видео — как опции.', 'Усе включене — на виду. Альбоми, дод. години та відео — як опції.')}</p>
+      </div>
+      <div class="collections-grid">
+        {collections.map((c, i) => (
+          <article class={`coll-card reveal${c.featured ? ' coll-card--featured' : ''}`} style={`--i:${i}`}>
+            {c.featured && <span class="coll-badge">{L('Most chosen', 'Más elegida', 'Популярная', 'Популярна')}</span>}
+            <h3 class="coll-name">{c.name}</h3>
+            <p class="coll-tagline">{c.tagline}</p>
+            <p class="coll-price"><small>{L('From', 'Desde', 'От', 'Від')}</small>{c.price}</p>
+            <ul class="coll-features">{c.features.map((f) => <li>{f}</li>)}</ul>
+            <a class={`btn ${c.featured ? 'btn-primary' : 'btn-secondary'} btn-block`} href="#reserve">{L('Check availability', 'Consultar fecha', 'Узнать дату', 'Дізнатись дату')}</a>
+          </article>
+        ))}
+      </div>
+      <div class="addons">
+        <p class="eyebrow" style="margin-bottom:1.4rem">{L('Add-ons', 'Add-ons', 'Дополнения', 'Доповнення')}</p>
+        <div class="addons-grid">
+          {addons.map((a) => (<div class="addon"><span class="addon-mark" aria-hidden="true">✦</span><div><b>{a.t}</b><span>{a.d}</span></div></div>))}
+        </div>
+      </div>
+    </section>
+
+    <!-- DESTINATION -->
+    <section class="section destino" id="destino" aria-labelledby="destinoTitle">
+      <div class="container destino-inner">
+        <div class="destino-body reveal">
+          <p class="eyebrow">{L('02 — Destination & travel', '02 — Destino y viaje', '02 — Destination и путешествия', '02 — Destination та подорожі')}</p>
+          <h2 id="destinoTitle">{L('Iʼll meet you anywhere', 'Te acompaño donde sea', 'Приеду куда угодно', 'Приїду будь-куди')}</h2>
+          <p>{L('Based on the Costa del Sol, photographing weddings across Spain, Europe and worldwide. No translator, no distance — just someone who understands you.', 'Con base en la Costa del Sol, fotografío bodas por España, Europa y el mundo. Sin traductor, sin distancia — alguien que te entiende.', 'База на Коста-дель-Соль, снимаю свадьбы по Испании, Европе и всему миру. Без переводчика, без расстояний.', 'База на Коста-дель-Соль, знімаю весілля по Іспанії, Європі та світу. Без перекладача, без відстаней.')}</p>
+          <div class="destino-langs"><span class="destino-lang">English</span><span class="destino-lang">Español</span><span class="destino-lang">Русский</span><span class="destino-lang">Українська</span></div>
+        </div>
+        <div class="destino-list reveal-right">
+          <div class="destino-list-item"><b>{L('Four languages', 'Cuatro idiomas', 'Четыре языка', 'Чотири мови')}</b><span>{L('I work directly with you and your guests.', 'Trabajo directo contigo y tus invitados.', 'Работаю напрямую с вами и гостями.', 'Працюю напряму з вами та гостями.')}</span></div>
+          <div class="destino-list-item"><b>{L('Anywhere it matters', 'Donde importe', 'Везде, где важно', 'Будь-де, де важливо')}</b><span>{L('Andalucía, the islands, all of Europe — and beyond on request.', 'Andalucía, las islas, toda Europa — y más allá bajo petición.', 'Андалусия, острова, вся Европа — и дальше по запросу.', 'Андалусія, острови, вся Європа — і далі за запитом.')}</span></div>
+          <div class="destino-list-item"><b>{L('Travel handled', 'Logística resuelta', 'Логистика на мне', 'Логістика на мені')}</b><span>{L('Flights and stays planned and quoted clearly upfront.', 'Vuelos y alojamiento planificados y presupuestados con claridad.', 'Перелёты и проживание спланированы и оценены заранее.', 'Переліт і проживання сплановані та оцінені заздалегідь.')}</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="section container" id="process" aria-labelledby="processTitle">
+      <div class="section-head reveal">
+        <p class="eyebrow eyebrow--gold">{L('03 — How it works', '03 — Cómo funciona', '03 — Как это работает', '03 — Як це працює')}</p>
+        <h2 id="processTitle">{L('Calm, from hello to gallery', 'Tranquilo, del hola a la galería', 'Спокойно, от знакомства до галереи', 'Спокійно, від знайомства до галереї')}</h2>
+      </div>
+      <div class="process-grid">
+        {steps.map((s, i) => (<div class="process-step reveal" style={`--i:${i}`}><div class="process-step-num">{String(i + 1).padStart(2, '0')}</div><h3>{s.t}</h3><p>{s.b}</p></div>))}
+      </div>
+    </section>
+
+    <!-- BEFORE / AFTER -->
+    <section class="section ba-section" id="edit" aria-label={L('Editing', 'Edición', 'Обработка', 'Обробка')}>
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <hr class="rule-gold" />
+          <h2>{L('The warm film look', 'El revelado film cálido', 'Тёплый плёночный цвет', 'Теплий плівковий колір')}</h2>
+          <p style="margin-inline:auto">{L('Drag to see the signature edit — soft contrast, true skin, timeless warmth.', 'Arrastra para ver el revelado — contraste suave, piel real, calidez atemporal.', 'Потяните, чтобы увидеть обработку — мягкий контраст, естественная кожа.', 'Потягніть, щоб побачити обробку — мʼякий контраст, природна шкіра.')}</p>
+        </div>
+      </div>
+      <div class="ba-stage reveal">
+        <div class="ba-pairs">
+          <button class="ba-pair-btn active" data-pair="0" aria-label="Pair 1"><img src="/photos/portfolio/w5.jpg" alt="" loading="lazy"/></button>
+          <button class="ba-pair-btn" data-pair="1" aria-label="Pair 2"><img src="/photos/portfolio/couple1.jpg" alt="" loading="lazy"/></button>
+          <button class="ba-pair-btn" data-pair="2" aria-label="Pair 3"><img src="/photos/portfolio/family2.jpg" alt="" loading="lazy"/></button>
+        </div>
+        <div class="ba-slider" id="baSlider">
+          <div class="ba-layer ba-after-layer"><img id="baAfterImg" src="/photos/portfolio/w5.jpg" alt="After" draggable="false"/><span class="ba-label ba-label--after">{L('After', 'Después', 'После', 'Після')}</span></div>
+          <div class="ba-layer ba-before-layer" id="baBeforeLayer"><img id="baBeforeImg" src="/photos/portfolio/w5.jpg" alt="Before" draggable="false"/><span class="ba-label ba-label--before">{L('Before', 'Antes', 'До', 'До')}</span></div>
+          <div class="ba-divider" id="baDivider"><div class="ba-divider-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3l-5 9 5 9M16 3l5 9-5 9"/></svg></div></div>
+          <p class="ba-hint">{L('Drag', 'Arrastra', 'Потяните', 'Потягніть')}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section testi-section" aria-labelledby="testiTitle">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <p class="eyebrow eyebrow--gold">{L('Kind words', 'Palabras', 'Отзывы', 'Відгуки')}</p>
+          <h2 id="testiTitle">{d.testimonialsTitle}</h2>
+        </div>
+        <div class="testi-grid">
+          {testimonials.map((t, i) => (
+            <figure class="testi-card reveal" style={`--i:${i}`}>
+              <span class="testi-stars" aria-label="5 stars">★★★★★</span>
+              <blockquote class="testi-quote">{t.quote}</blockquote>
+              <figcaption class="testi-foot"><img src={t.photo} alt="" loading="lazy"/><span><span class="testi-name">{t.name}</span><br/><span class="testi-tag">{t.tag}</span></span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section container faq" id="faq" aria-labelledby="faqTitle">
+      <div class="section-head section-head--center reveal">
+        <p class="eyebrow eyebrow--gold">{L('Good to know', 'Bueno saber', 'Полезно знать', 'Корисно знати')}</p>
+        <h2 id="faqTitle">{d.faqTitle}</h2>
+      </div>
+      <div class="faq-list reveal">
+        {faqs.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+      </div>
+      <script type="application/ld+json" set:html={faqSchema} />
+    </section>
+
+    <!-- RESERVE (WeddingFlow) -->
+    <section class="section" id="reserve" style="background: var(--ivory-2);" aria-labelledby="reserveTitle">
+      <div class="section-head section-head--center reveal">
+        <p class="eyebrow eyebrow--gold">{L('04 — Letʼs begin', '04 — Empecemos', '04 — Начнём', '04 — Почнімо')}</p>
+        <h2 id="reserveTitle">{L('Reserve your date', 'Reserva tu fecha', 'Забронируйте дату', 'Забронюйте дату')}</h2>
+      </div>
+      <WeddingFlow client:load lang={lang} calLink={CONNECTION_CALL_LINK} session={WEDDING_SESSION} />
+    </section>
+
   </main>
+
+  <Footer lang={lang} />
+
+  <script>
+    /* Before / After slider */
+    (function () {
+      const slider = document.getElementById('baSlider');
+      const divider = document.getElementById('baDivider');
+      const before = document.getElementById('baBeforeLayer');
+      const hint = slider && slider.querySelector('.ba-hint');
+      if (!slider || !divider || !before) return;
+      const PHOTOS = ['/photos/portfolio/w5.jpg', '/photos/portfolio/couple1.jpg', '/photos/portfolio/family2.jpg'];
+      let pos = 50, dragging = false, animated = false;
+      function setPos(p) { pos = Math.max(2, Math.min(98, p)); before.style.clipPath = `inset(0 ${100 - pos}% 0 0)`; divider.style.left = pos + '%'; }
+      setPos(50);
+      const obs = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (!en.isIntersecting || animated) return;
+        animated = true; obs.disconnect();
+        [50, 42, 32, 26, 34, 48, 64, 74, 66, 56, 50].forEach((f, i) => setTimeout(() => setPos(f), i * 95));
+        if (hint) setTimeout(() => hint.classList.add('ba-hint--hidden'), 1200);
+      }), { threshold: 0.3 });
+      obs.observe(slider);
+      const pct = (e) => { const r = slider.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; };
+      divider.addEventListener('mousedown', () => { dragging = true; });
+      slider.addEventListener('mousemove', (e) => { if (dragging) { setPos(pct(e)); hint && hint.classList.add('ba-hint--hidden'); } });
+      window.addEventListener('mouseup', () => { dragging = false; });
+      divider.addEventListener('touchstart', (e) => { dragging = true; e.preventDefault(); }, { passive: false });
+      slider.addEventListener('touchmove', (e) => { if (!dragging) return; const r = slider.getBoundingClientRect(); setPos(((e.touches[0].clientX - r.left) / r.width) * 100); }, { passive: true });
+      window.addEventListener('touchend', () => { dragging = false; });
+      slider.addEventListener('click', (e) => { if (e.target.closest('#baDivider')) return; setPos(pct(e)); hint && hint.classList.add('ba-hint--hidden'); });
+      document.querySelectorAll('.ba-pair-btn').forEach((btn) => btn.addEventListener('click', function () {
+        const src = PHOTOS[+this.dataset.pair];
+        document.getElementById('baAfterImg').src = src;
+        document.getElementById('baBeforeImg').src = src;
+        document.querySelectorAll('.ba-pair-btn').forEach((b) => b.classList.remove('active'));
+        this.classList.add('active'); setPos(50); animated = false;
+      }));
+    })();
+  </script>
+
 </Layout>

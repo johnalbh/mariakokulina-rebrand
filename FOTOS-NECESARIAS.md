@@ -57,6 +57,37 @@ actualmente en la página.)
 
 ---
 
+## 4) Rediseño editorial 2026 — assets y contenido a confirmar
+
+El sitio se rediseñó a un estilo **editorial de luz cálida** (marfil dominante, foto protagonista).
+El portafolio ahora es **curado por categoría** (6 fotos/categoría: Bodas · Parejas · Familia · Retratos)
+— *menos imágenes, mejores*. Mismos nombres de archivo de la tabla de arriba.
+
+**Tono / color (clave para que las bodas "se sientan").** Cada placeholder lleva ahora una **tira de
+muestras de color** + nota con el *grade* objetivo, **igual para todas** (la consistencia ES la marca):
+`warm film · soft contrast · ivory · natural skin · no cold blues`. En claro: blancos cálidos (no puros),
+piel natural, verdes apagados, sombras marrón-cálido suaves, baja saturación, **sin azules fríos**.
+(Los textos del placeholder están en inglés para cualquier fotógrafo/retocador.)
+
+**Medidas + peso (web rápida).** Cada placeholder muestra ahora sus **dimensiones exactas en px**, el
+formato (JPG/PNG) y el **peso máximo recomendado** (p. ej. `1600 × 2000 px · JPG · max 500 KB`). Entregar
+cada foto **a esas dimensiones y por debajo de ese peso** (JPG sRGB calidad ~80) mantiene el sitio ligero
+en móvil. El hero es la imagen más pesada permitida; el resto, más ligeras.
+
+**Logos de prueba social (reemplazar placeholders):** en `public/press/` hay 4 SVG temporales
+(`fearless.svg`, `ispwp.svg`, `press-1.svg`, `press-2.svg`). Sustituir por los **logos reales**:
+- `fearless.svg` → logo real de Fearless Photographers (membresía).
+- `ispwp.svg` → logo real de ISPWP (membresía).
+- `press-1.svg`, `press-2.svg` → logos reales de las **publicaciones/prensa** donde apareces.
+
+**Contenido a confirmar (hoy con placeholder en la web):**
+- **Colecciones de boda** (sección "Colecciones"): precios "desde" e inclusiones — hoy `€1.400 / €2.400 / €3.600`
+  con horas, nº de fotógrafos, álbum, etc. **de ejemplo**. Ajustar a los reales.
+- **Países de destino** (sección "Destino"): hoy "España, Europa y el mundo". Concretar si quieres.
+- **Testimonios:** nombre + lugar + foto. Confirmar que los 3 actuales son reales (o sustituir).
+
+---
+
 ## Resumen rápido
 - **Mínimo para lanzar:** las **6 fotos 🔴** (hero, María, boda, pareja, familia, marca).
 - **Sitio completo:** **12 fotos** del portfolio principal.

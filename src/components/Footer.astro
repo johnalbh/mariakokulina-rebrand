@@ -1,0 +1,54 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+
+const L = (en: string, es: string, ru: string, uk: string) =>
+  lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
+const langLabels: Record<Lang, string> = { en: 'EN', es: 'ES', ru: 'RU', uk: 'UA' };
+const otherLangs = (['en', 'es', 'ru', 'uk'] as Lang[]).filter((l) => l !== lang);
+const WA = '34600459242';
+const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(ui[lang].defaultMessage)}`;
+const home = `/${lang}/`;
+const seoCities = ['Málaga', 'Marbella', 'Mijas', 'Benalmádena', 'Nerja', 'Ronda', 'Costa del Sol'];
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-col">
+        <a class="footer-brand" href={home}>Maria Kokulina</a>
+        <p class="footer-tag">{L(
+          'Editorial wedding & lifestyle photography in Málaga, Marbella & worldwide.',
+          'Fotografía editorial de bodas y lifestyle en Málaga, Marbella y el mundo.',
+          'Editorial-фотография свадеб и lifestyle в Малаге, Марбелье и по миру.',
+          'Editorial-фотографія весіль і lifestyle у Малазі, Марбельї та світі.'
+        )}</p>
+      </div>
+      <div class="footer-col">
+        <h4>{L('Explore', 'Explora', 'Разделы', 'Розділи')}</h4>
+        <a href={`${home}#portfolio`}>{L('Portfolio', 'Portafolio', 'Портфолио', 'Портфоліо')}</a>
+        <a href={`/${lang}/bodas`}>{L('Weddings', 'Bodas', 'Свадьбы', 'Весілля')}</a>
+        <a href={`/${lang}/reservar`}>{L('Sessions', 'Sesiones', 'Сессии', 'Сесії')}</a>
+        <a href={`${home}#about`}>{L('About', 'Sobre mí', 'Обо мне', 'Про мене')}</a>
+        <a href={`${home}#inquire`}>{L('Inquire', 'Consultar', 'Связаться', 'Звʼязатись')}</a>
+      </div>
+      <div class="footer-col">
+        <h4>{L('Photographer in', 'Fotógrafa en', 'Съёмки в', 'Зйомки в')}</h4>
+        {seoCities.map((c) => <span>{L('Weddings in', 'Bodas en', 'Свадьбы в', 'Весілля в')} {c}</span>)}
+      </div>
+      <div class="footer-col">
+        <h4>{L('Connect', 'Conecta', 'Контакты', 'Контакти')}</h4>
+        <a href={waHref} target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">Instagram</a>
+        <a href={`/${lang}/reservar`}>{L('Book a session', 'Reservar sesión', 'Забронировать', 'Забронювати')}</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-meta">© <span id="year"></span> Maria Kokulina · {ui[lang].footerLocation}</span>
+      <div class="footer-langs">
+        <span class="active">{langLabels[lang]}</span>
+        {otherLangs.map((l) => <a href={`/${l}/`} hreflang={l}>{langLabels[l]}</a>)}
+      </div>
+    </div>
+  </div>
+</footer>

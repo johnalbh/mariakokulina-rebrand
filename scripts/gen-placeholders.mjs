@@ -15,6 +15,11 @@ const GOLD = '#BF9060', GOLD2 = '#D4AE82', ROSE = '#A86A5E', WARM = '#6B665F', S
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Target colour grade — the warm-film look EVERY real photo should hit (consistency = the brand).
+// highlights(cream) → skin → warm mid → muted olive → warm brown → soft shadow
+const GRADE = ['#F4EBDD', '#E7C7A4', '#C9A988', '#9A8E72', '#6E5A46', '#3A322A'];
+const GRADE_NOTE = 'warm film · soft contrast · ivory · natural skin · no cold blues';
+
 function svg({ w, h, cat, sub, note, file, dark }) {
   const cx = w / 2;
   const k = Math.min(w, h);
@@ -24,43 +29,58 @@ function svg({ w, h, cat, sub, note, file, dark }) {
   const cWord = dark ? IVORY : GOLD;
   const cCat = dark ? GOLD2 : ROSE;
   const cSub = dark ? IVORY : WARM;
+  // exact dimensions + max web file weight (keeps the site fast)
+  const ext = String(file).toLowerCase().endsWith('.png') ? 'PNG' : 'JPG';
+  const maxkb = Math.round((w * h) / 1e6 * 150 / 50) * 50;
+  // colour-grade swatch strip
+  const sw = k * 0.072, sh = k * 0.05, gap = k * 0.014;
+  const total = GRADE.length * sw + (GRADE.length - 1) * gap;
+  const x0 = cx - total / 2;
+  const swY = h * 0.715;
+  const swatches = GRADE.map((c, i) =>
+    `<rect x="${(x0 + i * (sw + gap)).toFixed(1)}" y="${swY.toFixed(1)}" width="${sw.toFixed(1)}" height="${sh.toFixed(1)}" rx="${(k * 0.004).toFixed(1)}" fill="${c}" stroke="rgba(0,0,0,0.10)" stroke-width="1"/>`
+  ).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   ${bg}
   <rect x="${k * 0.035}" y="${k * 0.035}" width="${w - k * 0.07}" height="${h - k * 0.07}" fill="none" stroke="${GOLD}" stroke-width="${Math.max(2, k * 0.004)}" stroke-dasharray="${k * 0.022} ${k * 0.018}"/>
-  <text x="${cx}" y="${h * 0.40}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="${k * 0.048}" fill="${cWord}">Maria Kokulina</text>
-  <text x="${cx}" y="${h * 0.505}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="600" font-size="${k * 0.105}" fill="${cCat}">${esc(cat)}</text>
-  <text x="${cx}" y="${h * 0.585}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.036}" letter-spacing="2" fill="${cSub}">${esc(sub)}</text>
-  <text x="${cx}" y="${h * 0.64}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.03}" fill="${SOFT}">${esc(note)}</text>
-  <text x="${cx}" y="${h - k * 0.07}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.028}" fill="${SOFT}">reemplazar por: ${esc(file)}</text>
+  <text x="${cx}" y="${h * 0.36}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="${k * 0.046}" fill="${cWord}">Maria Kokulina</text>
+  <text x="${cx}" y="${h * 0.465}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="600" font-size="${k * 0.10}" fill="${cCat}">${esc(cat)}</text>
+  <text x="${cx}" y="${h * 0.545}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.034}" letter-spacing="2" fill="${cSub}">${esc(sub)}</text>
+  <text x="${cx}" y="${h * 0.60}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.029}" fill="${SOFT}">${esc(note)}</text>
+  <text x="${cx}" y="${h * 0.685}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.025}" letter-spacing="3" fill="${cCat}">TARGET COLOR GRADE</text>
+  ${swatches}
+  <text x="${cx}" y="${(swY + sh + k * 0.05).toFixed(1)}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.026}" fill="${cSub}">${GRADE_NOTE}</text>
+  <text x="${cx}" y="${h * 0.86}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.032}" letter-spacing="1" fill="${cWord}">${w} × ${h} px · ${ext} · max ${maxkb} KB</text>
+  <text x="${cx}" y="${h - k * 0.05}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.026}" fill="${SOFT}">replace with: ${esc(file)}</text>
 </svg>`;
 }
 
 // dir, file, width, height, category, sub(orientation), note(brief)
 const slots = [
   // ── Main site / portfolio ──
-  { dir: PORT, file: 'w2.jpg',        w: 2400, h: 1350, dark: true, cat: 'FOTO PRINCIPAL', sub: 'Hero · horizontal 16:9', note: 'la imagen mas fuerte del sitio (tambien og:image)' },
-  { dir: PORT, file: 'portrait1.jpg', w: 1200, h: 1600, cat: 'RETRATO MARIA',  sub: 'Vertical 3:4',           note: 'Maria mirando a camara — seccion Sobre mi' },
-  { dir: PORT, file: 'w5.jpg',        w: 1600, h: 2000, cat: 'BODA',           sub: 'Vertical 4:5',           note: 'ceremonia / pareja de novios' },
-  { dir: PORT, file: 'w1.jpg',        w: 1600, h: 2000, cat: 'BODA',           sub: 'Vertical 4:5',           note: 'boda en la Costa del Sol' },
-  { dir: PORT, file: 'couple1.jpg',   w: 1600, h: 2000, cat: 'PAREJA',         sub: 'Vertical 4:5',           note: 'love story / atardecer' },
-  { dir: PORT, file: 'w7.jpg',        w: 1600, h: 2000, cat: 'PAREJA',         sub: 'Vertical 4:5',           note: 'pareja / playa' },
-  { dir: PORT, file: 'family2.jpg',   w: 1600, h: 2000, cat: 'FAMILIA',        sub: 'Vertical 4:5',           note: 'momento familiar natural' },
-  { dir: PORT, file: 'family1.jpg',   w: 1600, h: 2000, cat: 'FAMILIA',        sub: 'Vertical 4:5',           note: 'familia / retrato' },
-  { dir: PORT, file: 'w6.jpg',        w: 1600, h: 2000, cat: 'FAMILIA',        sub: 'Vertical 4:5',           note: 'familia en Mijas / exterior' },
-  { dir: PORT, file: 'w4.jpg',        w: 1600, h: 2000, cat: 'MARCA',          sub: 'Vertical 4:5',           note: 'marca personal / branding' },
-  { dir: PORT, file: 'w3.jpg',        w: 1600, h: 2000, cat: 'RETRATO',        sub: 'Vertical 4:5',           note: 'retrato editorial / boda' },
-  { dir: PORT, file: 'portrait2.jpg', w: 1600, h: 2000, cat: 'RETRATO',        sub: 'Vertical 4:5',           note: 'retrato editorial' },
+  { dir: PORT, file: 'w2.jpg',        w: 2400, h: 1350, dark: true, cat: 'MAIN PHOTO', sub: 'Hero · horizontal 16:9', note: 'the strongest image on the site (also og:image)' },
+  { dir: PORT, file: 'portrait1.jpg', w: 1200, h: 1600, cat: 'MARIA — PORTRAIT', sub: 'Vertical 3:4',       note: 'Maria looking at camera — About section' },
+  { dir: PORT, file: 'w5.jpg',        w: 1600, h: 2000, cat: 'WEDDING',  sub: 'Vertical 4:5',               note: 'ceremony / the couple' },
+  { dir: PORT, file: 'w1.jpg',        w: 1600, h: 2000, cat: 'WEDDING',  sub: 'Vertical 4:5',               note: 'wedding on the Costa del Sol' },
+  { dir: PORT, file: 'couple1.jpg',   w: 1600, h: 2000, cat: 'COUPLE',   sub: 'Vertical 4:5',               note: 'love story / sunset' },
+  { dir: PORT, file: 'w7.jpg',        w: 1600, h: 2000, cat: 'COUPLE',   sub: 'Vertical 4:5',               note: 'couple / beach' },
+  { dir: PORT, file: 'family2.jpg',   w: 1600, h: 2000, cat: 'FAMILY',   sub: 'Vertical 4:5',               note: 'natural family moment' },
+  { dir: PORT, file: 'family1.jpg',   w: 1600, h: 2000, cat: 'FAMILY',   sub: 'Vertical 4:5',               note: 'family / portrait' },
+  { dir: PORT, file: 'w6.jpg',        w: 1600, h: 2000, cat: 'FAMILY',   sub: 'Vertical 4:5',               note: 'family outdoors / Mijas' },
+  { dir: PORT, file: 'w4.jpg',        w: 1600, h: 2000, cat: 'BRAND',    sub: 'Vertical 4:5',               note: 'personal brand / branding' },
+  { dir: PORT, file: 'w3.jpg',        w: 1600, h: 2000, cat: 'PORTRAIT', sub: 'Vertical 4:5',               note: 'editorial portrait / bride' },
+  { dir: PORT, file: 'portrait2.jpg', w: 1600, h: 2000, cat: 'PORTRAIT', sub: 'Vertical 4:5',               note: 'editorial portrait' },
   // ── Retreat / course page (RU) ──
-  { dir: RETREAT, file: 'img1-main.jpg', w: 1600, h: 2000, cat: 'RETIRO', sub: 'Vertical 4:5', note: 'imagen principal del retiro de retoque' },
-  { dir: RETREAT, file: 'img2.png',  w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'antes/despues o ejemplo de edicion' },
-  { dir: RETREAT, file: 'img3.jpg',  w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'color y edicion' },
-  { dir: RETREAT, file: 'img4.jpg',  w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'estilo y marca' },
-  { dir: RETREAT, file: 'img5.jpg',  w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'practica / portfolio' },
-  { dir: RETREAT, file: 'img6.png',  w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'ejemplo de trabajo' },
-  { dir: RETREAT, file: 'img7.jpg',  w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'ejemplo de trabajo' },
-  { dir: RETREAT, file: 'img8.png',  w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'ejemplo de trabajo' },
-  { dir: RETREAT, file: 'img9.jpg',  w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'ejemplo de trabajo' },
-  { dir: RETREAT, file: 'img10.jpg', w: 1600, h: 1200, cat: 'RETIRO', sub: 'Horizontal 4:3', note: 'ejemplo de trabajo' },
+  { dir: RETREAT, file: 'img1-main.jpg', w: 1600, h: 2000, cat: 'RETREAT', sub: 'Vertical 4:5', note: 'main retreat image' },
+  { dir: RETREAT, file: 'img2.png',  w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'before/after or editing example' },
+  { dir: RETREAT, file: 'img3.jpg',  w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'colour & editing' },
+  { dir: RETREAT, file: 'img4.jpg',  w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'style & brand' },
+  { dir: RETREAT, file: 'img5.jpg',  w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'practice / portfolio' },
+  { dir: RETREAT, file: 'img6.png',  w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'work example' },
+  { dir: RETREAT, file: 'img7.jpg',  w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'work example' },
+  { dir: RETREAT, file: 'img8.png',  w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'work example' },
+  { dir: RETREAT, file: 'img9.jpg',  w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'work example' },
+  { dir: RETREAT, file: 'img10.jpg', w: 1600, h: 1200, cat: 'RETREAT', sub: 'Horizontal 4:3', note: 'work example' },
 ];
 
 let made = 0, backed = 0;
