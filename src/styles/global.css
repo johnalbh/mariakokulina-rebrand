@@ -375,11 +375,14 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
 .hero-slide.is-active { opacity: 1; }
 .hero-bg::after {
   content: ''; position: absolute; inset: 0;
-  /* sin "filtro" (estilo ktmerry/gregfinck): velo mínimo arriba (logo + nav) y abajo
-     (titular + CTA); la legibilidad la refuerza la sombra-halo del propio texto */
-  background: linear-gradient(to bottom,
-    rgba(18,15,11,0.38) 0%, rgba(18,15,11,0.08) 11%, transparent 20%,
-    transparent 62%, rgba(18,15,11,0.12) 78%, rgba(18,15,11,0.38) 100%);
+  /* Velo arriba (logo + nav), banda inferior y un radial anclado a la esquina
+     inferior-izquierda: garantiza la legibilidad del titular sobre CUALQUIER foto
+     (cielos, vestidos blancos, arena) sin ensuciar el resto de la imagen. */
+  background:
+    radial-gradient(75% 65% at 10% 90%, rgba(18,15,11,0.42), transparent 68%),
+    linear-gradient(to bottom,
+      rgba(18,15,11,0.46) 0%, rgba(18,15,11,0.1) 12%, transparent 22%,
+      transparent 55%, rgba(18,15,11,0.18) 76%, rgba(18,15,11,0.5) 100%);
 }
 .hero-content {
   position: relative; z-index: 1;
@@ -391,8 +394,8 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
 .hero-eyebrow {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem;
   font-size: 0.72rem; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
-  color: rgba(255,255,255,0.92); margin-bottom: 2.1rem;
-  text-shadow: 0 1px 3px rgba(20,17,13,0.5), 0 1px 18px rgba(20,17,13,0.5);
+  color: rgba(255,255,255,0.97); margin-bottom: 2.1rem;
+  text-shadow: 0 1px 3px rgba(20,17,13,0.6), 0 2px 10px rgba(20,17,13,0.5), 0 1px 22px rgba(20,17,13,0.55);
 }
 .hero-eyebrow .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--gold-2); }
 .hero-title {
@@ -401,19 +404,21 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
   line-height: 1.12; letter-spacing: -0.01em; margin: 0;
   text-wrap: pretty;
   color: #fff;
-  text-shadow: 0 1px 4px rgba(20,17,13,0.5), 0 2px 38px rgba(20,17,13,0.6);
+  text-shadow: 0 1px 4px rgba(20,17,13,0.55), 0 3px 14px rgba(20,17,13,0.45), 0 4px 44px rgba(20,17,13,0.65);
 }
 /* Solo el hero del home (frases rotativas): apila las frases en la misma celda → sin
    reflow al rotar. En títulos normales el grid rompería el texto en items sueltos. */
 .hero-title--stack { display: grid; }
 .hero-phrase { grid-area: 1 / 1; opacity: 0; transition: opacity 1s var(--ease); }
 .hero-phrase.is-active { opacity: 1; }
-.hero-title em { font-style: italic; color: var(--gold-2); }
+/* Champán claro (no el oro medio): mantiene el acento cálido sin perder contraste
+   sobre zonas luminosas de la foto */
+.hero-title em { font-style: italic; color: #F3E4C8; }
 .hero-style {
   margin-top: 2.3rem; max-width: 46ch;
   font-size: clamp(1.02rem, 0.9rem + 0.55vw, 1.22rem); line-height: 1.65;
-  color: rgba(255,255,255,0.92); font-weight: 400; letter-spacing: 0.01em;
-  text-shadow: 0 1px 12px rgba(20,17,13,0.5);
+  color: rgba(255,255,255,0.96); font-weight: 400; letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgba(20,17,13,0.55), 0 2px 14px rgba(20,17,13,0.5);
 }
 .hero-style strong { font-weight: 600; color: #fff; }
 .hero-actions { margin-top: 3rem; display: flex; align-items: center; gap: 1.8rem; flex-wrap: wrap; }
