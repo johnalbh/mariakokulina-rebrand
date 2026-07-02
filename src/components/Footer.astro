@@ -11,6 +11,9 @@ const WA = '34600459242';
 const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(ui[lang].defaultMessage)}`;
 const home = `/${lang}/`;
 const seoCities = ['Málaga', 'Marbella', 'Mijas', 'Benalmádena', 'Nerja', 'Ronda', 'Costa del Sol'];
+// Keep the visitor on the same page when switching language
+const pathSuffix = Astro.url.pathname.replace(/^\/(en|es|ru|uk)(?=\/|$)/, '') || '/';
+const langHref = (l: Lang) => `/${l}${pathSuffix}`;
 ---
 <footer class="footer">
   <div class="container">
@@ -47,7 +50,7 @@ const seoCities = ['Málaga', 'Marbella', 'Mijas', 'Benalmádena', 'Nerja', 'Ron
       <span class="footer-meta">© <span id="year"></span> Maria Kokulina · {ui[lang].footerLocation}</span>
       <div class="footer-langs">
         <span class="active">{langLabels[lang]}</span>
-        {otherLangs.map((l) => <a href={`/${l}/`} hreflang={l}>{langLabels[l]}</a>)}
+        {otherLangs.map((l) => <a href={langHref(l)} hreflang={l}>{langLabels[l]}</a>)}
       </div>
     </div>
   </div>

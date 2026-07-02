@@ -18,17 +18,25 @@ photography in Málaga, Marbella and the Costa del Sol. Built with **Astro 5** (
 
 ## Architecture
 
-- **`src/pages/[lang]/index.astro`** — the single landing page. `getStaticPaths()` generates `/en/ /es/ /ru/ /uk/`.
-  `const d = ui[lang]` pulls copy. Some strings are inline `lang === 'en' ? … : …` ternaries (hero, gallery, booking).
-  Sections in order: hero · gallery hall (`#gallery-hall`) · services (`#services`) · before/after (`#edit`) ·
-  about (`#about`) · pricing (`#pricing`) · testimonials · FAQ (`#faq`) · final CTA · booking-flow modal · footer.
-  Holds the client-side gallery/lightbox/booking JS (inline `define:vars`) and the per-page `FAQPage` JSON-LD.
+- **`src/pages/[lang]/index.astro`** — the home page. `getStaticPaths()` generates `/en/ /es/ /ru/ /uk/`.
+  `const d = ui[lang]` pulls copy; most newer strings use the inline `L(en, es, ru, uk)` ternary helper.
+  Sections in order: hero (5-slide crossfade, slides 2–5 hydrate after `load` via `data-src`) · statement ·
+  portfolio tabs + lightbox (`#portfolio`) · experiences (`#services`) · about (`#about`) · testimonials +
+  credentials · process (`#process`) · FAQ (`#faq`, with `FAQPage` JSON-LD) · inquire form (`#inquire`, WhatsApp
+  for weddings / booking route for sessions) · Instagram strip. Client JS lives in an inline `define:vars` script.
+- **`src/pages/[lang]/bodas/index.astro`** — weddings page: collections/pricing, destination, process, before/after,
+  testimonials, FAQ (+JSON-LD) and the `WeddingFlow` React island (`#reserve`).
+- **`src/pages/[lang]/reservar/`** — transactional booking (`BookingFlow` island, Stripe/Cal.com/Supabase libs in
+  `src/lib/booking/`); `gracias.astro` is the `noindex` thank-you page.
 - **`src/pages/index.astro`** — root redirect (`localStorage['mk-lang']` → `navigator.language` → `en`). Valid: `en,es,ru,uk`.
 - **`src/pages/retrit-po-retushi.astro`** — standalone **RU-only** landing for a retouching retreat/course. Uses a
   **different WhatsApp number** and its own `/photos/retreat/` images. Not linked from the main nav.
-- **`src/layouts/Layout.astro`** — `<head>` (title/description, canonical, `hreflang` en/es/ru/uk/x-default, Open Graph
-  + Twitter, `og:image`, favicon) and the site-wide **JSON-LD** (`LocalBusiness`/`ProfessionalService`). Also the
-  global UI scripts (scroll progress, custom cursor, film grain, reveal-on-scroll, counters, parallax) and floating WhatsApp.
+- **`src/components/Header.astro` / `Footer.astro`** — fixed header with overlay side-menu, and footer. Both build
+  language-switch links that **preserve the current path** (`/es/bodas` → `/en/bodas`).
+- **`src/layouts/Layout.astro`** — `<head>` (title/description, per-page canonical + `hreflang` via the `path` prop,
+  Open Graph + Twitter, `ogImage`/`preloadImage`/`noindex` props, favicon) and the site-wide **JSON-LD**
+  (`LocalBusiness`/`ProfessionalService`). Also global UI scripts (sticky header, reveal-on-scroll, counters),
+  the floating WhatsApp button and the sticky **mobile CTA bar** (rendered when the page passes `mobileCta="#anchor"`).
 - **`src/i18n/ui.ts`** — **single source of truth for copy.** A typed `Locale` interface + `ui` object with the 4 locales.
   To add a string: add the key to `interface Locale`, then to all 4 locales, then reference `d.<key>` in the page.
 - **`src/styles/global.css`** — the whole design system + component styles. Palette is warm editorial:

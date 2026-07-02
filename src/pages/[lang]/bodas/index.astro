@@ -76,6 +76,8 @@ const testimonials = [
 ];
 
 const faqs = [
+  { q: L('Which language will you speak with us and our guests?', '¿En qué idioma hablarás con nosotros y los invitados?', 'На каком языке вы будете говорить с нами и гостями?', 'Якою мовою ви розмовлятимете з нами та гостями?'),
+    a: L('Yours. I work directly in English, Spanish, Russian and Ukrainian — planning, the wedding day and delivery, with no translator in between.', 'En el vuestro. Trabajo directamente en español, inglés, ruso y ucraniano — planificación, el día de la boda y la entrega, sin traductores.', 'На вашем. Работаю напрямую на русском, английском, испанском и украинском — планирование, день свадьбы и передача фото, без переводчиков.', 'Вашою. Працюю напряму українською, англійською, іспанською та російською — планування, день весілля та передача фото, без перекладачів.') },
   { q: L('When do we get our photos?', '¿Cuándo recibimos las fotos?', 'Когда мы получим фото?', 'Коли ми отримаємо фото?'),
     a: L('A sneak peek within 48 hours, and your full edited gallery in 4–6 weeks.', 'Un adelanto en 48 horas, y tu galería completa editada en 4–6 semanas.', 'Превью в течение 48 часов, полная галерея за 4–6 недель.', 'Превʼю протягом 48 годин, повна галерея за 4–6 тижнів.') },
   { q: L('Do you travel? What about costs?', '¿Viajas? ¿Y los gastos?', 'Вы выезжаете? Какие расходы?', 'Ви виїжджаєте? Які витрати?'),
@@ -93,7 +95,7 @@ const faqs = [
 const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 ---
 
-<Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref}>
+<Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref} path="bodas" ogImage="/photos/portfolio/w5.jpg" preloadImage="/photos/portfolio/w5.jpg" mobileCta="#reserve">
 
   <Header lang={lang} />
 

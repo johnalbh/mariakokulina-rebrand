@@ -34,6 +34,70 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/"/>
   </url>
   <url>
+    <loc>https://mariakokulina.com/en/bodas/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mariakokulina.com/en/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mariakokulina.com/es/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mariakokulina.com/ru/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://mariakokulina.com/uk/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/bodas/"/>
+  </url>
+  <url>
+    <loc>https://mariakokulina.com/es/bodas/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mariakokulina.com/en/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mariakokulina.com/es/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mariakokulina.com/ru/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://mariakokulina.com/uk/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/bodas/"/>
+  </url>
+  <url>
+    <loc>https://mariakokulina.com/ru/bodas/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mariakokulina.com/en/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mariakokulina.com/es/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mariakokulina.com/ru/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://mariakokulina.com/uk/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/bodas/"/>
+  </url>
+  <url>
+    <loc>https://mariakokulina.com/uk/bodas/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mariakokulina.com/en/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mariakokulina.com/es/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mariakokulina.com/ru/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://mariakokulina.com/uk/bodas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/bodas/"/>
+  </url>
+  <url>
+    <loc>https://mariakokulina.com/en/reservar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mariakokulina.com/en/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mariakokulina.com/es/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mariakokulina.com/ru/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://mariakokulina.com/uk/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/reservar/"/>
+  </url>
+  <url>
+    <loc>https://mariakokulina.com/es/reservar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mariakokulina.com/en/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mariakokulina.com/es/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mariakokulina.com/ru/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://mariakokulina.com/uk/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/reservar/"/>
+  </url>
+  <url>
+    <loc>https://mariakokulina.com/ru/reservar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mariakokulina.com/en/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mariakokulina.com/es/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mariakokulina.com/ru/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://mariakokulina.com/uk/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/reservar/"/>
+  </url>
+  <url>
+    <loc>https://mariakokulina.com/uk/reservar/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mariakokulina.com/en/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://mariakokulina.com/es/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://mariakokulina.com/ru/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://mariakokulina.com/uk/reservar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mariakokulina.com/en/reservar/"/>
+  </url>
+  <url>
     <loc>https://mariakokulina.com/retrit-po-retushi/</loc>
   </url>
 </urlset>
