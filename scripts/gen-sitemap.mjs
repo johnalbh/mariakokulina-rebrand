@@ -16,6 +16,7 @@ const LOCALIZED_ROUTES = [
   'fotografa/benalmadena',
   'fotografa/nerja',
   'fotografa/ronda',
+  'fotografa/cadiz',
 ];
 
 // Rutas sin variantes de idioma

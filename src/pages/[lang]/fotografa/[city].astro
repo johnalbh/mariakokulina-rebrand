@@ -7,7 +7,7 @@ import lqipMap from '../../../data/lqip.json';
 
 // SEO local: una página por ciudad, las búsquedas "fotógrafo en <ciudad>" son
 // donde está la intención de compra; el home multiidioma solo no las gana.
-export const CITY_SLUGS = ['malaga', 'marbella', 'mijas', 'benalmadena', 'nerja', 'ronda'] as const;
+export const CITY_SLUGS = ['malaga', 'marbella', 'mijas', 'benalmadena', 'nerja', 'ronda', 'cadiz'] as const;
 
 export function getStaticPaths() {
   const langs = ['en', 'es', 'ru', 'uk'];
@@ -131,6 +131,24 @@ const CITIES: Record<string, City> = {
         blurb: L('Stone, iron balconies and timeless portraits.', 'Piedra, balcones de forja y retratos atemporales.', 'Камень, кованые балконы и вневременные портреты.', 'Камінь, ковані балкони й позачасові портрети.') },
       { name: L('Vineyards & countryside', 'Viñedos y campiña', 'Виноградники и окрестности', 'Виноградники та околиці'),
         blurb: L('Golden fields for pre-wedding and couple sessions.', 'Campos dorados para preboda y sesiones de pareja.', 'Золотые поля для предсвадебных и парных съёмок.', 'Золоті поля для передвесільних і парних зйомок.') },
+    ],
+  },
+  cadiz: {
+    name: 'Cádiz', photo: 'w2.jpg', heroPos: 'center 40%',
+    inCity: L('in Cádiz', 'en Cádiz', 'в Кадисе', 'у Кадісі'),
+    intro: L(
+      'The Atlantic light of Cádiz is unlike anywhere else: white villages, endless beaches and golden dust in the air. From Vejer to Tarifa, it is worth every kilometre of the road from Málaga.',
+      'La luz atlántica de Cádiz no se parece a ninguna otra: pueblos blancos, playas infinitas y un polvo dorado en el aire. De Vejer a Tarifa, merece cada kilómetro de viaje desde Málaga.',
+      'Атлантический свет Кадиса ни на что не похож: белые деревни, бесконечные пляжи и золотая дымка в воздухе. От Вехера до Тарифы он стоит каждого километра дороги из Малаги.',
+      'Атлантичне світло Кадіса ні на що не схоже: білі села, нескінченні пляжі та золотий серпанок у повітрі. Від Вехера до Тарифи воно варте кожного кілометра дороги з Малаги.'
+    ),
+    spots: [
+      { name: 'Vejer de la Frontera',
+        blurb: L('One of Spainʼs most beautiful white villages: patios, rooftops and winding lanes.', 'Uno de los pueblos blancos más bonitos de España: patios, azoteas y callejuelas.', 'Одна из самых красивых белых деревень Испании: патио, крыши и переулки.', 'Одне з найкрасивіших білих сіл Іспанії: патіо, дахи та провулки.') },
+      { name: L('Tarifa & Bolonia beach', 'Tarifa y playa de Bolonia', 'Тарифа и пляж Болония', 'Тарифа та пляж Болонія'),
+        blurb: L('Wild Atlantic dunes where Europe meets Africa: pure boho-wedding light.', 'Dunas atlánticas salvajes donde Europa mira a África: pura luz boho.', 'Дикие атлантические дюны, где Европа встречает Африку: чистый boho-свет.', 'Дикі атлантичні дюни, де Європа зустрічає Африку: чисте boho-світло.') },
+      { name: 'Zahara de los Atunes',
+        blurb: L('Endless golden sand and unhurried sunsets.', 'Arena dorada infinita y atardeceres sin prisa.', 'Бесконечный золотой песок и неторопливые закаты.', 'Нескінченний золотий пісок і неквапливі заходи сонця.') },
     ],
   },
 };
