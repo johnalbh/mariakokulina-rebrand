@@ -44,7 +44,7 @@ await sharp(`${SRC}/about-maria.jpg`).rotate()
   .resize(1200, 1600, { fit: 'cover', position: 'centre' })
   .sharpen({ sigma: 0.6 })
   .jpeg({ quality: 84, mozjpeg: true, progressive: true })
-  .toFile('public/photos/about-maria.jpg');
-console.log('  ✓ about-maria.jpg (about · natural colour)');
+  .toFile('public/photos/about/maria.jpg');
+console.log('  ✓ about/maria.jpg (about · natural colour)');
 
 console.log(`\nDone → ${OUT}/ + about-maria.jpg`);
