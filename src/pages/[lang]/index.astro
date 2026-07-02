@@ -4,6 +4,12 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { CONNECTION_CALL_LINK } from '../../lib/booking/calcom';
 import { ui, type Lang } from '../../i18n/ui';
+import lqipMap from '../../data/lqip.json';
+
+// Blur-up: fondo difuminado inline mientras carga la imagen real
+const lq = (p: string) => (lqipMap as Record<string, string>)[p]
+  ? `background-image:url(${(lqipMap as Record<string, string>)[p]});background-size:cover;background-position:center`
+  : undefined;
 
 export function getStaticPaths() {
   return [{ params: { lang: 'en' } }, { params: { lang: 'ru' } }, { params: { lang: 'uk' } }, { params: { lang: 'es' } }];
@@ -90,7 +96,7 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
 const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.jpg', 'w7.jpg'];
 ---
 
-<Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref} preloadImage="/photos/hero/1-portrait.jpg" mobileCta="#inquire">
+<Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref} preloadImage="/photos/hero/1-portrait.jpg" preloadSrcset="/photos/hero/1-portrait-1200.jpg 1200w, /photos/hero/1-portrait.jpg 2400w" mobileCta="#inquire">
 
   <Header lang={lang} />
 
@@ -99,12 +105,12 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
     <!-- 1 · HERO -->
     <section class="hero" id="hero">
       <div class="hero-bg" id="heroSlider">
-        <img class="hero-slide is-active" src="/photos/hero/1-portrait.jpg" alt="Maria Kokulina — seaside portrait in warm natural light, Costa del Sol" width="2400" height="1350" fetchpriority="high" style="object-position: 75% 38%;"/>
+        <img class="hero-slide is-active" src="/photos/hero/1-portrait.jpg" srcset="/photos/hero/1-portrait-1200.jpg 1200w, /photos/hero/1-portrait.jpg 2400w" sizes="100vw" alt="Maria Kokulina — seaside portrait in warm natural light, Costa del Sol" width="2400" height="1350" fetchpriority="high" style={`object-position: 75% 38%;${lq('hero/1-portrait.jpg') ?? ''}`}/>
         <!-- Slides 2–5 hydrate after page load so only the first frame competes for LCP -->
-        <img class="hero-slide" data-src="/photos/hero/2-wedding.jpg" alt="" width="2400" height="1350" decoding="async" style="object-position: center 30%;"/>
-        <img class="hero-slide" data-src="/photos/hero/3-couple.jpg" alt="" width="2400" height="1350" decoding="async" style="object-position: center 42%;"/>
-        <img class="hero-slide" data-src="/photos/hero/4-family-beach.jpg" alt="" width="2400" height="1350" decoding="async" style="object-position: center 38%;"/>
-        <img class="hero-slide" data-src="/photos/hero/5-family-walk.jpg" alt="" width="2400" height="1350" decoding="async" style="object-position: center 32%;"/>
+        <img class="hero-slide" data-src="/photos/hero/2-wedding.jpg" data-srcset="/photos/hero/2-wedding-1200.jpg 1200w, /photos/hero/2-wedding.jpg 2400w" sizes="100vw" alt="" width="2400" height="1350" decoding="async" style="object-position: center 30%;"/>
+        <img class="hero-slide" data-src="/photos/hero/3-couple.jpg" data-srcset="/photos/hero/3-couple-1200.jpg 1200w, /photos/hero/3-couple.jpg 2400w" sizes="100vw" alt="" width="2400" height="1350" decoding="async" style="object-position: center 42%;"/>
+        <img class="hero-slide" data-src="/photos/hero/4-family-beach.jpg" data-srcset="/photos/hero/4-family-beach-1200.jpg 1200w, /photos/hero/4-family-beach.jpg 2400w" sizes="100vw" alt="" width="2400" height="1350" decoding="async" style="object-position: center 38%;"/>
+        <img class="hero-slide" data-src="/photos/hero/5-family-walk.jpg" data-srcset="/photos/hero/5-family-walk-1200.jpg 1200w, /photos/hero/5-family-walk.jpg 2400w" sizes="100vw" alt="" width="2400" height="1350" decoding="async" style="object-position: center 32%;"/>
       </div>
       <div class="hero-content">
         <p class="hero-eyebrow"><span>{L('Wedding & family photographer', 'Fotógrafa de bodas y familias', 'Свадебный и семейный фотограф', 'Весільний і сімейний фотограф')} — Málaga · Marbella · Costa del Sol</span></p>
@@ -168,7 +174,7 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
           <div class={`pf-grid${i === 0 ? ' is-active' : ''}`} data-cat={c.id}>
             {c.items.map((it, j) => (
               <figure class={`pf-item${j === 0 ? ' pf-item--lead' : ''}`} onclick="galLbOpen(this)">
-                <img src={`/photos/portfolio/${it.src}`} alt={`${c.label} — ${it.loc}`} loading="lazy" decoding="async" width="1600" height="2000"/>
+                <img src={`/photos/portfolio/${it.src}`} srcset={`/photos/portfolio/${it.src.replace('.jpg', '-800.jpg')} 800w, /photos/portfolio/${it.src} 1600w`} sizes={j === 0 ? '(max-width: 640px) 100vw, 800px' : '(max-width: 640px) 50vw, 400px'} alt={`${c.label} — ${it.loc}`} loading="lazy" decoding="async" width="1600" height="2000" style={lq(`portfolio/${it.src}`)}/>
                 <figcaption class="pf-item-cap">{c.label} · {it.loc}</figcaption>
               </figure>
             ))}
@@ -200,7 +206,7 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
         {services.map((s, i) => (
           <a class="svc-card reveal" style={`--i:${i}`} href={s.href}>
             <div class="svc-card-photo">
-              <img src={`/photos/portfolio/${s.photo}`} alt={s.title} loading="lazy" decoding="async" width="1600" height="2000"/>
+              <img src={`/photos/portfolio/${s.photo}`} srcset={`/photos/portfolio/${s.photo.replace('.jpg', '-800.jpg')} 800w, /photos/portfolio/${s.photo} 1600w`} sizes="(max-width: 640px) 90vw, 320px" alt={s.title} loading="lazy" decoding="async" width="1600" height="2000" style={lq(`portfolio/${s.photo}`)}/>
             </div>
             <h3>{s.title}</h3>
             <p class="svc-card-style">{s.style}</p>
@@ -219,7 +225,7 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       <div class="about-inner">
         <div class="about-photo-col reveal">
           <div class="about-photo-frame">
-            <img src="/photos/about-maria.jpg" alt="Maria Kokulina, editorial wedding photographer based in Málaga" width="1200" height="1600" loading="lazy"/>
+            <img src="/photos/about/maria.jpg" srcset="/photos/about/maria-800.jpg 800w, /photos/about/maria.jpg 1200w" sizes="(max-width: 980px) 90vw, 460px" alt="Maria Kokulina, editorial wedding photographer based in Málaga" width="1200" height="1600" loading="lazy" decoding="async" style={lq('about/maria.jpg')}/>
             <a class="about-ig-badge" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener" aria-label="Instagram">@mariakokulina</a>
           </div>
         </div>
@@ -340,7 +346,7 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       <div class="ig-strip-grid">
         {igPhotos.map((p) => (
           <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener" aria-label="Instagram @mariakokulina">
-            <img src={`/photos/portfolio/${p}`} alt="" loading="lazy" decoding="async" width="1600" height="2000"/>
+            <img src={`/photos/portfolio/${p.replace('.jpg', '-800.jpg')}`} srcset={`/photos/portfolio/${p.replace('.jpg', '-800.jpg')} 800w`} sizes="(max-width: 640px) 33vw, 240px" alt="" loading="lazy" decoding="async" width="800" height="1000" style={lq(`portfolio/${p}`)}/>
           </a>
         ))}
       </div>
@@ -358,7 +364,10 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
     (function () {
       const slides = document.querySelectorAll('.hero-slide');
       if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const hydrate = () => document.querySelectorAll('.hero-slide[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+      const hydrate = () => document.querySelectorAll('.hero-slide[data-src]').forEach((img) => {
+        if (img.dataset.srcset) { img.srcset = img.dataset.srcset; img.removeAttribute('data-srcset'); }
+        img.src = img.dataset.src; img.removeAttribute('data-src');
+      });
       if (document.readyState === 'complete') hydrate();
       else window.addEventListener('load', () => setTimeout(hydrate, 250), { once: true });
       const phrases = document.querySelectorAll('.hero-phrase');
@@ -420,6 +429,14 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
     lbEl.querySelector('.gal-lb-next').addEventListener('click', (e) => { e.stopPropagation(); galLbNext(); });
     lbEl.addEventListener('click', (e) => { if (e.target === lbEl) galLbClose(); });
     document.addEventListener('keydown', (e) => { if (!lbEl.classList.contains('is-open')) return; if (e.key === 'Escape') galLbClose(); if (e.key === 'ArrowLeft') galLbPrev(); if (e.key === 'ArrowRight') galLbNext(); });
+    /* Focus trap: Tab cycles between the lightbox controls while open */
+    lbEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' || !lbEl.classList.contains('is-open')) return;
+      const els = lbEl.querySelectorAll('button');
+      const first = els[0], last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     /* Swipe navigation on touch devices */
     let lbTouchX = null;
     lbEl.addEventListener('touchstart', (e) => { lbTouchX = e.touches[0].clientX; }, { passive: true });

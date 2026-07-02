@@ -782,6 +782,26 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
 .proof-quote figcaption { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--warm-mid); }
 
 /* ============================================================
+   PÁGINAS POR CIUDAD (SEO local)
+   ============================================================ */
+.hero--sub { min-height: 72svh; }
+.hero--sub .hero-content { padding-bottom: clamp(3.5rem, 8vw, 6rem); }
+.city-links { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.city-link {
+  display: flex; flex-direction: column; gap: 0.45rem;
+  border-top: 1px solid var(--line); padding: 1.6rem 0.2rem 1.4rem;
+  transition: border-color 0.3s var(--ease);
+}
+.city-link:hover { border-top-color: var(--gold); }
+.city-link b { font-family: var(--serif); font-size: 1.45rem; font-weight: 400; color: var(--charcoal); }
+.city-link > span { font-size: 0.88rem; color: var(--warm-mid); }
+.city-link-cta {
+  margin-top: 0.6rem; font-size: 0.7rem !important; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--charcoal) !important; transition: color 0.3s var(--ease);
+}
+.city-link:hover .city-link-cta { color: var(--rose-deep) !important; }
+
+/* ============================================================
    INSTAGRAM STRIP (follow along)
    ============================================================ */
 .ig-strip { background: var(--ivory); padding-block: clamp(3rem, 6vw, 4.5rem) 0; }

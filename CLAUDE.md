@@ -14,7 +14,12 @@ photography in Málaga, Marbella and the Costa del Sol. Built with **Astro 5** (
 - `npm run build` — static build to `dist/`
 - `npm run preview` — serve the built site
 - `vercel --prod` — deploy to production
+- `node scripts/gen-derivatives.mjs` — **run after replacing any photo**: responsive variants (-800/-1200) + LQIP placeholders (`src/data/lqip.json`)
+- `node scripts/gen-sitemap.mjs` — regenerate `public/sitemap.xml` after adding/removing pages
+- `node scripts/gen-hero.mjs` — crop/optimize hero slides from originals in `hero-src/`
+- `node scripts/gen-fonts.mjs` — re-download self-hosted fonts (only if families/weights change)
 - `node scripts/gen-placeholders.mjs` — regenerate labeled placeholder images (uses `sharp`)
+- Photo specs per section live in `public/photos/*/README.md` (drop-in replacement by filename)
 
 ## Architecture
 

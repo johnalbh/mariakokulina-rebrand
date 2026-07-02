@@ -6,7 +6,10 @@ import WeddingFlow from '../../../components/booking/WeddingFlow.tsx';
 import { WEDDING_SESSION } from '../../../lib/booking/sessionTypes';
 import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
 import { ui, type Lang } from '../../../i18n/ui';
+import lqipMap from '../../../data/lqip.json';
 import '../../../styles/booking.css';
+
+const lqHero = (lqipMap as Record<string, string>)['portfolio/w5.jpg'];
 
 export function getStaticPaths() {
   return [{ params: { lang: 'en' } }, { params: { lang: 'es' } }, { params: { lang: 'ru' } }, { params: { lang: 'uk' } }];
@@ -95,7 +98,7 @@ const faqs = [
 const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 ---
 
-<Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref} path="bodas" ogImage="/photos/portfolio/w5.jpg" preloadImage="/photos/portfolio/w5.jpg" mobileCta="#reserve">
+<Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref} path="bodas" ogImage="/photos/portfolio/w5.jpg" preloadImage="/photos/portfolio/w5.jpg" preloadSrcset="/photos/portfolio/w5-800.jpg 800w, /photos/portfolio/w5.jpg 1600w" mobileCta="#reserve">
 
   <Header lang={lang} />
 
@@ -103,7 +106,7 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
 
     <!-- HERO -->
     <section class="hero" id="hero">
-      <div class="hero-bg"><img src="/photos/portfolio/w5.jpg" alt="Wedding photographer in Marbella & Costa del Sol — Maria Kokulina" width="1600" height="2000" fetchpriority="high"/></div>
+      <div class="hero-bg"><img src="/photos/portfolio/w5.jpg" srcset="/photos/portfolio/w5-800.jpg 800w, /photos/portfolio/w5.jpg 1600w" sizes="100vw" alt="Wedding photographer in Marbella & Costa del Sol — Maria Kokulina" width="1600" height="2000" fetchpriority="high" style={lqHero ? `background-image:url(${lqHero});background-size:cover;background-position:center` : undefined}/></div>
       <div class="hero-content">
         <p class="hero-eyebrow"><span>{L('Weddings & Destination', 'Bodas y Destino', 'Свадьбы и Destination', 'Весілля та Destination')}</span></p>
         <h1 class="hero-title" set:html={L('Your <em>wedding</em>,<br>beautifully kept', 'Tu <em>boda</em>,<br>guardada con belleza', 'Ваша <em>свадьба</em>,<br>сохранённая красиво', 'Ваше <em>весілля</em>,<br>збережене красиво')}></h1>

@@ -7,7 +7,9 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
   site: 'https://mariakokulina.com',
   integrations: [react()],
-  adapter: vercel(),
+  adapter: vercel({
+    webAnalytics: { enabled: true },
+  }),
   build: {
     assets: '_assets',
   },

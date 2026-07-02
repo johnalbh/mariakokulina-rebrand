@@ -10,7 +10,10 @@ const otherLangs = (['en', 'es', 'ru', 'uk'] as Lang[]).filter((l) => l !== lang
 const WA = '34600459242';
 const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(ui[lang].defaultMessage)}`;
 const home = `/${lang}/`;
-const seoCities = ['Málaga', 'Marbella', 'Mijas', 'Benalmádena', 'Nerja', 'Ronda', 'Costa del Sol'];
+const seoCities: Array<[string, string]> = [
+  ['Málaga', 'malaga'], ['Marbella', 'marbella'], ['Mijas', 'mijas'],
+  ['Benalmádena', 'benalmadena'], ['Nerja', 'nerja'], ['Ronda', 'ronda'],
+];
 // Keep the visitor on the same page when switching language
 const pathSuffix = Astro.url.pathname.replace(/^\/(en|es|ru|uk)(?=\/|$)/, '') || '/';
 const langHref = (l: Lang) => `/${l}${pathSuffix}`;
@@ -37,7 +40,7 @@ const langHref = (l: Lang) => `/${l}${pathSuffix}`;
       </div>
       <div class="footer-col">
         <h4>{L('Photographer in', 'Fotógrafa en', 'Съёмки в', 'Зйомки в')}</h4>
-        {seoCities.map((c) => <span>{L('Weddings in', 'Bodas en', 'Свадьбы в', 'Весілля в')} {c}</span>)}
+        {seoCities.map(([name, slug]) => <a href={`/${lang}/fotografa/${slug}`}>{L('Photographer in', 'Fotógrafa en', 'Фотограф в', 'Фотограф у')} {name}</a>)}
       </div>
       <div class="footer-col">
         <h4>{L('Connect', 'Conecta', 'Контакты', 'Контакти')}</h4>
