@@ -81,6 +81,8 @@ const testimonials = [
 const faqs = [
   { q: L('Which language will you speak with us and our guests?', '¿En qué idioma hablarás con nosotros y los invitados?', 'На каком языке вы будете говорить с нами и гостями?', 'Якою мовою ви розмовлятимете з нами та гостями?'),
     a: L('Yours. I work directly in English, Spanish, Russian and Ukrainian, planning, the wedding day and delivery, with no translator in between.', 'En el vuestro. Trabajo directamente en español, inglés, ruso y ucraniano, planificación, el día de la boda y la entrega, sin traductores.', 'На вашем. Работаю напрямую на русском, английском, испанском и украинском, планирование, день свадьбы и передача фото, без переводчиков.', 'Вашою. Працюю напряму українською, англійською, іспанською та російською, планування, день весілля та передача фото, без перекладачів.') },
+  { q: L('How far in advance should we book?', '¿Con cuánta antelación deberíamos reservar?', 'За сколько времени лучше бронировать?', 'За скільки часу краще бронювати?'),
+    a: L('Ideally 9-12 months ahead: Saturdays in May, June, September and October go first. If your date is closer, write to me anyway: sometimes a date is still free.', 'Lo ideal es 9-12 meses antes: los sábados de mayo, junio, septiembre y octubre son los primeros en reservarse. Si tu fecha está más cerca, escríbeme igualmente: a veces queda algún hueco.', 'Идеально за 9-12 месяцев: субботы мая, июня, сентября и октября разбирают первыми. Если ваша дата ближе, всё равно напишите: иногда даты ещё свободны.', 'Ідеально за 9-12 місяців: суботи травня, червня, вересня та жовтня розбирають першими. Якщо ваша дата ближче, все одно напишіть: іноді дати ще вільні.') },
   { q: L('When do we get our photos?', '¿Cuándo recibimos las fotos?', 'Когда мы получим фото?', 'Коли ми отримаємо фото?'),
     a: L('A sneak peek within 48 hours, and your full edited gallery in 4–6 weeks.', 'Un adelanto en 48 horas, y tu galería completa editada en 4–6 semanas.', 'Превью в течение 48 часов, полная галерея за 4–6 недель.', 'Превʼю протягом 48 годин, повна галерея за 4–6 тижнів.') },
   { q: L('Do you travel? What about costs?', '¿Viajas? ¿Y los gastos?', 'Вы выезжаете? Какие расходы?', 'Ви виїжджаєте? Які витрати?'),
@@ -233,6 +235,12 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
       <div class="section-head section-head--center reveal">
         <p class="eyebrow eyebrow--gold">{L('04, Letʼs begin', '04, Empecemos', '04, Начнём', '04, Почнімо')}</p>
         <h2 id="reserveTitle">{L('Reserve your date', 'Reserva tu fecha', 'Забронируйте дату', 'Забронюйте дату')}</h2>
+        <p class="avail-scarcity">{L(
+          'I take on a limited number of weddings each year, so every couple gets the time they deserve.',
+          'Acepto un número limitado de bodas al año, para dedicarle a cada una el tiempo que merece.',
+          'Я беру ограниченное число свадеб в год, чтобы каждой паре досталось столько внимания, сколько она заслуживает.',
+          'Я беру обмежену кількість весіль на рік, щоб кожна пара отримала стільки уваги, скільки заслуговує.'
+        )}</p>
       </div>
       <WeddingFlow client:load lang={lang} calLink={CONNECTION_CALL_LINK} session={WEDDING_SESSION} />
     </section>

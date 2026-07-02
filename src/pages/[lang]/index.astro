@@ -85,6 +85,9 @@ const faqs = [
   // The multilingual promise is the moat, make it an explicit question (top-site pattern)
   { q: L('Which language will you speak with us?', '¿En qué idioma hablarás con nosotros?', 'На каком языке вы будете с нами говорить?', 'Якою мовою ви з нами розмовлятимете?'),
     a: L('Yours. The whole experience, first message, session direction and delivery, happens in English, Spanish, Russian or Ukrainian, with no translator in between.', 'En el tuyo. Toda la experiencia, primer mensaje, dirección de la sesión y entrega, es en español, inglés, ruso o ucraniano, sin traductores de por medio.', 'На вашем. Весь процесс, от первого сообщения до съёмки и передачи фото, на русском, английском, испанском или украинском, без переводчиков.', 'Вашою. Весь процес, від першого повідомлення до зйомки та передачі фото, українською, англійською, іспанською чи російською, без перекладачів.') },
+  // Antelación: urgencia honesta (los sábados de temporada alta se reservan con casi un año)
+  { q: L('How far in advance should we book?', '¿Con cuánta antelación deberíamos reservar?', 'За сколько времени лучше бронировать?', 'За скільки часу краще бронювати?'),
+    a: L('For weddings, 9-12 months ahead is ideal: high-season Saturdays (May, June, September and October) go first. For sessions, 2-4 weeks is usually enough.', 'Para bodas, lo ideal es 9-12 meses antes: los sábados de temporada alta (mayo, junio, septiembre y octubre) son los primeros en reservarse. Para sesiones, con 2-4 semanas suele bastar.', 'Для свадеб идеально за 9-12 месяцев: субботы высокого сезона (май, июнь, сентябрь, октябрь) разбирают первыми. Для фотосессий обычно достаточно 2-4 недель.', 'Для весіль ідеально за 9-12 місяців: суботи високого сезону (травень, червень, вересень, жовтень) розбирають першими. Для фотосесій зазвичай достатньо 2-4 тижнів.') },
   { q: d.faq1Q, a: d.faq1A },
   { q: d.faq2Q, a: d.faq2A },
   { q: d.faq3Q, a: d.faq3A },
@@ -310,6 +313,12 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       <div class="container avail-inner">
         <p class="eyebrow">{L('Letʼs begin', 'Empecemos', 'Начнём', 'Почнімо')}</p>
         <h2 id="availTitle" set:html={L('Check your <em>date</em>', 'Consulta tu <em>fecha</em>', 'Узнай <em>дату</em>', 'Дізнайся <em>дату</em>')}></h2>
+        <p class="avail-scarcity">{L(
+          'I take on a limited number of weddings each year, so every couple gets the time they deserve.',
+          'Acepto un número limitado de bodas al año, para dedicarle a cada una el tiempo que merece.',
+          'Я беру ограниченное число свадеб в год, чтобы каждой паре досталось столько внимания, сколько она заслуживает.',
+          'Я беру обмежену кількість весіль на рік, щоб кожна пара отримала стільки уваги, скільки заслуговує.'
+        )}</p>
         <p class="avail-sub">{L('Tell me a little about your day and Iʼll reply personally, usually within a few hours.', 'Cuéntame un poco sobre tu día y te respondo personalmente, normalmente en unas horas.', 'Расскажите немного о вашем дне, отвечу лично, обычно за пару часов.', 'Розкажіть трохи про ваш день, відповім особисто, зазвичай за кілька годин.')}</p>
         <form class="avail-form" id="availForm">
           <div class="avail-field">

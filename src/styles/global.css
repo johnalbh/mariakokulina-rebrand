@@ -732,6 +732,13 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
 .availability h2 { color: var(--ivory); margin-bottom: 1rem; }
 .availability h2 em { color: var(--gold-2); }
 .avail-sub { color: rgba(250,249,246,0.72); margin-bottom: 2.4rem; }
+/* Escasez honesta: capacidad limitada contada como compromiso de calidad */
+p.avail-scarcity {
+  font-family: var(--serif); font-style: italic;
+  font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem); line-height: 1.55;
+  color: var(--rose-deep); max-width: 52ch; margin: 0 auto 0.9rem;
+}
+.availability p.avail-scarcity { color: var(--gold-2); }
 .avail-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
 .avail-field { display: flex; flex-direction: column; gap: 0.4rem; }
 .avail-field.full { grid-column: 1 / -1; }
