@@ -6,8 +6,8 @@
 
 | Medida | Valor |
 |---|---|
-| Dimensiones | **1200 × 1500 px** |
-| Relación | **4:5 vertical** |
+| Dimensiones | **1200 × 1200 px** |
+| Relación | **1:1 cuadrada** |
 | Formato | JPEG progresivo, sRGB |
 | Calidad | 78–82 |
 | Peso máximo | **300 KB** |
