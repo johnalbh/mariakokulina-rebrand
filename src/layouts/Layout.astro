@@ -84,14 +84,14 @@ const schema = JSON.stringify({
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content="Maria Kokulina Photography — Málaga & Marbella" />
+    <meta property="og:image:alt" content="Maria Kokulina Photography · Málaga & Marbella" />
     <meta property="og:locale" content={ogLocale} />
     {ogLocaleAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <!-- Fuentes self-hosted (scripts/gen-fonts.mjs) — se precargan las 2 críticas del alfabeto de la página -->
+    <!-- Fuentes self-hosted (scripts/gen-fonts.mjs), se precargan las 2 críticas del alfabeto de la página -->
     <link rel="preload" as="font" type="font/woff2" href={`/fonts/cormorant-garamond-400-${lang === 'ru' || lang === 'uk' ? 'cyrillic' : 'latin'}.woff2`} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={`/fonts/inter-400-${lang === 'ru' || lang === 'uk' ? 'cyrillic' : 'latin'}.woff2`} crossorigin />
     <script type="application/ld+json" set:html={schema} />
@@ -151,7 +151,7 @@ const schema = JSON.stringify({
         else if (href.includes('cal.com')) va('event', { name: 'call_click', data: { spot } });
       }, { capture: true, passive: true });
 
-      // Sticky mobile CTA bar — appears after the hero, hides while the inquiry section is on screen
+      // Sticky mobile CTA bar, appears after the hero, hides while the inquiry section is on screen
       const ctaBar = document.getElementById('mobileCta');
       if (ctaBar) {
         let formOnScreen = false;

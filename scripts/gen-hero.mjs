@@ -39,9 +39,12 @@ for (const it of items) {
   console.log(`  ✓ ${it.name}.jpg`);
 }
 
-// ── About — retrato de Maria con cámara (3:4), color natural ──
+// ── About — retrato de Maria con cámara (4:5), color natural ──
+// Recorte manual de la banda inferior del original 4480×6720: el crop centrado
+// dejaba ~35% de cielo/hojas arriba y Maria quedaba pequeña abajo.
 await sharp(`${SRC}/about-maria.jpg`).rotate()
-  .resize(1200, 1600, { fit: 'cover', position: 'centre' })
+  .extract({ left: 400, top: 1590, width: 3800, height: 4750 })
+  .resize(1200, 1500)
   .sharpen({ sigma: 0.6 })
   .jpeg({ quality: 84, mozjpeg: true, progressive: true })
   .toFile('public/photos/about/maria.jpg');

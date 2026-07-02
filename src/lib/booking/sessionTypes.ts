@@ -1,4 +1,4 @@
-// Booking — transactional session catalogue (SPEC §5 seed, Phase 1 static).
+// Booking, transactional session catalogue (SPEC §5 seed, Phase 1 static).
 // Later this moves to the `session_types` table in Supabase.
 import type { SessionType } from './types';
 
@@ -45,7 +45,7 @@ export const SESSION_TYPES: SessionType[] = [
     name_i18n: { es: 'Retrato', en: 'Portrait', ru: 'Портрет', uk: 'Портрет' },
     blurb_i18n: {
       es: 'Retrato editorial individual, natural y atemporal.',
-      en: 'Individual editorial portrait — natural and timeless.',
+      en: 'Individual editorial portrait, natural and timeless.',
       ru: 'Индивидуальный editorial-портрет, естественный и вне времени.',
       uk: 'Індивідуальний editorial-портрет, природний і поза часом.',
     },
@@ -105,7 +105,7 @@ export const SESSION_TYPES: SessionType[] = [
     },
     category: 'consultative',
     duration_min: 0,
-    base_price: 1500, // "colecciones desde" — el precio final se cierra en la llamada
+    base_price: 1500, // "colecciones desde", el precio final se cierra en la llamada
     deposit_amount: 500, // retainer (señal de boda)
     requires_connection_call: true,
     slots_remaining: null,

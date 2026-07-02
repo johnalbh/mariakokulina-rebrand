@@ -402,8 +402,10 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
   text-wrap: pretty;
   color: #fff;
   text-shadow: 0 1px 4px rgba(20,17,13,0.5), 0 2px 38px rgba(20,17,13,0.6);
-  display: grid; /* apila las frases en la misma celda → sin reflow al rotar */
 }
+/* Solo el hero del home (frases rotativas): apila las frases en la misma celda → sin
+   reflow al rotar. En títulos normales el grid rompería el texto en items sueltos. */
+.hero-title--stack { display: grid; }
 .hero-phrase { grid-area: 1 / 1; opacity: 0; transition: opacity 1s var(--ease); }
 .hero-phrase.is-active { opacity: 1; }
 .hero-title em { font-style: italic; color: var(--gold-2); }
@@ -670,7 +672,7 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
    ============================================================ */
 .about-inner { display: grid; grid-template-columns: 0.85fr 1fr; gap: clamp(3rem, 7vw, 7rem); align-items: center; }
 .about-photo-frame { position: relative; }
-.about-photo-frame > img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+.about-photo-frame > img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
 .about-photo-frame::after { content: ''; position: absolute; inset: 14px -14px -14px 14px; border: 1px solid var(--gold); z-index: -1; }
 .about-ig-badge {
   position: absolute; left: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: 0.4rem;

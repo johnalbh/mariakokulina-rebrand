@@ -47,7 +47,7 @@ export async function createDepositCheckout({
           unit_amount: Math.round(session.deposit_amount * 100),
           product_data: {
             name: `Señal · ${session.name_i18n[lang] ?? session.name_i18n.es}`,
-            description: `Reserva de sesión — ${session.name_i18n.es}`,
+            description: `Reserva de sesión · ${session.name_i18n.es}`,
           },
         },
       },
