@@ -93,7 +93,7 @@ const schema = JSON.stringify({
     <meta name="twitter:image" content={ogImage} />
     <!-- Fuentes self-hosted (scripts/gen-fonts.mjs), se precargan las 2 críticas del alfabeto de la página -->
     <link rel="preload" as="font" type="font/woff2" href={`/fonts/cormorant-garamond-400-${lang === 'ru' || lang === 'uk' ? 'cyrillic' : 'latin'}.woff2`} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={`/fonts/inter-400-${lang === 'ru' || lang === 'uk' ? 'cyrillic' : 'latin'}.woff2`} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={`/fonts/manrope-400-${lang === 'ru' || lang === 'uk' ? 'cyrillic' : 'latin'}.woff2`} crossorigin />
     <script type="application/ld+json" set:html={schema} />
   </head>
   <body>

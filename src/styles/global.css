@@ -15,13 +15,13 @@
   --charcoal: #211F1B;
   --charcoal-2: #2B2926;
   --warm-mid: #6E685F;
-  --warm-soft: #A39C92;
+  --warm-soft: #7A7267; /* piedra cálida — 4.5:1 sobre marfil (antes #A39C92 fallaba WCAG a 2.6:1) */
   --menu-bg: #574F43; /* taupe cálido — panel del menú overlay (propio, no el oliva de KT Merry) */
-  /* Oro — solo filetes / small-caps, nunca rellenos grandes */
+  /* Oro — filetes y detalles sobre fondos claros; como TEXTO pequeño usar --gold-text */
   --gold: #BF9060;
   --gold-2: #D4AE82;
+  --gold-text: #8F6B40; /* bronce antiguo — oro legible (4.6:1) para etiquetas sobre marfil */
   /* Rosé romance — bandas emocionales suaves */
-  --rose: #C68B7B;
   --rose-soft: #F4E6E0;
   --rose-deep: #A86A5E;
   /* Acción — reservado EXCLUSIVAMENTE a CTA (contraste Von Restorff, WCAG AA) */
@@ -43,7 +43,8 @@
   --radius-lg: 8px;
   /* Tipos */
   --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --sans-accent: 'Tenor Sans', 'Manrope', sans-serif; /* rótulos small-caps (cirílico nativo Cyreal) */
   /* Ritmo */
   --measure: 64ch;
   --pad-section: clamp(6rem, 13vw, 13rem);
@@ -85,7 +86,8 @@ h1, h2, h3, h4 {
   color: var(--charcoal);
 }
 h2 { font-size: clamp(1.7rem, 1rem + 1.9vw, 2.7rem); }
-h3 { font-size: clamp(1.15rem, 1rem + 0.55vw, 1.4rem); }
+/* A tamaños medios los trazos finos de Cormorant se rompen en pantallas low-DPI → peso 500 */
+h3 { font-size: clamp(1.15rem, 1rem + 0.55vw, 1.4rem); font-weight: 500; }
 em, .italic { font-style: italic; }
 h1 em, h2 em, h3 em { color: var(--rose-deep); }
 
@@ -95,23 +97,23 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
 .section { padding-block: var(--pad-section); }
 
 .eyebrow {
-  font-family: var(--sans);
+  font-family: var(--sans-accent);
   font-size: 0.7rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--warm-soft);
   margin: 0;
 }
-.eyebrow--gold { color: var(--gold); }
+.eyebrow--gold { color: var(--gold-text); }
 
 .section-num {
-  font-family: var(--sans);
+  font-family: var(--sans-accent);
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 .lede {
@@ -395,7 +397,8 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
 }
 .hero-eyebrow {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem;
-  font-size: 0.72rem; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase;
+  font-family: var(--sans-accent);
+  font-size: 0.72rem; font-weight: 400; letter-spacing: 0.24em; text-transform: uppercase;
   color: rgba(255,255,255,0.97); margin-bottom: 2.1rem;
   text-shadow: 0 1px 3px rgba(20,17,13,0.6), 0 2px 10px rgba(20,17,13,0.5), 0 1px 22px rgba(20,17,13,0.55);
 }
@@ -498,7 +501,7 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
   text-shadow: 0 1px 10px rgba(0,0,0,0.5);
 }
 .svc-card h3 { font-size: 1.7rem; margin-bottom: 0.55rem; }
-.svc-card .svc-card-style { font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.7rem; }
+.svc-card .svc-card-style { font-family: var(--sans-accent); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); margin-bottom: 0.7rem; }
 .svc-card p { color: var(--warm-mid); font-size: 0.92rem; margin-bottom: 1.1rem; }
 .svc-card-foot {
   margin-top: auto; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
@@ -591,7 +594,7 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
 }
 .coll-card--featured { border-top: 1.5px solid var(--gold); }
 .coll-badge {
-  display: block; background: none; color: var(--gold);
+  display: block; background: none; color: var(--gold-text);
   font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
   padding: 0; margin-bottom: 0.9rem;
 }
@@ -829,6 +832,13 @@ p.avail-scarcity {
 .ig-strip-grid img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease), filter 0.5s var(--ease); }
 .ig-strip-grid a:hover img { transform: scale(1.05); filter: brightness(0.92); }
 .ig-strip-foot { display: flex; justify-content: center; padding-block: clamp(1.8rem, 3.5vw, 2.6rem); }
+/* Invitación al feed (patrón editorial: rótulo caps + handle en serif itálica) */
+.ig-foot-link { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center; }
+.ig-foot-link em {
+  font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: var(--charcoal);
+  transition: color 0.3s var(--ease);
+}
+.ig-foot-link:hover em { color: var(--rose-deep); }
 @media (max-width: 640px) {
   .ig-strip-grid { grid-template-columns: repeat(3, 1fr); }
   .ig-strip-grid a:nth-child(n+7) { display: none; }

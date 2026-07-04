@@ -4,8 +4,11 @@
 // Re-ejecutar solo si cambian familias/pesos:  node scripts/gen-fonts.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 
+// Cormorant Garamond = display serif (se queda: itálicas emocionales + cirílico OK)
+// Manrope = sans de cuerpo/UI (sustituyó a Inter: misma legibilidad, tono más cálido)
+// Tenor Sans = acento de rótulos en mayúsculas (Cyreal, cirílico nativo, 1 peso)
 const CSS_URL =
-  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@400;500;600;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@400;500;600;700&family=Tenor+Sans&display=swap';
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 // El sitio es EN/ES/RU/UK → latinos + cirílicos; el resto de subsets no se usa.

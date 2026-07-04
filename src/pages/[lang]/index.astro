@@ -238,7 +238,7 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
           </div>
         </div>
         <div class="about-content reveal-right">
-          <p class="about-subtitle">{d.aboutSubtitle}</p>
+          <p class="about-subtitle">{L('Hi, Iʼm Maria', 'Hola, soy Maria', 'Привет, я Мария', 'Привіт, я Марія')}</p>
           <h2 id="aboutTitle">{d.aboutTitle}</h2>
           <p class="about-body">{d.aboutBody}</p>
           <p class="about-body">{d.aboutBody2}</p>
@@ -365,7 +365,10 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
         ))}
       </div>
       <div class="ig-strip-foot">
-        <a class="link-cta" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">{L('Follow along', 'Sígueme', 'Подписывайтесь', 'Підписуйтесь')} · @mariakokulina</a>
+        <a class="ig-foot-link" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">
+          <span class="eyebrow">{L('Follow me on Instagram', 'Sígueme en Instagram', 'Я в Instagram', 'Я в Instagram')}</span>
+          <em>@mariakokulina</em>
+        </a>
       </div>
     </section>
 
