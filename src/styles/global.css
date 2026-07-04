@@ -376,6 +376,25 @@ h1 em, h2 em, h3 em { color: var(--rose-deep); }
 .hero-bg img { width: 100%; height: 100%; object-fit: cover; }
 .hero-slide { position: absolute; inset: 0; opacity: 0; object-position: center 32%; transition: opacity 1.8s var(--ease); }
 .hero-slide.is-active { opacity: 1; }
+
+/* Filmstrip: 5 fotogramas verticales con junta marfil fina (hoja de contactos editorial) */
+.hero-bg--strip {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 3px; background: var(--ivory);
+}
+.hero-frame { position: relative; overflow: hidden; }
+.hero-frame img { position: absolute; inset: 0; }
+@keyframes frameKen { from { transform: scale(1.02); } to { transform: scale(1.08); } }
+.hero-frame img { animation: frameKen 30s var(--ease) forwards; }
+.hero-frame:nth-child(even) img { animation-duration: 36s; }
+@media (max-width: 1024px) {
+  .hero-bg--strip { grid-template-columns: repeat(3, 1fr); }
+  .hero-frame:nth-child(n+4) { display: none; }
+}
+@media (max-width: 640px) {
+  .hero-bg--strip { grid-template-columns: 1fr; }
+  .hero-frame:nth-child(n+2) { display: none; }
+}
 .hero-bg::after {
   content: ''; position: absolute; inset: 0;
   /* Velo arriba (logo + nav) + banda lateral izquierda a toda altura: el texto

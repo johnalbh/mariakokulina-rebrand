@@ -99,7 +99,7 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
 const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.jpg', 'w7.jpg'];
 ---
 
-<Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref} preloadImage="/photos/hero/1-portrait.jpg" preloadSrcset="/photos/hero/1-portrait-1200.jpg 1200w, /photos/hero/1-portrait.jpg 2400w" mobileCta="#inquire">
+<Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref} preloadImage="/photos/hero/p-1-portrait.jpg" mobileCta="#inquire">
 
   <Header lang={lang} />
 
@@ -107,13 +107,13 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
 
     <!-- 1 · HERO -->
     <section class="hero" id="hero">
-      <div class="hero-bg" id="heroSlider">
-        <img class="hero-slide is-active" src="/photos/hero/1-portrait.jpg" srcset="/photos/hero/1-portrait-1200.jpg 1200w, /photos/hero/1-portrait.jpg 2400w" sizes="100vw" alt="Maria Kokulina, seaside portrait in warm natural light, Costa del Sol" width="2400" height="1350" fetchpriority="high" style={`object-position: 75% 38%;${lq('hero/1-portrait.jpg') ?? ''}`}/>
-        <!-- Slides 2–5 hydrate after page load so only the first frame competes for LCP -->
-        <img class="hero-slide" data-src="/photos/hero/2-wedding.jpg" data-srcset="/photos/hero/2-wedding-1200.jpg 1200w, /photos/hero/2-wedding.jpg 2400w" sizes="100vw" alt="" width="2400" height="1350" decoding="async" style="object-position: center 30%;"/>
-        <img class="hero-slide" data-src="/photos/hero/3-couple.jpg" data-srcset="/photos/hero/3-couple-1200.jpg 1200w, /photos/hero/3-couple.jpg 2400w" sizes="100vw" alt="" width="2400" height="1350" decoding="async" style="object-position: center 42%;"/>
-        <img class="hero-slide" data-src="/photos/hero/4-family-beach.jpg" data-srcset="/photos/hero/4-family-beach-1200.jpg 1200w, /photos/hero/4-family-beach.jpg 2400w" sizes="100vw" alt="" width="2400" height="1350" decoding="async" style="object-position: center 38%;"/>
-        <img class="hero-slide" data-src="/photos/hero/5-family-walk.jpg" data-srcset="/photos/hero/5-family-walk-1200.jpg 1200w, /photos/hero/5-family-walk.jpg 2400w" sizes="100vw" alt="" width="2400" height="1350" decoding="async" style="object-position: center 32%;"/>
+      <!-- Filmstrip editorial: 5 fotogramas verticales (rango en un vistazo); en tablet 3, en móvil 1 -->
+      <div class="hero-bg hero-bg--strip" id="heroSlider">
+        <div class="hero-frame"><img src="/photos/hero/p-1-portrait.jpg" alt="Maria Kokulina, seaside portrait in warm natural light, Costa del Sol" width="800" height="1200" fetchpriority="high" style={lq('hero/p-1-portrait.jpg')}/></div>
+        <div class="hero-frame"><img src="/photos/hero/p-2-wedding.jpg" alt="" width="800" height="1200" decoding="async" style={lq('hero/p-2-wedding.jpg')}/></div>
+        <div class="hero-frame"><img src="/photos/hero/p-3-couple.jpg" alt="" width="800" height="1200" decoding="async" style={lq('hero/p-3-couple.jpg')}/></div>
+        <div class="hero-frame"><img src="/photos/hero/p-4-family-beach.jpg" alt="" width="800" height="1200" decoding="async" style={lq('hero/p-4-family-beach.jpg')}/></div>
+        <div class="hero-frame"><img src="/photos/hero/p-5-family-walk.jpg" alt="" width="800" height="1200" decoding="async" style={lq('hero/p-5-family-walk.jpg')}/></div>
       </div>
       <div class="hero-content">
         <p class="hero-eyebrow"><span>{L('Wedding & family photographer', 'Fotógrafa de bodas y familias', 'Свадебный и семейный фотограф', 'Весільний і сімейний фотограф')} · Málaga · Marbella · Costa del Sol</span></p>
@@ -377,28 +377,16 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
   <Footer lang={lang} />
 
   <script is:inline define:vars={{ WA, reservar, waLabel: L('Send via WhatsApp', 'Enviar por WhatsApp', 'Отправить в WhatsApp', 'Надіслати у WhatsApp'), bookLabel: L('Book online →', 'Reservar online →', 'Забронировать онлайн →', 'Забронювати онлайн →'), avWaIntro: L('Hi Maria! Iʼd like to check availability.', '¡Hola Maria! Quiero consultar disponibilidad.', 'Здравствуйте, Maria! Хочу узнать о доступности даты.', 'Вітаю, Maria! Хочу дізнатись про доступність дати.'), avLabels: { date: L('Date','Fecha','Дата','Дата'), place: L('Place','Lugar','Место','Місце'), type: L('Type','Tipo','Тип','Тип'), budget: L('Budget','Presupuesto','Бюджет','Бюджет') } }}>
-    /* Hero auto-slider (crossfade). Slides 2–5 hydrate after load so they never compete with LCP. */
+    /* Rotación de frases del hero (el filmstrip es estático; solo rota el texto) */
     (function () {
-      const slides = document.querySelectorAll('.hero-slide');
-      if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const hydrate = () => document.querySelectorAll('.hero-slide[data-src]').forEach((img) => {
-        if (img.dataset.srcset) { img.srcset = img.dataset.srcset; img.removeAttribute('data-srcset'); }
-        img.src = img.dataset.src; img.removeAttribute('data-src');
-      });
-      if (document.readyState === 'complete') hydrate();
-      else window.addEventListener('load', () => setTimeout(hydrate, 250), { once: true });
       const phrases = document.querySelectorAll('.hero-phrase');
-      let i = 0, p = 0;
+      if (phrases.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let p = 0;
       setInterval(() => {
         if (document.hidden) return;
-        slides[i].classList.remove('is-active');
-        i = (i + 1) % slides.length;
-        slides[i].classList.add('is-active');
-        if (phrases.length > 1) {
-          phrases[p].classList.remove('is-active');
-          p = (p + 1) % phrases.length;
-          phrases[p].classList.add('is-active');
-        }
+        phrases[p].classList.remove('is-active');
+        p = (p + 1) % phrases.length;
+        phrases[p].classList.add('is-active');
       }, 5500);
     })();
 

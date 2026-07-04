@@ -1,36 +1,37 @@
-# Hero del home — 5 slides
+# Hero del home — filmstrip de 5 fotogramas
 
-**Dónde se ve:** la imagen a pantalla completa al abrir el sitio (rotan cada 5,5 s).
+**Dónde se ve:** la tira de 5 fotos verticales a pantalla completa al abrir el sitio
+(en tablet se ven 3, en móvil 1 — la primera es LA portada móvil).
 
 ## Especificaciones
 
 | Medida | Valor |
 |---|---|
-| Dimensiones | **2400 × 1350 px** (exactas) |
-| Relación | **16:9 horizontal** |
+| Dimensiones | **800 × 1200 px** (o mayores, misma proporción) |
+| Relación | **2:3 vertical** |
 | Formato | JPEG progresivo, sRGB |
-| Calidad | 78–82 |
-| Peso máximo | **450 KB** por imagen |
+| Calidad | 76–80 |
+| Peso máximo | **150 KB** por fotograma |
 
 ## Archivos (mismo nombre = reemplazo automático)
 
-| Archivo | Qué debe mostrar | Encuadre importante |
+| Archivo | Qué debe mostrar | Nota |
 |---|---|---|
-| `1-portrait.jpg` | Retrato cálido junto al mar (ES LA PRIMERA que ve todo el mundo) | sujeto hacia la derecha (75%), aire arriba |
-| `2-wedding.jpg` | Boda — momento emotivo | caras en la banda superior-central |
-| `3-couple.jpg` | Pareja en movimiento / risa | centro |
-| `4-family-beach.jpg` | Familia en la playa, golden hour | centro |
-| `5-family-walk.jpg` | Familia caminando | cuerpos en banda central |
+| `p-1-portrait.jpg` | Retrato cálido — ES LA PORTADA EN MÓVIL y el panel bajo el texto | sujeto legible con texto blanco encima |
+| `p-2-wedding.jpg` | Boda — momento emotivo | |
+| `p-3-couple.jpg` | Pareja — idealmente B&N o tono film | el contraste B&N/color da el aire editorial |
+| `p-4-family-beach.jpg` | Familia — primer plano de conexión | |
+| `p-5-family-walk.jpg` | Familia/escena amplia — respiro visual | cierra la tira con aire |
 
-⚠️ El **texto del titular va abajo-izquierda en blanco**: evita fotos quemadas/muy
-claras en ese cuadrante o el título no se leerá.
+**La gracia del filmstrip es el RANGO**: mezclar plano cerrado y abierto, color y B&N,
+boda y familia. Cinco fotos parecidas matan el efecto.
 
 ## Flujo recomendado (desde originales sin recortar)
 
-Deja los originales en `hero-src/` (carpeta ignorada por git, admite verticales)
-y ejecuta:
+Deja los originales en `hero-src/` (ignorada por git) con los nombres
+`1-portrait.jpg … 5-family-walk.jpg` y ejecuta:
 
 ```bash
-node scripts/gen-hero.mjs        # recorta/optimiza → esta carpeta
-node scripts/gen-derivatives.mjs # versiones móvil + placeholders
+node scripts/gen-hero.mjs        # recorta a 800×1200 con grading → esta carpeta
+node scripts/gen-derivatives.mjs # placeholders de carga difuminados
 ```

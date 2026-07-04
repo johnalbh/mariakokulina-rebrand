@@ -25,7 +25,7 @@ photography in Málaga, Marbella and the Costa del Sol. Built with **Astro 5** (
 
 - **`src/pages/[lang]/index.astro`** — the home page. `getStaticPaths()` generates `/en/ /es/ /ru/ /uk/`.
   `const d = ui[lang]` pulls copy; most newer strings use the inline `L(en, es, ru, uk)` ternary helper.
-  Sections in order: hero (5-slide crossfade, slides 2–5 hydrate after `load` via `data-src`) · statement ·
+  Sections in order: hero (editorial **filmstrip** of 5 vertical frames `p-*.jpg`; 3 on tablet, 1 on mobile; rotating phrases) · statement ·
   portfolio tabs + lightbox (`#portfolio`) · experiences (`#services`) · about (`#about`) · testimonials +
   credentials · process (`#process`) · FAQ (`#faq`, with `FAQPage` JSON-LD) · inquire form (`#inquire`, WhatsApp
   for weddings / booking route for sessions) · Instagram strip. Client JS lives in an inline `define:vars` script.

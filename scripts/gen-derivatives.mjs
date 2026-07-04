@@ -12,7 +12,7 @@ const OUT_JSON = 'src/data/lqip.json';
 // carpeta → ancho de la variante móvil (null = solo LQIP, sin variante)
 const SECTIONS = [
   { dir: 'portfolio', width: 800, quality: 74 },
-  { dir: 'hero', width: 1200, quality: 72 },
+  { dir: 'hero', width: null, quality: 72 }, // paneles ya son 800w → solo LQIP
   { dir: 'about', width: 800, quality: 76 },
 ];
 
