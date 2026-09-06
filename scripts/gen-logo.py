@@ -71,7 +71,7 @@ def svg(w, h, body, bg=None):
 
 # ── horizontal: corazón · MARIIA KOKULINA · línea de fotografía ──
 W_SIZE = 120
-wp, ww, wcap = text_paths(CG, 'MARIIA KOKULINA', W_SIZE, 0.30)
+wp, ww, wcap = text_paths(CG, 'MARIA KOKULINA', W_SIZE, 0.30)
 tp, tw, tcap = text_paths(TS, 'PHOTOGRAPHY · MÁLAGA · MARBELLA', 26, 0.30)
 pad = 120
 cw = ww + pad * 2
@@ -87,7 +87,7 @@ open('logo-wide-white.svg', 'w').write(svg(round(cw), round(ch), body, '#FFFFFF'
 
 # ── cuadrado (Google Business): dos líneas de nombre, dos de la línea de fotografía ──
 S = 1080
-l1, w1, cap1 = text_paths(CG, 'MARIIA', 128, 0.30)
+l1, w1, cap1 = text_paths(CG, 'MARIA', 128, 0.30)
 l2, w2, cap2 = text_paths(CG, 'KOKULINA', 128, 0.30)
 t1, tw1, tcap1 = text_paths(TS, 'PHOTOGRAPHY', 27, 0.30)
 t2, tw2, tcap2 = text_paths(TS, 'MÁLAGA · MARBELLA', 27, 0.30)
