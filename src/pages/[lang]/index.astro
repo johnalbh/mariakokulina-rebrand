@@ -54,32 +54,45 @@ const tabs = [{ id: 'all', label: L('All', 'Todo', 'Все', 'Усе') }, ...Obj
 
 // ── Experiencias (los "desde €" coinciden con el catálogo de reservas) ──
 const services = [
-  { photo: 'w5.jpg', href: bodas, from: '',
+  { photo: 'w5.jpg', album: ['boda-eva-y-oliver', 'boda-eva-y-oliver-018'], href: bodas, from: '',
     title: L('Weddings', 'Bodas', 'Свадьбы', 'Весілля'),
     style: L('Editorial · full day', 'Editorial · día completo', 'Editorial · весь день', 'Editorial · весь день'),
     body: L('Full-day coverage on the Costa del Sol and worldwide, calm, unobtrusive, in your language.', 'Cobertura de día completo en la Costa del Sol y el mundo, tranquila, discreta, en tu idioma.', 'Съёмка весь день на Коста-дель-Соль и по миру, спокойно, незаметно, на вашем языке.', 'Зйомка весь день на Коста-дель-Соль і по світу, спокійно, непомітно, вашою мовою.'),
     cta: L('Collections', 'Colecciones', 'Коллекции', 'Колекції') },
-  { photo: 'couple1.jpg', href: reservar, from: '€110',
+  { photo: 'couple1.jpg', album: ['love-story-sara-y-allen', 'love-story-sara-y-allen-014'], href: reservar, from: '€110',
     title: L('Couples', 'Parejas', 'Пары', 'Пари'),
     style: L('Golden hour · Mediterranean', 'Golden hour · Mediterráneo', 'Golden hour · Средиземноморье', 'Golden hour · Середземноморʼя'),
     body: L('Engagements, proposals and anniversaries at sunset, direction that feels like a walk, not a shoot.', 'Pedidas, propuestas y aniversarios al atardecer, una dirección que se siente como un paseo, no una sesión.', 'Помолвки, предложения и годовщины на закате: съёмка, похожая на прогулку.', 'Заручини, освідчення та річниці на заході сонця: зйомка, схожа на прогулянку.'),
     cta: L('Book online', 'Reservar online', 'Забронировать', 'Забронювати') },
-  { photo: 'family2.jpg', href: reservar, from: '€200',
+  { photo: 'family2.jpg', album: ['familia-ben', 'familia-ben-001'], href: reservar, from: '€200',
     title: L('Family', 'Familia', 'Семья', 'Сімʼя'),
     style: L('Real moments · natural light', 'Momentos reales · luz natural', 'Настоящие моменты · дневной свет', 'Справжні моменти · денне світло'),
     body: L('An hour of play and connection on the beach or in the old town, before this chapter ends.', 'Una hora de juego y conexión en la playa o el casco antiguo, antes de que este capítulo termine.', 'Час игры и близости на пляже или в старом городе, пока эта глава не закончилась.', 'Година гри та близькості на пляжі чи в старому місті, поки цей розділ не скінчився.'),
     cta: L('Book online', 'Reservar online', 'Забронировать', 'Забронювати') },
-  { photo: 'portrait1.jpg', href: reservar, from: '€150',
+  { photo: 'portrait1.jpg', album: ['retrato-de-gulnaza', 'retrato-de-gulnaza-001'], href: reservar, from: '€150',
     title: L('Portrait & brand', 'Retrato y marca', 'Портрет и бренд', 'Портрет і бренд'),
     style: L('Editorial · timeless', 'Editorial · atemporal', 'Editorial · вне времени', 'Editorial · поза часом'),
     body: L('Individual portraits and personal-brand imagery that speak before you do.', 'Retratos individuales e imagen de marca personal que hablan antes que tú.', 'Индивидуальные портреты и имидж личного бренда, которые говорят за вас.', 'Індивідуальні портрети та імідж особистого бренду, які говорять за вас.'),
     cta: L('Book online', 'Reservar online', 'Забронировать', 'Забронювати') },
-  { photo: 'w4.jpg', href: '#inquire', from: '',
+  { photo: 'w4.jpg', album: ['retrato-de-yana', 'retrato-de-yana-006'], href: '#inquire', from: '',
     title: L('Commercial shootings', 'Sesiones comerciales', 'Коммерческая съёмка', 'Комерційна зйомка'),
     style: L('Brands · product · lifestyle', 'Marcas · producto · lifestyle', 'Бренды · продукт · lifestyle', 'Бренди · продукт · lifestyle'),
     body: L('Visual content for brands and businesses: product, lifestyle and e-commerce, with experience for Freepik, Amazon and Etsy.', 'Contenido visual para marcas y negocios: producto, lifestyle y e-commerce, con experiencia para Freepik, Amazon y Etsy.', 'Визуальный контент для брендов и бизнеса: продукт, lifestyle и e-commerce; опыт работы с Freepik, Amazon и Etsy.', 'Візуальний контент для брендів і бізнесу: продукт, lifestyle та e-commerce; досвід роботи з Freepik, Amazon та Etsy.'),
     cta: L('Ask for a quote', 'Pedir presupuesto', 'Запросить расчёт', 'Запитати розрахунок') },
 ];
+
+// La foto de cada experiencia sale de un álbum real del portafolio; si ese álbum
+// deja de estar publicado, cae en la imagen de `public/photos/portfolio/`.
+const svcCards = services.map((s) => {
+  const a = albums.find((x) => x.slug === s.album[0]);
+  const p = a?.photos.find((q) => q.id === s.album[1]) ?? a?.photos[0];
+  return {
+    ...s,
+    img: p
+      ? { src: p.src, srcset: `${p.thumb} 480w, ${p.src} 1600w`, w: p.w, h: p.h, lq: undefined }
+      : { src: pf(s.photo), srcset: pfSet(s.photo), w: 1600, h: 2000, lq: lq(`portfolio/${s.photo}`) },
+  };
+});
 
 // ── Destinos (carrusel foto + texto, enlaza a las páginas de ciudad) ──
 const destinations = [
@@ -249,10 +262,10 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       </div>
       <div class="services-track">
       <div class="services-grid" id="svcTrack">
-        {services.map((s, i) => (
+        {svcCards.map((s, i) => (
           <a class="svc-card reveal" style={`--i:${i}`} href={s.href}>
             <div class="svc-card-photo">
-              <img src={pf(s.photo)} srcset={pfSet(s.photo)} sizes="(max-width: 480px) 92vw, (max-width: 900px) 46vw, 290px" alt={s.title} loading="lazy" decoding="async" width="1600" height="2000" style={lq(`portfolio/${s.photo}`)}/>
+              <img src={s.img.src} srcset={s.img.srcset} sizes="(max-width: 480px) 92vw, (max-width: 900px) 46vw, 290px" alt={s.title} loading="lazy" decoding="async" width={s.img.w} height={s.img.h} style={s.img.lq}/>
             </div>
             <h3>{s.title}</h3>
             <p class="svc-card-style">{s.style}</p>
