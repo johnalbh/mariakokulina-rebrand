@@ -3982,58 +3982,6 @@
     }
   },
   {
-    "id": "a3",
-    "slug": "familia-en-malaga",
-    "title": "Familia en Málaga",
-    "category": "family",
-    "location": "Málaga",
-    "date": "Abril 2026",
-    "photos": [
-      {
-        "id": "family1",
-        "src": "/photos/portfolio/family1.jpg",
-        "thumb": "/photos/portfolio/family1-800.jpg",
-        "w": 1600,
-        "h": 2000
-      },
-      {
-        "id": "family2",
-        "src": "/photos/portfolio/family2.jpg",
-        "thumb": "/photos/portfolio/family2-800.jpg",
-        "w": 1600,
-        "h": 2000
-      },
-      {
-        "id": "4-family-beach",
-        "src": "/photos/hero/p-4-family-beach.jpg",
-        "thumb": "/photos/hero/p-4-family-beach.jpg",
-        "w": 750,
-        "h": 1000
-      },
-      {
-        "id": "5-family-walk",
-        "src": "/photos/hero/p-5-family-walk.jpg",
-        "thumb": "/photos/hero/p-5-family-walk.jpg",
-        "w": 750,
-        "h": 1000
-      }
-    ],
-    "coverId": "family1",
-    "published": true,
-    "sort": 11,
-    "updatedAt": "2026-09-06T00:00:00Z",
-    "i18n": {
-      "en": {
-        "title": "Family in Málaga",
-        "date": "April 2026"
-      },
-      "uk": {
-        "title": "Сімʼя в Малазі",
-        "date": "Квітень 2026"
-      }
-    }
-  },
-  {
     "id": "a5",
     "slug": "boda-en-ronda",
     "title": "Boda en Ronda",
@@ -4072,7 +4020,7 @@
     ],
     "coverId": "w1",
     "published": true,
-    "sort": 12,
+    "sort": 11,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4124,7 +4072,7 @@
     ],
     "coverId": "family2",
     "published": true,
-    "sort": 13,
+    "sort": 12,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4146,7 +4094,7 @@
     "date": "Julio 2026",
     "coverId": "w4",
     "published": true,
-    "sort": 14,
+    "sort": 13,
     "photos": [
       {
         "id": "w4",
