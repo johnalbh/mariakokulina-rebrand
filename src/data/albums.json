@@ -1,5 +1,291 @@
 [
   {
+    "id": "46e34f30-238e-480c-b325-07fcb5975ab4",
+    "slug": "boda-eva-y-oliver",
+    "title": "Boda de Eva y Oliver",
+    "category": "wedding",
+    "location": "",
+    "date": "Marzo 2024",
+    "coverId": "boda-eva-y-oliver-012",
+    "published": true,
+    "sort": 0,
+    "photos": [
+      {
+        "id": "boda-eva-y-oliver-001",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-001.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-001-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 3079c7ff4ca4820d13bf847eae96cc7c.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-002",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-002.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-002-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — c87fbcf34a8b32d867c5183c4fe26a35.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-003",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-003.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-003-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — e8dae1a8b77c2761489b2011744a7543.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-004",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-004.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-004-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 3fe7f9f891f25b570b0cf618f51fad05.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-005",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-005.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-005-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 4c95f26bb8ea82714d26de54a155e720.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-006",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-006.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-006-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — ba4c7a306e0a62977076d402fdad70b9.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-007",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-007.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-007-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — a5516b7d56e7647c45e1929f6e585f92.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-008",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-008.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-008-thumb.jpg",
+        "w": 1066,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 11977219589b453cc2b761284254d9f2.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-009",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-009.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-009-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 3adfc07e230f87dd4e9016b1d45f9da5.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-010",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-010.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-010-thumb.jpg",
+        "w": 1066,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 01b662cee0676d5b341f99a7384f4bc1.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-011",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-011.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-011-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — d96e025ae795267ff2698ec9a271eb32.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-012",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-012.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-012-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 2bced4dbc6ae93f54eab72053ed0ab7c.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-013",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-013.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-013-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 35d78a185a30926044d4d4ce64ec115e.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-014",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-014.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-014-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — e227c4f7af6fc3f4aa06d331f1b3f252.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-015",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-015.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-015-thumb.jpg",
+        "w": 1066,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 87f752ae7bb38dfab6befe81090e2562.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-016",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-016.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-016-thumb.jpg",
+        "w": 1066,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 5c21199492f335050d58e23f7c62f7cc.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-017",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-017.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-017-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 6fbf0ea3324facfc601100e70bc68ec3.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-018",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-018.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-018-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 6a0a79e9e6f33a7ad6825615b8e9c693.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-019",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-019.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-019-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 719191590da50b8d707d8628cd1a79c9.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-020",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-020.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-020-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 866c1e8c58141055976363c3705082c3.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-021",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-021.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-021-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 30135779af96f3d834c11b61819bcff7.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-022",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-022.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-022-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — f43e3f0509fce700a9a3dad6ced3ac8e.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-023",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-023.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-023-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 3dab242cff3afe5b742883b4ab567f86.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-024",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-024.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-024-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 7305566ce935055dc1662d8a2f432c09.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-025",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-025.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-025-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 83855acf395a1408620423c27a68a2e6.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-026",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-026.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-026-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 1940262719c3402cb4505f9e7de1d426.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-027",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-027.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-027-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — c80598b15c66bddaae2902ebaca96008.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-028",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-028.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-028-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — d7c1f4fb24025b913ecfcd1a1a67ba82.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-029",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-029.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-029-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 556107b96cf1baeaa4a9dc95a592499d.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-030",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-030.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-030-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — e261c56ac11dae9ff368f78a5e0730b3.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-031",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-031.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-031-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — c5c76074cf29dbb07123c927eaac704f.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-032",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-032.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-032-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — ef5d514dd7078b7cb2c625c00e5dff03.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-033",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-033.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-033-thumb.jpg",
+        "w": 1066,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — 5d17ea0fefa0b0d4a8eed4bb5cf0c960.jpg"
+      },
+      {
+        "id": "boda-eva-y-oliver-034",
+        "src": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-034.jpg",
+        "thumb": "/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-034-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Boda de Eva y Oliver — fdd2ed778b7f4c1aa4f83a931b3841b2.jpg"
+      }
+    ],
+    "updatedAt": "2026-09-06T13:46:04.569Z"
+  },
+  {
     "id": "0a418bf4-4bc5-494e-bba9-c8c3edb4962e",
     "slug": "familia-ben",
     "title": "Familia Ben",
@@ -8,7 +294,7 @@
     "date": "Diciembre 2022",
     "coverId": "familia-ben-001",
     "published": true,
-    "sort": 0,
+    "sort": 1,
     "photos": [
       {
         "id": "familia-ben-001",
@@ -174,7 +460,7 @@
     "date": "Septiembre 2023",
     "coverId": "love-story-sara-y-allen-014",
     "published": true,
-    "sort": 1,
+    "sort": 2,
     "photos": [
       {
         "id": "love-story-sara-y-allen-001",
@@ -356,7 +642,7 @@
     "date": "Septiembre 2023",
     "coverId": "love-story-nadin-y-sebastian-001",
     "published": true,
-    "sort": 2,
+    "sort": 3,
     "photos": [
       {
         "id": "love-story-nadin-y-sebastian-001",
@@ -458,7 +744,7 @@
     "date": "Agosto 2026",
     "coverId": "boda-luke-y-craig-001",
     "published": true,
-    "sort": 3,
+    "sort": 4,
     "photos": [
       {
         "id": "boda-luke-y-craig-001",
@@ -1800,7 +2086,7 @@
     "date": "Agosto 2025",
     "coverId": "boda-thor-y-julie-065",
     "published": true,
-    "sort": 4,
+    "sort": 5,
     "photos": [
       {
         "id": "boda-thor-y-julie-001",
@@ -3098,7 +3384,7 @@
     "date": "Diciembre 2024",
     "coverId": "sesion-pre-boda-003",
     "published": true,
-    "sort": 5,
+    "sort": 6,
     "photos": [
       {
         "id": "sesion-pre-boda-003",
@@ -3312,7 +3598,7 @@
     ],
     "coverId": "w5",
     "published": true,
-    "sort": 6,
+    "sort": 7,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3366,7 +3652,7 @@
     ],
     "coverId": "couple1",
     "published": true,
-    "sort": 7,
+    "sort": 8,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3418,7 +3704,7 @@
     ],
     "coverId": "family1",
     "published": true,
-    "sort": 8,
+    "sort": 9,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3470,7 +3756,7 @@
     ],
     "coverId": "portrait1",
     "published": true,
-    "sort": 9,
+    "sort": 10,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3522,7 +3808,7 @@
     ],
     "coverId": "w1",
     "published": true,
-    "sort": 10,
+    "sort": 11,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3574,7 +3860,7 @@
     ],
     "coverId": "family2",
     "published": true,
-    "sort": 11,
+    "sort": 12,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3596,7 +3882,7 @@
     "date": "Julio 2026",
     "coverId": "w4",
     "published": true,
-    "sort": 12,
+    "sort": 13,
     "photos": [
       {
         "id": "w4",
