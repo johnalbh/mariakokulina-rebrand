@@ -1,5 +1,219 @@
 [
   {
+    "id": "e76d65f5-b0d7-4884-8090-d6ad94f25fcd",
+    "slug": "retrato-marca-personal",
+    "title": "Retrato de marca personal",
+    "category": "portrait",
+    "location": "",
+    "date": "Septiembre 2026",
+    "coverId": "retrato-marca-personal-001",
+    "published": true,
+    "sort": 0,
+    "photos": [
+      {
+        "id": "retrato-marca-personal-001",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-001.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-001-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05387.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-002",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-002.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-002-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05390.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-003",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-003.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-003-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05404.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-004",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-004.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-004-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05414.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-005",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-005.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-005-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05448.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-006",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-006.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-006-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05451.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-007",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-007.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-007-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05481.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-008",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-008.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-008-thumb.jpg",
+        "w": 1120,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05506.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-009",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-009.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-009-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05537.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-010",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-010.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-010-thumb.jpg",
+        "w": 1011,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05585.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-011",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-011.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-011-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05593.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-012",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-012.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-012-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05595.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-013",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-013.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-013-thumb.jpg",
+        "w": 1078,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05627.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-014",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-014.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-014-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05671.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-015",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-015.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-015-thumb.jpg",
+        "w": 1027,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05673.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-016",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-016.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-016-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05706.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-017",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-017.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-017-thumb.jpg",
+        "w": 1003,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05708.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-018",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-018.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-018-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05717.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-019",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-019.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-019-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05726.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-020",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-020.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-020-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05730.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-021",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-021.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-021-thumb.jpg",
+        "w": 1032,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05734.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-022",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-022.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-022-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05752.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-023",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-023.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-023-thumb.jpg",
+        "w": 1055,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05766.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-024",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-024.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-024-thumb.jpg",
+        "w": 1066,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05826.jpg"
+      },
+      {
+        "id": "retrato-marca-personal-025",
+        "src": "/photos/albums/retrato-marca-personal/retrato-marca-personal-025.jpg",
+        "thumb": "/photos/albums/retrato-marca-personal/retrato-marca-personal-025-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de marca personal — DSC05832.jpg"
+      }
+    ],
+    "updatedAt": "2026-09-06T14:04:56.284Z"
+  },
+  {
     "id": "34e0293a-7ed4-49f8-a0d6-6a8e214b32a2",
     "slug": "contenido-redes-sociales",
     "title": "Contenido para redes sociales",
@@ -8,7 +222,7 @@
     "date": "Octubre 2021",
     "coverId": "contenido-redes-sociales-001",
     "published": true,
-    "sort": 0,
+    "sort": 1,
     "photos": [
       {
         "id": "contenido-redes-sociales-001",
@@ -110,7 +324,7 @@
     "date": "2023",
     "coverId": "expanish-001",
     "published": true,
-    "sort": 1,
+    "sort": 2,
     "photos": [
       {
         "id": "expanish-001",
@@ -708,7 +922,7 @@
     "date": "Febrero 2024",
     "coverId": "retrato-de-gulnaza-001",
     "published": true,
-    "sort": 2,
+    "sort": 3,
     "photos": [
       {
         "id": "retrato-de-gulnaza-001",
@@ -930,7 +1144,7 @@
     "date": "Enero 2024",
     "coverId": "retrato-de-yana-006",
     "published": true,
-    "sort": 3,
+    "sort": 4,
     "photos": [
       {
         "id": "retrato-de-yana-001",
@@ -1024,7 +1238,7 @@
     "date": "Marzo 2024",
     "coverId": "boda-eva-y-oliver-012",
     "published": true,
-    "sort": 4,
+    "sort": 5,
     "photos": [
       {
         "id": "boda-eva-y-oliver-001",
@@ -1310,7 +1524,7 @@
     "date": "Diciembre 2022",
     "coverId": "familia-ben-001",
     "published": true,
-    "sort": 5,
+    "sort": 6,
     "photos": [
       {
         "id": "familia-ben-001",
@@ -1476,7 +1690,7 @@
     "date": "Septiembre 2023",
     "coverId": "love-story-sara-y-allen-014",
     "published": true,
-    "sort": 6,
+    "sort": 7,
     "photos": [
       {
         "id": "love-story-sara-y-allen-001",
@@ -1658,7 +1872,7 @@
     "date": "Septiembre 2023",
     "coverId": "love-story-nadin-y-sebastian-001",
     "published": true,
-    "sort": 7,
+    "sort": 8,
     "photos": [
       {
         "id": "love-story-nadin-y-sebastian-001",
@@ -1760,7 +1974,7 @@
     "date": "Agosto 2026",
     "coverId": "boda-luke-y-craig-001",
     "published": true,
-    "sort": 8,
+    "sort": 9,
     "photos": [
       {
         "id": "boda-luke-y-craig-001",
@@ -3102,7 +3316,7 @@
     "date": "Agosto 2025",
     "coverId": "boda-thor-y-julie-065",
     "published": true,
-    "sort": 9,
+    "sort": 10,
     "photos": [
       {
         "id": "boda-thor-y-julie-001",
@@ -4400,7 +4614,7 @@
     "date": "Diciembre 2024",
     "coverId": "sesion-pre-boda-003",
     "published": true,
-    "sort": 10,
+    "sort": 11,
     "photos": [
       {
         "id": "sesion-pre-boda-003",
@@ -4614,7 +4828,7 @@
     ],
     "coverId": "w5",
     "published": true,
-    "sort": 11,
+    "sort": 12,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4668,7 +4882,7 @@
     ],
     "coverId": "couple1",
     "published": true,
-    "sort": 12,
+    "sort": 13,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4720,7 +4934,7 @@
     ],
     "coverId": "w1",
     "published": true,
-    "sort": 13,
+    "sort": 14,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4772,7 +4986,7 @@
     ],
     "coverId": "family2",
     "published": true,
-    "sort": 14,
+    "sort": 15,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4794,7 +5008,7 @@
     "date": "Julio 2026",
     "coverId": "w4",
     "published": true,
-    "sort": 15,
+    "sort": 16,
     "photos": [
       {
         "id": "w4",
