@@ -1,5 +1,321 @@
 [
   {
+    "id": "dc0cb681-b6a5-41c0-b90a-bf482383cec4",
+    "slug": "retrato-de-gulnaza",
+    "title": "Retrato de Gulnaza",
+    "category": "portrait",
+    "location": "",
+    "date": "Febrero 2024",
+    "coverId": "retrato-de-gulnaza-001",
+    "published": true,
+    "sort": 0,
+    "photos": [
+      {
+        "id": "retrato-de-gulnaza-001",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-001.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-001-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — ceb7ad21dfef60334b6ebdb6a1c46a1e.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-002",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-002.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-002-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 6b311161f112812520c6d95c22eb8401.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-003",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-003.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-003-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 2f3e776c47339b28500bf2cc18745124.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-004",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-004.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-004-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 8175ea2752e6b941813049a9c9ad2018.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-005",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-005.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-005-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 3318185c218058153a45718ef8025d1a.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-006",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-006.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-006-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — fd4f0aeaaa6ee406210618fb5fa9a803.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-007",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-007.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-007-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 05cc3deb03f2099ba74ab2d614efd368.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-008",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-008.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-008-thumb.jpg",
+        "w": 1140,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 8b46684e35b69c6b631a24c28087fa23.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-009",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-009.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-009-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 66c34aedf0be4fba541325b76e91d12b.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-010",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-010.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-010-thumb.jpg",
+        "w": 1057,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — e40c9ca00ce750f4a2a110f170e17759.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-011",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-011.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-011-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 55f5ad2a52c1784a36d85af950451e81.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-012",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-012.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-012-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — f42256b92a38602db6fea79d45629a64.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-013",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-013.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-013-thumb.jpg",
+        "w": 1066,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 143df5615227a1e2efefee2d7df643d6.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-014",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-014.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-014-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — cd89231be1c4fd8311ce46e837c928d6.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-015",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-015.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-015-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 6547aa2acacef1229366b91631fca035.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-016",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-016.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-016-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 5d2f5a4e39c57f372b4c5727342fe8d1.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-017",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-017.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-017-thumb.jpg",
+        "w": 1033,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 64b4c7b5969b83908a73d98a9eb726df.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-018",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-018.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-018-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — f6283bae2816ac229e7fddc8b359f814.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-019",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-019.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-019-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 2573d91aea987872759f980e843b321e.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-020",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-020.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-020-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — bfdb6ed493a5fc92ffe65bb76564f848.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-021",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-021.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-021-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 29e8c8af52b65859e685e5baffbcd425.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-022",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-022.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-022-thumb.jpg",
+        "w": 1120,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 39ccd7fc4a68962626634a4ed7eac41e.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-023",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-023.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-023-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 7928e06ab074ed33d73e4ba3567727a3.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-024",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-024.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-024-thumb.jpg",
+        "w": 1129,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — 8da3e65349c67b623c617dbc560c1486.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-025",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-025.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-025-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — bd43e9833c16ed26de68c66270297475.jpg"
+      },
+      {
+        "id": "retrato-de-gulnaza-026",
+        "src": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-026.jpg",
+        "thumb": "/photos/albums/retrato-de-gulnaza/retrato-de-gulnaza-026-thumb.jpg",
+        "w": 1093,
+        "h": 1600,
+        "alt": "Retrato de Gulnaza — a5c5cbe8c62b67a1d5070c2e42dfd335.jpg"
+      }
+    ],
+    "updatedAt": "2026-09-06T13:50:41.644Z"
+  },
+  {
+    "id": "911c8956-1d7b-4207-bcab-e193ce63f10f",
+    "slug": "retrato-de-yana",
+    "title": "Retrato de Yana",
+    "category": "portrait",
+    "location": "",
+    "date": "Enero 2024",
+    "coverId": "retrato-de-yana-006",
+    "published": true,
+    "sort": 1,
+    "photos": [
+      {
+        "id": "retrato-de-yana-001",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-001.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-001-thumb.jpg",
+        "w": 1032,
+        "h": 1600,
+        "alt": "Retrato de Yana — 42740deec0d688c743797ba04c3aa65e.jpg"
+      },
+      {
+        "id": "retrato-de-yana-002",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-002.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-002-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Yana — c31bbdd3b960ed1da0eb4ac89399cb78.jpg"
+      },
+      {
+        "id": "retrato-de-yana-003",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-003.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-003-thumb.jpg",
+        "w": 1089,
+        "h": 1600,
+        "alt": "Retrato de Yana — bd2e815a370e533afe15df70f5934c27.jpg"
+      },
+      {
+        "id": "retrato-de-yana-004",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-004.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-004-thumb.jpg",
+        "w": 1034,
+        "h": 1600,
+        "alt": "Retrato de Yana — b01365a198b485eeaaa3cf132e948926.jpg"
+      },
+      {
+        "id": "retrato-de-yana-005",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-005.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-005-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Yana — 9ecf1da88da3850da5e3d7e11e290476.jpg"
+      },
+      {
+        "id": "retrato-de-yana-006",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-006.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-006-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Yana — bec2c683211cac6f499ed5fe1c16101b.jpg"
+      },
+      {
+        "id": "retrato-de-yana-007",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-007.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-007-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Yana — 49b15c73b4b821005d9a492b3881cbe8.jpg"
+      },
+      {
+        "id": "retrato-de-yana-008",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-008.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-008-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Yana — de5bafa090a67e1963b128f7e07f849a.jpg"
+      },
+      {
+        "id": "retrato-de-yana-009",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-009.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-009-thumb.jpg",
+        "w": 1067,
+        "h": 1600,
+        "alt": "Retrato de Yana — 357b57a88012aaef9e924d824287e9db.jpg"
+      },
+      {
+        "id": "retrato-de-yana-010",
+        "src": "/photos/albums/retrato-de-yana/retrato-de-yana-010.jpg",
+        "thumb": "/photos/albums/retrato-de-yana/retrato-de-yana-010-thumb.jpg",
+        "w": 1151,
+        "h": 1600,
+        "alt": "Retrato de Yana — fb79f8a5a84788ebd696560286a857c6.jpg"
+      }
+    ],
+    "updatedAt": "2026-09-06T13:51:04.899Z"
+  },
+  {
     "id": "46e34f30-238e-480c-b325-07fcb5975ab4",
     "slug": "boda-eva-y-oliver",
     "title": "Boda de Eva y Oliver",
@@ -8,7 +324,7 @@
     "date": "Marzo 2024",
     "coverId": "boda-eva-y-oliver-012",
     "published": true,
-    "sort": 0,
+    "sort": 2,
     "photos": [
       {
         "id": "boda-eva-y-oliver-001",
@@ -294,7 +610,7 @@
     "date": "Diciembre 2022",
     "coverId": "familia-ben-001",
     "published": true,
-    "sort": 1,
+    "sort": 3,
     "photos": [
       {
         "id": "familia-ben-001",
@@ -460,7 +776,7 @@
     "date": "Septiembre 2023",
     "coverId": "love-story-sara-y-allen-014",
     "published": true,
-    "sort": 2,
+    "sort": 4,
     "photos": [
       {
         "id": "love-story-sara-y-allen-001",
@@ -642,7 +958,7 @@
     "date": "Septiembre 2023",
     "coverId": "love-story-nadin-y-sebastian-001",
     "published": true,
-    "sort": 3,
+    "sort": 5,
     "photos": [
       {
         "id": "love-story-nadin-y-sebastian-001",
@@ -744,7 +1060,7 @@
     "date": "Agosto 2026",
     "coverId": "boda-luke-y-craig-001",
     "published": true,
-    "sort": 4,
+    "sort": 6,
     "photos": [
       {
         "id": "boda-luke-y-craig-001",
@@ -2086,7 +2402,7 @@
     "date": "Agosto 2025",
     "coverId": "boda-thor-y-julie-065",
     "published": true,
-    "sort": 5,
+    "sort": 7,
     "photos": [
       {
         "id": "boda-thor-y-julie-001",
@@ -3384,7 +3700,7 @@
     "date": "Diciembre 2024",
     "coverId": "sesion-pre-boda-003",
     "published": true,
-    "sort": 6,
+    "sort": 8,
     "photos": [
       {
         "id": "sesion-pre-boda-003",
@@ -3598,7 +3914,7 @@
     ],
     "coverId": "w5",
     "published": true,
-    "sort": 7,
+    "sort": 9,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3652,7 +3968,7 @@
     ],
     "coverId": "couple1",
     "published": true,
-    "sort": 8,
+    "sort": 10,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3704,7 +4020,7 @@
     ],
     "coverId": "family1",
     "published": true,
-    "sort": 9,
+    "sort": 11,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3756,7 +4072,7 @@
     ],
     "coverId": "portrait1",
     "published": true,
-    "sort": 10,
+    "sort": 12,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3808,7 +4124,7 @@
     ],
     "coverId": "w1",
     "published": true,
-    "sort": 11,
+    "sort": 13,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3860,7 +4176,7 @@
     ],
     "coverId": "family2",
     "published": true,
-    "sort": 12,
+    "sort": 14,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -3882,7 +4198,7 @@
     "date": "Julio 2026",
     "coverId": "w4",
     "published": true,
-    "sort": 13,
+    "sort": 15,
     "photos": [
       {
         "id": "w4",
