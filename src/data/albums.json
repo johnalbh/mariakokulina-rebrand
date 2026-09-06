@@ -214,117 +214,15 @@
     "updatedAt": "2026-09-06T14:04:56.284Z"
   },
   {
-    "id": "34e0293a-7ed4-49f8-a0d6-6a8e214b32a2",
-    "slug": "contenido-redes-sociales",
-    "title": "Contenido para redes sociales",
-    "category": "commercial",
-    "location": "",
-    "date": "Octubre 2021",
-    "coverId": "contenido-redes-sociales-001",
-    "published": true,
-    "sort": 1,
-    "photos": [
-      {
-        "id": "contenido-redes-sociales-001",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-001.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-001-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — 028fc20db230b7d4c6abbe0aec3b62a1.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-002",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-002.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-002-thumb.jpg",
-        "w": 1600,
-        "h": 1066,
-        "alt": "Contenido para redes sociales — f8e71d5814f7293ce7740ad292f05eb1.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-003",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-003.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-003-thumb.jpg",
-        "w": 1600,
-        "h": 1066,
-        "alt": "Contenido para redes sociales — 43a249e00ee979cc99e9a97e6b79f09b.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-004",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-004.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-004-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — de034da53639a7d8ef979c7d4abaf103.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-005",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-005.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-005-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — 33bb1eeecc8803d409b80827fe89afec.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-006",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-006.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-006-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — 3f955bc5796cb8563438dae7383d374d.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-007",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-007.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-007-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — 48171a7133cb3b64b9d7f02ab383d136.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-008",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-008.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-008-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — 89fcc1d6bec3a03c37be397a92f10e5b.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-009",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-009.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-009-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — ed0dc3a62e2b77effc00f2fe956d49e2.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-010",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-010.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-010-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — f9b51273f04c149e77f06bd61951d874.jpg"
-      },
-      {
-        "id": "contenido-redes-sociales-011",
-        "src": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-011.jpg",
-        "thumb": "/photos/albums/contenido-redes-sociales/contenido-redes-sociales-011-thumb.jpg",
-        "w": 1600,
-        "h": 1067,
-        "alt": "Contenido para redes sociales — fe8bffd85e96862f853e1873cf863043.jpg"
-      }
-    ],
-    "updatedAt": "2026-09-06T14:02:16.868Z"
-  },
-  {
     "id": "6385ae6e-6664-4a44-9fde-e60e07a018c9",
     "slug": "expanish",
     "title": "Expanish",
     "category": "commercial",
     "location": "Madrid · Barcelona · Málaga",
-    "date": "2023",
+    "date": "2021 – 2023",
     "coverId": "expanish-001",
     "published": true,
-    "sort": 2,
+    "sort": 1,
     "photos": [
       {
         "id": "expanish-001",
@@ -909,9 +807,97 @@
         "w": 1600,
         "h": 1067,
         "alt": "Expanish — MALAGA-022.jpg"
+      },
+      {
+        "id": "expanish-074",
+        "src": "/photos/albums/expanish/expanish-074.jpg",
+        "thumb": "/photos/albums/expanish/expanish-074-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-001.jpg"
+      },
+      {
+        "id": "expanish-075",
+        "src": "/photos/albums/expanish/expanish-075.jpg",
+        "thumb": "/photos/albums/expanish/expanish-075-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-002.jpg"
+      },
+      {
+        "id": "expanish-076",
+        "src": "/photos/albums/expanish/expanish-076.jpg",
+        "thumb": "/photos/albums/expanish/expanish-076-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-003.jpg"
+      },
+      {
+        "id": "expanish-077",
+        "src": "/photos/albums/expanish/expanish-077.jpg",
+        "thumb": "/photos/albums/expanish/expanish-077-thumb.jpg",
+        "w": 1600,
+        "h": 1066,
+        "alt": "Expanish — SOCIAL-004.jpg"
+      },
+      {
+        "id": "expanish-078",
+        "src": "/photos/albums/expanish/expanish-078.jpg",
+        "thumb": "/photos/albums/expanish/expanish-078-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-005.jpg"
+      },
+      {
+        "id": "expanish-079",
+        "src": "/photos/albums/expanish/expanish-079.jpg",
+        "thumb": "/photos/albums/expanish/expanish-079-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-006.jpg"
+      },
+      {
+        "id": "expanish-080",
+        "src": "/photos/albums/expanish/expanish-080.jpg",
+        "thumb": "/photos/albums/expanish/expanish-080-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-007.jpg"
+      },
+      {
+        "id": "expanish-081",
+        "src": "/photos/albums/expanish/expanish-081.jpg",
+        "thumb": "/photos/albums/expanish/expanish-081-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-008.jpg"
+      },
+      {
+        "id": "expanish-082",
+        "src": "/photos/albums/expanish/expanish-082.jpg",
+        "thumb": "/photos/albums/expanish/expanish-082-thumb.jpg",
+        "w": 1600,
+        "h": 1066,
+        "alt": "Expanish — SOCIAL-009.jpg"
+      },
+      {
+        "id": "expanish-083",
+        "src": "/photos/albums/expanish/expanish-083.jpg",
+        "thumb": "/photos/albums/expanish/expanish-083-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-010.jpg"
+      },
+      {
+        "id": "expanish-084",
+        "src": "/photos/albums/expanish/expanish-084.jpg",
+        "thumb": "/photos/albums/expanish/expanish-084-thumb.jpg",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Expanish — SOCIAL-011.jpg"
       }
     ],
-    "updatedAt": "2026-09-06T14:02:06.436Z"
+    "updatedAt": "2026-09-06T14:10:35.744Z"
   },
   {
     "id": "dc0cb681-b6a5-41c0-b90a-bf482383cec4",
@@ -922,7 +908,7 @@
     "date": "Febrero 2024",
     "coverId": "retrato-de-gulnaza-001",
     "published": true,
-    "sort": 3,
+    "sort": 2,
     "photos": [
       {
         "id": "retrato-de-gulnaza-001",
@@ -1144,7 +1130,7 @@
     "date": "Enero 2024",
     "coverId": "retrato-de-yana-006",
     "published": true,
-    "sort": 4,
+    "sort": 3,
     "photos": [
       {
         "id": "retrato-de-yana-001",
@@ -1238,7 +1224,7 @@
     "date": "Marzo 2024",
     "coverId": "boda-eva-y-oliver-012",
     "published": true,
-    "sort": 5,
+    "sort": 4,
     "photos": [
       {
         "id": "boda-eva-y-oliver-001",
@@ -1524,7 +1510,7 @@
     "date": "Diciembre 2022",
     "coverId": "familia-ben-001",
     "published": true,
-    "sort": 6,
+    "sort": 5,
     "photos": [
       {
         "id": "familia-ben-001",
@@ -1690,7 +1676,7 @@
     "date": "Septiembre 2023",
     "coverId": "love-story-sara-y-allen-014",
     "published": true,
-    "sort": 7,
+    "sort": 6,
     "photos": [
       {
         "id": "love-story-sara-y-allen-001",
@@ -1872,7 +1858,7 @@
     "date": "Septiembre 2023",
     "coverId": "love-story-nadin-y-sebastian-001",
     "published": true,
-    "sort": 8,
+    "sort": 7,
     "photos": [
       {
         "id": "love-story-nadin-y-sebastian-001",
@@ -1974,7 +1960,7 @@
     "date": "Agosto 2026",
     "coverId": "boda-luke-y-craig-001",
     "published": true,
-    "sort": 9,
+    "sort": 8,
     "photos": [
       {
         "id": "boda-luke-y-craig-001",
@@ -3316,7 +3302,7 @@
     "date": "Agosto 2025",
     "coverId": "boda-thor-y-julie-065",
     "published": true,
-    "sort": 10,
+    "sort": 9,
     "photos": [
       {
         "id": "boda-thor-y-julie-001",
@@ -4614,7 +4600,7 @@
     "date": "Diciembre 2024",
     "coverId": "sesion-pre-boda-003",
     "published": true,
-    "sort": 11,
+    "sort": 10,
     "photos": [
       {
         "id": "sesion-pre-boda-003",
@@ -4828,7 +4814,7 @@
     ],
     "coverId": "w5",
     "published": true,
-    "sort": 12,
+    "sort": 11,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4882,7 +4868,7 @@
     ],
     "coverId": "couple1",
     "published": true,
-    "sort": 13,
+    "sort": 12,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4934,7 +4920,7 @@
     ],
     "coverId": "w1",
     "published": true,
-    "sort": 14,
+    "sort": 13,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4986,7 +4972,7 @@
     ],
     "coverId": "family2",
     "published": true,
-    "sort": 15,
+    "sort": 14,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4996,58 +4982,6 @@
       "uk": {
         "title": "Сімʼя в Марбельї",
         "date": "Вересень 2025"
-      }
-    }
-  },
-  {
-    "id": "a7",
-    "slug": "sesion-comercial-marbella",
-    "title": "Sesión comercial en Marbella",
-    "category": "commercial",
-    "location": "Marbella",
-    "date": "Julio 2026",
-    "coverId": "w4",
-    "published": true,
-    "sort": 16,
-    "photos": [
-      {
-        "id": "w4",
-        "src": "/photos/portfolio/w4.jpg",
-        "thumb": "/photos/portfolio/w4-800.jpg",
-        "w": 1600,
-        "h": 2000
-      },
-      {
-        "id": "portrait2",
-        "src": "/photos/portfolio/portrait2.jpg",
-        "thumb": "/photos/portfolio/portrait2-800.jpg",
-        "w": 1600,
-        "h": 2000
-      },
-      {
-        "id": "w3",
-        "src": "/photos/portfolio/w3.jpg",
-        "thumb": "/photos/portfolio/w3-800.jpg",
-        "w": 1600,
-        "h": 2000
-      },
-      {
-        "id": "portrait1",
-        "src": "/photos/portfolio/portrait1.jpg",
-        "thumb": "/photos/portfolio/portrait1-800.jpg",
-        "w": 1600,
-        "h": 2000
-      }
-    ],
-    "updatedAt": "2026-09-06T00:00:00Z",
-    "i18n": {
-      "en": {
-        "title": "Commercial shoot in Marbella",
-        "date": "July 2026"
-      },
-      "uk": {
-        "title": "Комерційна зйомка в Марбельї",
-        "date": "Липень 2026"
       }
     }
   }
