@@ -1,6 +1,7 @@
-import sys
-sys.path.insert(0, '.')
-from mklogo import text_paths, HEART
+import importlib.util as _u
+_s = _u.spec_from_file_location('genlogo', __file__.replace('gen-logo-avatar.py', 'gen-logo.py'))
+_m = _u.module_from_spec(_s); _s.loader.exec_module(_m)
+text_paths, HEART = _m.text_paths, _m.HEART
 
 INK, IVORY, BRONZE, PAPER = '#1E1E1E', '#F4F1EC', '#8F6B40', '#FFFFFF'
 CG, TS = 'fonts/cormorant-500.ttf', 'fonts/tenorsans.ttf'
