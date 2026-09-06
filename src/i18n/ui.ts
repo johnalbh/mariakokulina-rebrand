@@ -1,4 +1,7 @@
 export type Lang = 'en' | 'ru' | 'uk' | 'es';
+/** Idiomas publicados, en el orden fijo del selector (ES · EN · UA). RU está desactivado. */
+export const LANGS: Lang[] = ['es', 'en', 'uk'];
+export const LANG_LABELS: Record<Lang, string> = { es: 'ES', en: 'EN', uk: 'UA', ru: 'RU' };
 
 export interface SelectOption {
   value: string;
@@ -103,7 +106,7 @@ export interface Locale {
 
 export const ui: Record<Lang, Locale> = {
   en: {
-    metaTitle: 'Wedding & Vacation Photographer in Málaga | Maria Kokulina',
+    metaTitle: 'Wedding & Vacation Photographer in Málaga | Mariia Kokulina',
     metaDescription: 'Premium wedding, couple and vacation photographer in Málaga, Marbella and Costa del Sol. Sneak peek of your photos in 48h · EN · ES · RU · UA.',
     navServices: 'Services', navGallery: 'Gallery', navAbout: 'About', navPlanner: 'Planner', navPricing: 'Pricing',
     bookNowTop: 'Book Now', waTooltip: 'Book Now',
@@ -132,10 +135,10 @@ export const ui: Record<Lang, Locale> = {
     step1Title: 'Book in 60 Seconds',
     step1Body: 'Send a WhatsApp, choose your package and location. Secure your date with a small deposit.',
     step2Title: 'Your Session',
-    step2Body: 'Relax and be yourself. Maria guides the mood, timing and location to capture real emotions.',
+    step2Body: 'Relax and be yourself. Mariia guides the mood, timing and location to capture real emotions.',
     step3Title: 'Receive Your Gallery',
     step3Body: 'Preview in 48 hours. Full edited gallery in 3–10 days, delivered to a private online gallery.',
-    aboutTitle: 'Meet Maria',
+    aboutTitle: 'Meet Mariia',
     aboutSubtitle: 'The person behind the lens',
     aboutBody: 'Born in Ukraine, I have been capturing life\'s most precious moments for over 15 years. In March 2022 I made the journey to Spain, finding my home in the warmth of Malaga, and discovering a whole new world of light, colour and stories to tell.',
     aboutBody2: 'Shooting with me is an adventure and joyful time with your loved ones, no posing, no stiffness. Just real emotions, real connections, and images you will treasure for ever.',
@@ -187,7 +190,7 @@ export const ui: Record<Lang, Locale> = {
     finalSubtitle: 'Your most important day, photographed in the language of your emotions, and in your own. ES · EN · RU · UA.',
     finalCta: 'Start on WhatsApp',
     footerLocation: 'Malaga · Marbella · Costa del Sol',
-    defaultMessage: 'Hi Maria! I would like to book a photoshoot in Costa del Sol. Could you share available dates?',
+    defaultMessage: 'Hi Mariia! I would like to book a photoshoot in Costa del Sol. Could you share available dates?',
     types: [
       { value: 'family', label: 'Family Story' },
       { value: 'couple', label: 'Couple / Proposal' },
@@ -220,10 +223,10 @@ export const ui: Record<Lang, Locale> = {
     guideEmotionCouple: 'Every detail of how you love each other, preserved. Forever.',
     guideEmotionWedding: 'Not just photos. Proof that the most beautiful day of your life really happened.',
     guideEmotionBrand: 'Images that attract your perfect clients before you say a single word.',
-    guideWaFamily: 'Hi Maria! I\'d love a family session in Costa del Sol. What dates do you have?',
-    guideWaCouple: 'Hi Maria! I\'d love a couple session. When are you available?',
-    guideWaWedding: 'Hi Maria! I\'m interested in wedding photography. Can we talk?',
-    guideWaBrand: 'Hi Maria! I need personal brand photos. What packages do you offer?',
+    guideWaFamily: 'Hi Mariia! I\'d love a family session in Costa del Sol. What dates do you have?',
+    guideWaCouple: 'Hi Mariia! I\'d love a couple session. When are you available?',
+    guideWaWedding: 'Hi Mariia! I\'m interested in wedding photography. Can we talk?',
+    guideWaBrand: 'Hi Mariia! I need personal brand photos. What packages do you offer?',
     ctaScarcity: 'Only 4 sessions remaining this month',
   },
 
@@ -478,7 +481,7 @@ export const ui: Record<Lang, Locale> = {
   },
 
   es: {
-    metaTitle: 'Fotógrafa de Bodas y Viajes en Málaga | Maria Kokulina',
+    metaTitle: 'Fotógrafa de Bodas y Viajes en Málaga | Mariia Kokulina',
     metaDescription: 'Fotógrafa premium en Málaga, Marbella y Costa del Sol: bodas, parejas y sesiones para viajeros. Vista previa de tus fotos en 48h · ES · EN · RU · UA.',
     navServices: 'Servicios', navGallery: 'Galería', navAbout: 'Sobre mí', navPlanner: 'Planificador', navPricing: 'Precios',
     bookNowTop: 'Reservar', waTooltip: 'Reservar',
@@ -507,10 +510,10 @@ export const ui: Record<Lang, Locale> = {
     step1Title: 'Reserva en 60 segundos',
     step1Body: 'Envía un WhatsApp, elige tu paquete y ubicación. Asegura tu fecha con un pequeño depósito.',
     step2Title: 'Tu sesión',
-    step2Body: 'Relájate y sé tú mismo. Maria guía el ambiente, el momento y la ubicación para capturar emociones reales.',
+    step2Body: 'Relájate y sé tú mismo. Mariia guía el ambiente, el momento y la ubicación para capturar emociones reales.',
     step3Title: 'Recibe tu galería',
     step3Body: 'Vista previa en 48 horas. Galería editada completa en 3–10 días, entregada en una galería privada online.',
-    aboutTitle: 'Conoce a Maria',
+    aboutTitle: 'Conoce a Mariia',
     aboutSubtitle: 'La persona detrás del objetivo',
     aboutBody: 'Nací en Ucrania y llevo más de 15 años capturando los momentos más preciados de la vida. En marzo de 2022 emprendí el viaje a España, encontrando mi hogar en la calidez de Málaga, y descubriendo un mundo nuevo de luz, color e historias que contar.',
     aboutBody2: 'Fotografiar conmigo es una aventura y un tiempo feliz con tus seres queridos, sin posados, sin rigidez. Solo emociones reales, conexiones auténticas e imágenes que atesorarás para siempre.',
@@ -562,7 +565,7 @@ export const ui: Record<Lang, Locale> = {
     finalSubtitle: 'Tu día más importante, fotografiado en el idioma de tus emociones, y en el tuyo. ES · EN · RU · UA.',
     finalCta: 'Empezar en WhatsApp',
     footerLocation: 'Málaga · Marbella · Costa del Sol',
-    defaultMessage: '¡Hola Maria! Me gustaría reservar una sesión de fotos en Costa del Sol. ¿Podrías compartir las fechas disponibles?',
+    defaultMessage: '¡Hola Mariia! Me gustaría reservar una sesión de fotos en Costa del Sol. ¿Podrías compartir las fechas disponibles?',
     types: [
       { value: 'family', label: 'Historia familiar' },
       { value: 'couple', label: 'Pareja / Propuesta' },
@@ -595,10 +598,10 @@ export const ui: Record<Lang, Locale> = {
     guideEmotionCouple: 'Cada detalle de cómo se aman, preservado. Para siempre.',
     guideEmotionWedding: 'No solo fotos. Prueba de que el día más hermoso de tu vida realmente ocurrió.',
     guideEmotionBrand: 'Imágenes que atraen a tus clientes ideales antes de que digas una sola palabra.',
-    guideWaFamily: '¡Hola Maria! Me encantaría una sesión familiar en Costa del Sol. ¿Qué fechas tienes?',
-    guideWaCouple: '¡Hola Maria! Me encantaría una sesión de pareja. ¿Cuándo estás disponible?',
-    guideWaWedding: '¡Hola Maria! Me interesa la fotografía de bodas. ¿Podemos hablar?',
-    guideWaBrand: '¡Hola Maria! Necesito fotos de marca personal. ¿Qué paquetes ofreces?',
+    guideWaFamily: '¡Hola Mariia! Me encantaría una sesión familiar en Costa del Sol. ¿Qué fechas tienes?',
+    guideWaCouple: '¡Hola Mariia! Me encantaría una sesión de pareja. ¿Cuándo estás disponible?',
+    guideWaWedding: '¡Hola Mariia! Me interesa la fotografía de bodas. ¿Podemos hablar?',
+    guideWaBrand: '¡Hola Mariia! Necesito fotos de marca personal. ¿Qué paquetes ofreces?',
     ctaScarcity: 'Solo quedan 4 sesiones este mes',
   },
 };

@@ -2,17 +2,20 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import AlbumLightbox from '../../components/AlbumLightbox.astro';
 import { CONNECTION_CALL_LINK } from '../../lib/booking/calcom';
-import { ui, type Lang } from '../../i18n/ui';
+import { ui, LANGS, type Lang } from '../../i18n/ui';
 import lqipMap from '../../data/lqip.json';
+import { publishedAlbums } from '../../lib/albums/store';
+import { cover, localized } from '../../lib/albums/types';
 
-// Blur-up: fondo difuminado inline mientras carga la imagen real
+// Blur-up: fondo difuminado inline mientras carga la imagen real (no es un filtro: desaparece al cargar)
 const lq = (p: string) => (lqipMap as Record<string, string>)[p]
   ? `background-image:url(${(lqipMap as Record<string, string>)[p]});background-size:cover;background-position:center`
   : undefined;
 
 export function getStaticPaths() {
-  return [{ params: { lang: 'en' } }, { params: { lang: 'ru' } }, { params: { lang: 'uk' } }, { params: { lang: 'es' } }];
+  return LANGS.map((lang) => ({ params: { lang } }));
 }
 
 const lang = Astro.params.lang as Lang;
@@ -23,31 +26,35 @@ const L = (en: string, es: string, ru: string, uk: string) =>
   lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
 const reservar = `/${lang}/reservar`;
 const bodas = `/${lang}/bodas`;
+const pf = (file: string) => `/photos/portfolio/${file}`;
+const pfSet = (file: string) => `${pf(file.replace('.jpg', '-800.jpg'))} 800w, ${pf(file)} 1600w`;
 
-// ── Curated portfolio (image-led, by category) ──
-const categories = [
-  { id: 'wedding', label: L('Weddings', 'Bodas', 'Свадьбы', 'Весілля'),
-    items: [ { src: 'w5.jpg', loc: 'Marbella' }, { src: 'w1.jpg', loc: 'Ronda' }, { src: 'w2.jpg', loc: 'Málaga' }, { src: 'w6.jpg', loc: 'Mijas' }, { src: 'w7.jpg', loc: 'Costa del Sol' }, { src: 'couple1.jpg', loc: 'Marbella' } ] },
-  { id: 'couple', label: L('Couples', 'Parejas', 'Пары', 'Пари'),
-    items: [ { src: 'couple1.jpg', loc: 'Marbella' }, { src: 'w4.jpg', loc: 'Puerto Banús' }, { src: 'w1.jpg', loc: 'Ronda' }, { src: 'w2.jpg', loc: 'Málaga' }, { src: 'w7.jpg', loc: 'Nerja' }, { src: 'portrait2.jpg', loc: 'Costa del Sol' } ] },
-  { id: 'family', label: L('Family', 'Familia', 'Семья', 'Сімʼя'),
-    items: [ { src: 'family2.jpg', loc: 'Marbella' }, { src: 'family1.jpg', loc: 'Málaga' }, { src: 'w6.jpg', loc: 'Mijas' }, { src: 'w3.jpg', loc: 'Benalmádena' }, { src: 'portrait1.jpg', loc: 'Málaga' }, { src: 'w5.jpg', loc: 'Costa del Sol' } ] },
-  { id: 'portrait', label: L('Portraits', 'Retratos', 'Портреты', 'Портрети'),
-    items: [ { src: 'portrait1.jpg', loc: 'Málaga' }, { src: 'portrait2.jpg', loc: 'Marbella' }, { src: 'w3.jpg', loc: 'Costa del Sol' }, { src: 'family1.jpg', loc: 'Málaga' }, { src: 'w4.jpg', loc: 'Puerto Banús' }, { src: 'couple1.jpg', loc: 'Marbella' } ] },
+// ── Hero: 6 fotogramas verticales 3:4 en color natural (sin velo, sin texto encima) ──
+const heroFrames = [
+  { src: 'p-2-wedding.jpg', alt: '' },
+  { src: 'p-3-couple.jpg', alt: '' },
+  { src: 'p-4-family-beach.jpg', alt: '' },
+  { src: 'p-5-family-walk.jpg', alt: '' },
+  { src: 'p-6-maria.jpg', alt: '' },
+  { src: 'p-1-portrait.jpg', alt: '' },
 ];
 
-const eventTypes = [
-  { v: 'wedding',   label: L('Wedding', 'Boda', 'Свадьба', 'Весілля') },
-  { v: 'elopement', label: L('Elopement / destination', 'Elopement / destino', 'Элопмент / destination', 'Елопмент / destination') },
-  { v: 'couple',    label: L('Couple / engagement', 'Pareja / pedida', 'Пара / помолвка', 'Пара / заручини') },
-  { v: 'family',    label: L('Family', 'Familia', 'Семья', 'Сімʼя') },
-  { v: 'other',     label: L('Other', 'Otro', 'Другое', 'Інше') },
-];
-const budgets = ['< €1.500', '€1.500 – €2.500', '€2.500 – €4.000', '€4.000 +'];
+// ── Portafolio: cada cuadro es un ÁLBUM (proyecto) con su portada; se abre en /portafolio/<slug> ──
+const catLabels: Record<string, string> = {
+  wedding: L('Weddings', 'Bodas', 'Свадьбы', 'Весілля'),
+  couple: L('Couples', 'Parejas', 'Пары', 'Пари'),
+  family: L('Family', 'Familia', 'Семья', 'Сімʼя'),
+  portrait: L('Portraits', 'Retratos', 'Портреты', 'Портрети'),
+  commercial: L('Commercial', 'Comercial', 'Коммерческая съёмка', 'Комерційна зйомка'),
+};
+const albumLabel = L('Album', 'Álbum', 'Альбом', 'Альбом');
+const albums = await publishedAlbums();
+const tiles = albums.map((a) => { const c = cover(a)!; const l = localized(a, lang); return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, src: c.src, w: c.w, h: c.h }; });
+const tabs = [{ id: 'all', label: L('All', 'Todo', 'Все', 'Усе') }, ...Object.entries(catLabels).map(([id, label]) => ({ id, label }))];
 
-// ── Experiences (clear paths per story, "from €" anchors match the booking catalogue) ──
+// ── Experiencias (los "desde €" coinciden con el catálogo de reservas) ──
 const services = [
-  { photo: 'w5.jpg', href: bodas, from: '€1.400',
+  { photo: 'w5.jpg', href: bodas, from: '',
     title: L('Weddings', 'Bodas', 'Свадьбы', 'Весілля'),
     style: L('Editorial · full day', 'Editorial · día completo', 'Editorial · весь день', 'Editorial · весь день'),
     body: L('Full-day coverage on the Costa del Sol and worldwide, calm, unobtrusive, in your language.', 'Cobertura de día completo en la Costa del Sol y el mundo, tranquila, discreta, en tu idioma.', 'Съёмка весь день на Коста-дель-Соль и по миру, спокойно, незаметно, на вашем языке.', 'Зйомка весь день на Коста-дель-Соль і по світу, спокійно, непомітно, вашою мовою.'),
@@ -67,6 +74,24 @@ const services = [
     style: L('Editorial · timeless', 'Editorial · atemporal', 'Editorial · вне времени', 'Editorial · поза часом'),
     body: L('Individual portraits and personal-brand imagery that speak before you do.', 'Retratos individuales e imagen de marca personal que hablan antes que tú.', 'Индивидуальные портреты и имидж личного бренда, которые говорят за вас.', 'Індивідуальні портрети та імідж особистого бренду, які говорять за вас.'),
     cta: L('Book online', 'Reservar online', 'Забронировать', 'Забронювати') },
+  { photo: 'w4.jpg', href: '#inquire', from: '',
+    title: L('Commercial shootings', 'Sesiones comerciales', 'Коммерческая съёмка', 'Комерційна зйомка'),
+    style: L('Brands · product · lifestyle', 'Marcas · producto · lifestyle', 'Бренды · продукт · lifestyle', 'Бренди · продукт · lifestyle'),
+    body: L('Visual content for brands and businesses: product, lifestyle and e-commerce, with experience for Freepik, Amazon and Etsy.', 'Contenido visual para marcas y negocios: producto, lifestyle y e-commerce, con experiencia para Freepik, Amazon y Etsy.', 'Визуальный контент для брендов и бизнеса: продукт, lifestyle и e-commerce; опыт работы с Freepik, Amazon и Etsy.', 'Візуальний контент для брендів і бізнесу: продукт, lifestyle та e-commerce; досвід роботи з Freepik, Amazon та Etsy.'),
+    cta: L('Ask for a quote', 'Pedir presupuesto', 'Запросить расчёт', 'Запитати розрахунок') },
+];
+
+// ── Destinos (carrusel foto + texto, enlaza a las páginas de ciudad) ──
+const destinations = [
+  { slug: 'malaga', photo: 'family1.jpg', pre: L('Where I live', 'Donde vivo', 'Где я живу', 'Де я живу'),
+    title: L('Málaga, my home', 'Málaga, mi casa', 'Малага, мой дом', 'Малага, мій дім'),
+    text: L('The honey-coloured old town at sunset, quiet beaches at sunrise, gardens in spring. I know exactly where the light falls at every hour.', 'El casco antiguo color miel al atardecer, las playas tranquilas al amanecer, los jardines en primavera. Sé exactamente dónde cae la luz a cada hora.', 'Медовый старый город на закате, тихие пляжи на рассвете, сады весной. Я точно знаю, где падает свет в каждый час.', 'Медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні. Я точно знаю, де падає світло щогодини.') },
+  { slug: 'marbella', photo: 'couple1.jpg', pre: L('Where most weddings happen', 'Donde suceden las bodas', 'Где проходят свадьбы', 'Де відбуваються весілля'),
+    title: L('Marbella, the Golden Mile', 'Marbella, la Milla de Oro', 'Марбелья, Золотая миля', 'Марбелья, Золота миля'),
+    text: L('From the orange-tree squares of the old town to the villas of the Golden Mile, far from the postcard clichés.', 'De las plazas con naranjos del casco antiguo a las villas de la Milla de Oro, lejos del cliché de postal.', 'От апельсиновых площадей старого города до вилл Золотой мили, вдали от открыточных клише.', 'Від апельсинових площ старого міста до вілл Золотої милі, далеко від листівкових кліше.') },
+  { slug: 'ronda', photo: 'w1.jpg', pre: L('Destination romance', 'Romance de destino', 'Destination-романтика', 'Destination-романтика'),
+    title: L('Ronda, on the cliff', 'Ronda, sobre el tajo', 'Ронда, над обрывом', 'Ронда, над урвищем'),
+    text: L('A city on a cliff, the Puente Nuevo at first light, vineyards and haciendas all around. I plan the timing so the light does the rest.', 'Una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Planifico el timing para que la luz haga el resto.', 'Город над обрывом, мост Пуэнте-Нуэво в первом свете, виноградники и асьенды вокруг. Я планирую тайминг, а свет делает остальное.', 'Місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Я планую таймінг, а світло робить решту.') },
 ];
 
 const steps = [
@@ -76,10 +101,19 @@ const steps = [
 ];
 
 const testimonials = [
-  { quote: d.testi1, name: d.testi1Name, tag: d.testi1Tag, photo: '/photos/portfolio/family2.jpg' },
-  { quote: d.testi2, name: d.testi2Name, tag: d.testi2Tag, photo: '/photos/portfolio/couple1.jpg' },
-  { quote: d.testi3, name: d.testi3Name, tag: d.testi3Tag, photo: '/photos/portfolio/w4.jpg' },
+  { quote: d.testi1, name: d.testi1Name, tag: d.testi1Tag },
+  { quote: d.testi2, name: d.testi2Name, tag: d.testi2Tag },
+  { quote: d.testi3, name: d.testi3Name, tag: d.testi3Tag },
 ];
+
+const eventTypes = [
+  { v: 'wedding',   label: L('Wedding', 'Boda', 'Свадьба', 'Весілля') },
+  { v: 'elopement', label: L('Elopement / destination', 'Elopement / destino', 'Элопмент / destination', 'Елопмент / destination') },
+  { v: 'couple',    label: L('Couple / engagement', 'Pareja / pedida', 'Пара / помолвка', 'Пара / заручини') },
+  { v: 'family',    label: L('Family', 'Familia', 'Семья', 'Сімʼя') },
+  { v: 'other',     label: L('Other', 'Otro', 'Другое', 'Інше') },
+];
+const budgets = ['< €1.500', '€1.500 – €2.500', '€2.500 – €4.000', '€4.000 +'];
 
 const faqs = [
   // The multilingual promise is the moat, make it an explicit question (top-site pattern)
@@ -99,191 +133,203 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
 const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.jpg', 'w7.jpg'];
 ---
 
-<Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref} preloadImage="/photos/hero/p-1-portrait.jpg" mobileCta="#inquire">
+<Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref} preloadImage="/photos/hero/hero-wide-1200.jpg" preloadSrcset="/photos/hero/hero-wide-1200.jpg 1200w, /photos/hero/hero-wide.jpg 2000w" preloadMedia="(min-width: 721px)" mobileCta="#inquire">
 
   <Header lang={lang} />
 
   <main>
 
-    <!-- 1 · HERO -->
-    <section class="hero" id="hero">
-      <!-- Filmstrip editorial: 5 fotogramas verticales (rango en un vistazo); en tablet 3, en móvil 1 -->
-      <div class="hero-bg hero-bg--strip" id="heroSlider">
-        <div class="hero-frame"><img src="/photos/hero/p-1-portrait.jpg" alt="Maria Kokulina, seaside portrait in warm natural light, Costa del Sol" width="800" height="1200" fetchpriority="high" style={lq('hero/p-1-portrait.jpg')}/></div>
-        <div class="hero-frame"><img src="/photos/hero/p-2-wedding.jpg" alt="" width="800" height="1200" decoding="async" style={lq('hero/p-2-wedding.jpg')}/></div>
-        <div class="hero-frame"><img src="/photos/hero/p-3-couple.jpg" alt="" width="800" height="1200" decoding="async" style={lq('hero/p-3-couple.jpg')}/></div>
-        <div class="hero-frame"><img src="/photos/hero/p-4-family-beach.jpg" alt="" width="800" height="1200" decoding="async" style={lq('hero/p-4-family-beach.jpg')}/></div>
-        <div class="hero-frame"><img src="/photos/hero/p-5-family-walk.jpg" alt="" width="800" height="1200" decoding="async" style={lq('hero/p-5-family-walk.jpg')}/></div>
+    <!-- 1 · HERO GRANDE (del sitio actual): foto a sangre, frase en serif sobre la zona clara, sin velo -->
+    <section class="hero-main" id="hero" aria-label="Mariia Kokulina Photography">
+      <picture>
+        <source media="(max-width: 720px)" srcset="/photos/hero/p-1-portrait.jpg"/>
+        <img src="/photos/hero/hero-wide.jpg" srcset="/photos/hero/hero-wide-1200.jpg 1200w, /photos/hero/hero-wide.jpg 2000w" sizes="100vw" alt="Mariia Kokulina, seaside portrait in natural light, Costa del Sol" width="2000" height="1125" fetchpriority="high" style={lq('hero/hero-wide.jpg')}/>
+      </picture>
+      <div class="hero-main-text">
+        <p class="label">{L('Wedding & family photographer', 'Fotógrafa de bodas y familias', 'Свадебный и семейный фотограф', 'Весільний і сімейний фотограф')} · Málaga · Marbella</p>
+        <h1 id="heroTitle" set:html={L('In the <em>language</em><br>of your emotions', 'En el <em>idioma</em><br>de tus emociones', 'На <em>языке</em><br>ваших эмоций', 'Мовою <em>ваших</em><br>емоцій')}></h1>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#inquire">{L('Check your date', 'Consulta tu fecha', 'Узнать дату', 'Дізнатись дату')}</a>
+          <a class="link-cta" href="#portfolio">{L('View portfolio', 'Ver portafolio', 'Портфолио', 'Портфоліо')}</a>
+        </div>
       </div>
-      <div class="hero-content">
-        <p class="hero-eyebrow"><span>{L('Wedding & family photographer', 'Fotógrafa de bodas y familias', 'Свадебный и семейный фотограф', 'Весільний і сімейний фотограф')} · Málaga · Marbella · Costa del Sol</span></p>
-        <h1 class="hero-title hero-title--stack" id="heroTitle">
-          <span class="hero-phrase is-active" set:html={L(
-            'In the <em>language</em><br>of your emotions',
-            'En el <em>idioma</em><br>de tus emociones',
-            'На <em>языке</em><br>ваших эмоций',
-            'Мовою <em>ваших</em><br>емоцій'
-          )}></span>
-          <span class="hero-phrase" set:html={L(
-            'Your <em>story</em>,<br>in natural light',
-            'Vuestra <em>historia</em>,<br>en luz natural',
-            'Ваша <em>история</em><br>в естественном свете',
-            'Ваша <em>історія</em><br>у природному світлі'
-          )}></span>
-          <span class="hero-phrase" set:html={L(
-            'Light, love<br>&amp; the <em>Mediterranean</em>',
-            'Luz, amor<br>y el <em>Mediterráneo</em>',
-            'Свет, любовь<br>и <em>Средиземноморье</em>',
-            'Світло, любов<br>і <em>Середземноморʼя</em>'
-          )}></span>
-        </h1>
+    </section>
+
+    <!-- 2 · TIRA DE 6 FOTOGRAMAS 3:4 (de la referencia): color natural, sin velo -->
+    <section class="hero-strip" aria-label={L('Portfolio preview', 'Avance del portafolio', 'Превью портфолио', 'Превʼю портфоліо')}>
+      {heroFrames.map((f, i) => (
+        <button type="button" class="hero-frame" data-i={i} aria-label={L('Enlarge photo', 'Ampliar foto', 'Увеличить фото', 'Збільшити фото')}>
+          <img src={`/photos/hero/${f.src}`} alt={f.alt} width="750" height="1000" loading={i > 1 ? 'lazy' : undefined} decoding="async" style={lq(`hero/${f.src}`)}/>
+          <span class="hero-frame-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id={`uaFlagStrip${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7"/><stop offset="0.5" stop-color="#FFD700"/></linearGradient></defs><path class="heart-fill" fill={`url(#uaFlagStrip${i})`} d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/></svg></span>
+        </button>
+      ))}
+    </section>
+
+    <AlbumLightbox lang={lang} />
+
+    <!-- 3 · INTRO (rótulo + texto + línea de confianza) -->
+    <section class="hero-intro">
+      <div class="container text-block reveal">
+        <span class="text-block-mark" aria-hidden="true"></span>
+        <p class="label">{L('Wedding & family photographer', 'Fotógrafa de bodas y familias', 'Свадебный и семейный фотограф', 'Весільний і сімейний фотограф')} · Málaga · Marbella · Costa del Sol</p>
         <p class="hero-style">{L(
           'Editorial photography in natural light, on the Costa del Sol and worldwide, in English, Spanish, Russian & Ukrainian.',
           'Fotografía editorial en luz natural, en la Costa del Sol y el mundo, en español, inglés, ruso y ucraniano.',
           'Editorial-фотография в естественном свете, на Коста-дель-Соль и по миру, на русском, английском, испанском и украинском.',
           'Editorial-фотографія у природному світлі, на Коста-дель-Соль і по світу, українською, англійською, іспанською та російською.'
         )}</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-large" href="#inquire">{L('Check your date', 'Consulta tu fecha', 'Узнать дату', 'Дізнатись дату')}</a>
-          <a class="link-cta link-cta--light" href="#portfolio">{L('View portfolio', 'Ver portafolio', 'Портфолио', 'Портфоліо')}</a>
+        <p class="label bottom-label">
+          <span>{L('15+ years', '15+ años', '15+ лет', '15+ років')}</span>
+          <span>EN ES RU UA</span>
+          <span>{L('Preview in 48 h', 'Adelanto en 48 h', 'Превью за 48 ч', 'Превʼю за 48 год')}</span>
+          <span>{L('Replies within hours', 'Respuesta en horas', 'Ответ в течение часов', 'Відповідь протягом годин')}</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- 3 · ABOUT (bloque claro: texto + foto) -->
+    <section class="about-block" id="about" aria-labelledby="aboutTitle">
+      <div class="container about-block-inner">
+        <div class="about-block-photo reveal">
+          <img src="/photos/about/maria.jpg" srcset="/photos/about/maria-800.jpg 800w, /photos/about/maria.jpg 1200w" sizes="(max-width: 980px) 90vw, 430px" alt="Mariia Kokulina, editorial wedding photographer based in Málaga" width="1200" height="1500" loading="lazy" decoding="async" style={lq('about/maria.jpg')}/>
+        </div>
+        <div class="about-block-text reveal">
+          <p class="label">{L('Hi, Iʼm Mariia', 'Hola, soy Mariia', 'Привет, я Мария', 'Привіт, я Марія')}</p>
+          <h2 id="aboutTitle">{d.aboutTitle}</h2>
+          <p>{d.aboutBody}</p>
+          <p>{d.aboutBody2}</p>
+          <p class="about-credentials">{d.aboutCredentials}</p>
+          <a class="link-cta" href="#inquire">{L('Letʼs talk about your day', 'Hablemos de tu día', 'Поговорим о вашем дне', 'Поговоримо про ваш день')} →</a>
+          <br/>
+          <a class="about-ig" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">@mariakokulina</a>
         </div>
       </div>
-      <a class="hero-scroll" href="#portfolio" aria-hidden="true" tabindex="-1">
-        <span>{L('Scroll', 'Desliza', 'Листайте', 'Гортайте')}</span>
-        <span class="hero-scroll-line"></span>
-      </a>
     </section>
 
-    <!-- 2 · STATEMENT -->
-    <section class="statement">
-      <p class="reveal" set:html={L(
-        'I photograph the <em>feeling</em> of your day: real moments, in natural light.',
-        'Fotografío el <em>sentimiento</em> de tu día: momentos reales, en luz natural.',
-        'Я снимаю <em>чувство</em> вашего дня: настоящие моменты в естественном свете.',
-        'Я знімаю <em>відчуття</em> вашого дня: справжні моменти у природному світлі.'
-      )}></p>
-      <p class="statement-trust reveal">
-        <span>{L('15+ years', '15+ años', '15+ лет', '15+ років')}</span>
-        <span>EN ES RU UA</span>
-        <span>{L('Preview in 48 h', 'Adelanto en 48 h', 'Превью за 48 ч', 'Превʼю за 48 год')}</span>
-        <span>{L('Replies within hours', 'Respuesta en horas', 'Ответ в течение часов', 'Відповідь протягом годин')}</span>
-      </p>
-    </section>
-
-    <!-- 3 · PORTFOLIO -->
-    <section class="portfolio" id="portfolio" aria-label={L('Portfolio', 'Portafolio', 'Портфолио', 'Портфоліо')}>
-      <div class="container">
-        <div class="pf-tabs reveal" role="tablist">
-          {categories.map((c, i) => (
-            <button class={`pf-tab${i === 0 ? ' active' : ''}`} data-cat={c.id} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{c.label}</button>
-          ))}
-        </div>
-        {categories.map((c, i) => (
-          <div class={`pf-grid${i === 0 ? ' is-active' : ''}`} data-cat={c.id}>
-            {c.items.map((it, j) => (
-              <figure class={`pf-item${j === 0 ? ' pf-item--lead' : ''}`} onclick="galLbOpen(this)">
-                <img src={`/photos/portfolio/${it.src}`} srcset={`/photos/portfolio/${it.src.replace('.jpg', '-800.jpg')} 800w, /photos/portfolio/${it.src} 1600w`} sizes={j === 0 ? '(max-width: 640px) 100vw, 800px' : '(max-width: 640px) 50vw, 400px'} alt={`${c.label} · ${it.loc}`} loading="lazy" decoding="async" width="1600" height="2000" style={lq(`portfolio/${it.src}`)}/>
-                <figcaption class="pf-item-cap">{c.label} · {it.loc}</figcaption>
-              </figure>
-            ))}
-          </div>
+    <!-- 5 · PORTAFOLIO: rejilla completa, pestañas que filtran -->
+    <section class="portfolio" id="portfolio" aria-labelledby="pfTitle">
+      <div class="section-head reveal">
+        <p class="label">{L('Portfolio', 'Portafolio', 'Портфолио', 'Портфоліо')}</p>
+        <h2 id="pfTitle" set:html={L('Real moments, <em>natural light</em>', 'Momentos reales, <em>luz natural</em>', 'Настоящие моменты, <em>естественный свет</em>', 'Справжні моменти, <em>природне світло</em>')}></h2>
+      </div>
+      <div class="pf-tabs reveal" role="tablist">
+        {tabs.map((t, i) => (
+          <button class={`pf-tab${i === 0 ? ' active' : ''}`} data-cat={t.id} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{t.label}</button>
         ))}
-        <div class="pf-foot reveal">
-          <a class="link-cta" href={bodas}>{L('Weddings & collections', 'Bodas y colecciones', 'Свадьбы и коллекции', 'Весілля та колекції')} →</a>
-        </div>
+      </div>
+      <div class="pf-grid" id="pfGrid">
+        {tiles.map((t, j) => (
+          <a class="pf-item" href={`/${lang}/portafolio/${t.slug}`} data-cat={t.cat} hidden={j >= 3}>
+            <span class="pf-item-photo">
+              <img src={t.thumb} srcset={`${t.thumb} 600w, ${t.src} 1600w`} sizes="(max-width: 640px) 45vw, 380px" alt={t.title} loading="lazy" decoding="async" width={t.w} height={t.h}/>
+              <span class="pf-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>{albumLabel} · {t.count}</span>
+              <span class="hero-frame-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id={`uaFlagPf${j}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7"/><stop offset="0.5" stop-color="#FFD700"/></linearGradient></defs><path class="heart-fill" fill={`url(#uaFlagPf${j})`} d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/></svg></span>
+            </span>
+            <span class="pf-item-cap"><b>{t.title}</b><span>{catLabels[t.cat]} · {t.loc}</span><span class="pf-item-link">{L('View album', 'Ver álbum', 'Открыть альбом', 'Відкрити альбом')} →</span></span>
+          </a>
+        ))}
+      </div>
+      <script type="application/json" id="pfData" set:html={JSON.stringify(tiles)}></script>
+      <div class="pf-more">
+        <button class="btn btn-secondary" id="pfMore" type="button">{L('Load more', 'Cargar más', 'Показать ещё', 'Показати ще')}</button>
+      </div>
+      <div class="pf-foot reveal">
+        <a class="link-cta" href={bodas}>{L('Weddings & collections', 'Bodas y colecciones', 'Свадьбы и коллекции', 'Весілля та колекції')} →</a>
       </div>
     </section>
 
-    <!-- LIGHTBOX -->
-    <div id="galLb" class="gal-lb" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo viewer">
-      <button class="gal-lb-close" aria-label="Close">✕</button>
-      <button class="gal-lb-prev" aria-label="Previous">‹</button>
-      <button class="gal-lb-next" aria-label="Next">›</button>
-      <img class="gal-lb-img" id="galLbImg" src="" alt=""/>
-      <span class="gal-lb-counter" id="galLbCounter"></span>
-    </div>
+    <hr class="divider"/>
 
-    <!-- 4 · EXPERIENCES -->
+    <!-- 6 · EXPERIENCIAS -->
     <section class="section container" id="services" aria-labelledby="svcTitle">
       <div class="section-head reveal">
-        <p class="eyebrow eyebrow--gold">{L('Experiences', 'Experiencias', 'Форматы', 'Формати')}</p>
+        <p class="label">{L('Services', 'Servicios', 'Услуги', 'Послуги')}</p>
         <h2 id="svcTitle" set:html={L('Choose your <em>story</em>', 'Elige tu <em>historia</em>', 'Выберите свою <em>историю</em>', 'Оберіть свою <em>історію</em>')}></h2>
         <p>{L('Clear starting prices, everything agreed upfront, and always in your language.', 'Precios de partida claros, todo acordado de antemano, y siempre en tu idioma.', 'Понятные стартовые цены, всё согласовано заранее, и всегда на вашем языке.', 'Зрозумілі стартові ціни, все узгоджено заздалегідь, і завжди вашою мовою.')}</p>
       </div>
-      <div class="services-grid">
+      <div class="services-track">
+      <div class="services-grid" id="svcTrack">
         {services.map((s, i) => (
           <a class="svc-card reveal" style={`--i:${i}`} href={s.href}>
             <div class="svc-card-photo">
-              <img src={`/photos/portfolio/${s.photo}`} srcset={`/photos/portfolio/${s.photo.replace('.jpg', '-800.jpg')} 800w, /photos/portfolio/${s.photo} 1600w`} sizes="(max-width: 640px) 90vw, 320px" alt={s.title} loading="lazy" decoding="async" width="1600" height="2000" style={lq(`portfolio/${s.photo}`)}/>
+              <img src={pf(s.photo)} srcset={pfSet(s.photo)} sizes="(max-width: 480px) 92vw, (max-width: 900px) 46vw, 290px" alt={s.title} loading="lazy" decoding="async" width="1600" height="2000" style={lq(`portfolio/${s.photo}`)}/>
             </div>
             <h3>{s.title}</h3>
             <p class="svc-card-style">{s.style}</p>
             <p>{s.body}</p>
             <div class="svc-card-foot">
-              <span class="svc-card-from">{L('From', 'Desde', 'От', 'Від')}<b>{s.from}</b></span>
+              {s.from ? <span class="svc-card-from">{L('From', 'Desde', 'От', 'Від')}<b>{s.from}</b></span> : <span class="svc-card-from">{L('On request', 'A medida', 'По запросу', 'На запит')}</span>}
               <span class="svc-card-cta">{s.cta} →</span>
             </div>
           </a>
         ))}
       </div>
-    </section>
-
-    <!-- 5 · ABOUT (mini) -->
-    <section class="section container" id="about" aria-labelledby="aboutTitle">
-      <div class="about-inner">
-        <div class="about-photo-col reveal">
-          <div class="about-photo-frame">
-            <img src="/photos/about/maria.jpg" srcset="/photos/about/maria-800.jpg 800w, /photos/about/maria.jpg 1200w" sizes="(max-width: 980px) 90vw, 460px" alt="Maria Kokulina, editorial wedding photographer based in Málaga" width="1200" height="1200" loading="lazy" decoding="async" style={lq('about/maria.jpg')}/>
-            <a class="about-ig-badge" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener" aria-label="Instagram">@mariakokulina</a>
-          </div>
-        </div>
-        <div class="about-content reveal-right">
-          <p class="about-subtitle">{L('Hi, Iʼm Maria', 'Hola, soy Maria', 'Привет, я Мария', 'Привіт, я Марія')}</p>
-          <h2 id="aboutTitle">{d.aboutTitle}</h2>
-          <p class="about-body">{d.aboutBody}</p>
-          <p class="about-body">{d.aboutBody2}</p>
-          <p class="about-credentials">{d.aboutCredentials}</p>
-          <a class="link-cta" href="#inquire">{L('Letʼs talk about your day', 'Hablemos de tu día', 'Поговорим о вашем дне', 'Поговоримо про ваш день')} →</a>
-        </div>
+      </div>
+      <div class="dest-nav svc-nav">
+        <button class="dest-arrow" id="svcPrev" aria-label="Previous">‹</button>
+        <span class="dest-counter" id="svcCounter">01 / {String(services.length).padStart(2, '0')}</span>
+        <button class="dest-arrow" id="svcNext" aria-label="Next">›</button>
       </div>
     </section>
 
-    <!-- 6 · KIND WORDS + CREDENTIALS -->
-    <section class="section testi-section" aria-labelledby="kindTitle">
-      <div class="container">
-        <div class="section-head section-head--center reveal">
-          <p class="eyebrow eyebrow--gold">{L('Kind words', 'Palabras', 'Отзывы', 'Відгуки')}</p>
-          <h2 id="kindTitle">{d.testimonialsTitle}</h2>
-        </div>
-        <div class="testi-grid">
-          {testimonials.map((t, i) => (
-            <figure class="testi-card reveal" style={`--i:${i}`}>
-              <span class="testi-stars" aria-label="5 stars">★★★★★</span>
-              <blockquote class="testi-quote">{t.quote}</blockquote>
-              <figcaption class="testi-foot"><img src={t.photo} alt="" loading="lazy" decoding="async"/><span><span class="testi-name">{t.name}</span><br/><span class="testi-tag">{t.tag}</span></span></figcaption>
-            </figure>
+    <hr class="divider"/>
+
+    <!-- 7 · DESTINOS (carrusel foto + texto sobre banda cálida) -->
+    <section class="section" id="destinos" aria-labelledby="destTitle" style="padding-bottom:0">
+      <div class="section-head reveal">
+        <p class="label">{L('Destinations', 'Destinos', 'Направления', 'Напрямки')}</p>
+        <h2 id="destTitle">{L('Where I photograph', 'Dónde fotografío', 'Где я снимаю', 'Де я знімаю')}</h2>
+      </div>
+      <div class="dest container">
+        <div class="dest-underlay" aria-hidden="true"></div>
+        <div class="dest-track" id="destTrack">
+          {destinations.map((x) => (
+            <article class="dest-slide">
+              <div class="dest-img">
+                <img src={pf(x.photo)} srcset={pfSet(x.photo)} sizes="(max-width: 760px) 92vw, 560px" alt={x.title} loading="lazy" decoding="async" width="1600" height="2000" style={lq(`portfolio/${x.photo}`)}/>
+              </div>
+              <div class="dest-text">
+                <p class="label">{x.pre}</p>
+                <h3>{x.title}</h3>
+                <p>{x.text}</p>
+                <a class="link-cta" href={`/${lang}/fotografa/${x.slug}`}>{L('Read more', 'Leer más', 'Подробнее', 'Докладніше')} →</a>
+              </div>
+            </article>
           ))}
         </div>
-        <div class="credworks-inner reveal">
-          <div class="cred-rating">
-            <span class="cred-stars" aria-hidden="true">★★★★★</span>
-            <span>{L('5.0 · 47 reviews', '5.0 · 47 reseñas', '5.0 · 47 отзывов', '5.0 · 47 відгуків')}</span>
-          </div>
-          <span class="cred-sep" aria-hidden="true"></span>
-          <div class="cred-logos">
-            <img class="cred-logo" src="/press/fearless.svg" alt="Fearless Photographers · member" width="120" height="30" loading="lazy"/>
-            <img class="cred-logo" src="/press/ispwp.svg" alt="ISPWP · member" width="120" height="30" loading="lazy"/>
-            <img class="cred-logo" src="/press/press-1.svg" alt="Featured publication" width="120" height="30" loading="lazy"/>
-            <img class="cred-logo" src="/press/press-2.svg" alt="Featured publication" width="120" height="30" loading="lazy"/>
-          </div>
+        <div class="dest-nav">
+          <button class="dest-arrow" id="destPrev" aria-label="Previous">‹</button>
+          <span class="dest-counter" id="destCounter">01 / {String(destinations.length).padStart(2, '0')}</span>
+          <button class="dest-arrow" id="destNext" aria-label="Next">›</button>
         </div>
       </div>
     </section>
 
-    <!-- 7 · PROCESS -->
+    <hr class="divider"/>
+
+    <!-- 8 · PALABRAS -->
+    <section class="section container" aria-labelledby="kindTitle">
+      <div class="section-head reveal">
+        <p class="label">{L('Kind words', 'Palabras', 'Отзывы', 'Відгуки')}</p>
+        <h2 id="kindTitle">{d.testimonialsTitle}</h2>
+      </div>
+      <div class="testi-grid">
+        {testimonials.map((t, i) => (
+          <figure class="testi-card reveal" style={`--i:${i}`}>
+            <blockquote class="testi-quote">{t.quote}</blockquote>
+            <figcaption class="testi-foot"><span class="testi-name">{t.name}</span><span class="testi-tag">{t.tag}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="testi-rating reveal">{L('5.0 · 47 reviews', '5.0 · 47 reseñas', '5.0 · 47 отзывов', '5.0 · 47 відгуків')} · Fearless Photographers · ISPWP</p>
+    </section>
+
+    <hr class="divider"/>
+
+    <!-- 9 · PROCESO -->
     <section class="section container" id="process" aria-labelledby="processTitle">
       <div class="section-head reveal">
-        <p class="eyebrow eyebrow--gold">{L('How it works', 'Cómo funciona', 'Как это работает', 'Як це працює')}</p>
+        <p class="label">{L('How it works', 'Cómo funciona', 'Как это работает', 'Як це працює')}</p>
         <h2 id="processTitle">{d.journeyTitle}</h2>
         <p>{d.journeySubtitle}</p>
       </div>
@@ -301,10 +347,12 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       </div>
     </section>
 
-    <!-- 8 · FAQ -->
+    <hr class="divider"/>
+
+    <!-- 10 · FAQ -->
     <section class="section container" id="faq" aria-labelledby="faqTitle">
-      <div class="section-head section-head--center reveal">
-        <p class="eyebrow eyebrow--gold">{L('Good to know', 'Bueno saber', 'Полезно знать', 'Корисно знати')}</p>
+      <div class="section-head reveal">
+        <p class="label">{L('Good to know', 'Bueno saber', 'Полезно знать', 'Корисно знати')}</p>
         <h2 id="faqTitle">{d.faqTitle}</h2>
       </div>
       <div class="faq-list reveal">
@@ -313,10 +361,10 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       <script type="application/ld+json" set:html={faqSchema} />
     </section>
 
-    <!-- 9 · INQUIRE -->
-    <section class="section availability" id="inquire" aria-labelledby="availTitle">
+    <!-- 11 · CONSULTAR FECHA -->
+    <section class="section availability band-dark" id="inquire" aria-labelledby="availTitle">
       <div class="container avail-inner">
-        <p class="eyebrow">{L('Letʼs begin', 'Empecemos', 'Начнём', 'Почнімо')}</p>
+        <p class="label">{L('Letʼs begin', 'Empecemos', 'Начнём', 'Почнімо')}</p>
         <h2 id="availTitle" set:html={L('Check your <em>date</em>', 'Consulta tu <em>fecha</em>', 'Узнай <em>дату</em>', 'Дізнайся <em>дату</em>')}></h2>
         <p class="avail-scarcity">{L(
           'I take on a limited number of weddings each year, so every couple gets the time they deserve.',
@@ -345,8 +393,8 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
               {budgets.map((b) => <option value={b}>{b}</option>)}
             </select>
           </div>
-          <button type="submit" class="btn btn-primary btn-large" id="availBtn">
-            <svg class="availBtn-wa" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <button type="submit" class="btn btn-primary" id="availBtn">
+            <svg class="availBtn-wa" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
             <span class="availBtn-label">{L('Send via WhatsApp', 'Enviar por WhatsApp', 'Отправить в WhatsApp', 'Надіслати у WhatsApp')}</span>
           </button>
           <p class="avail-alt">{L('Prefer to talk it through?', '¿Prefieres hablarlo?', 'Хотите обсудить голосом?', 'Хочете обговорити голосом?')} <a href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{L('Book a free 15-min video call', 'Reserva una videollamada gratis de 15 min', 'Бесплатный видеозвонок на 15 минут', 'Безкоштовний відеодзвінок на 15 хвилин')}</a></p>
@@ -355,20 +403,18 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       </div>
     </section>
 
-    <!-- 10 · INSTAGRAM -->
+    <!-- 12 · INSTAGRAM -->
     <section class="ig-strip" aria-label="Instagram">
+      <div class="ig-head reveal">
+        <p class="label">{L('Follow me on Instagram', 'Sígueme en Instagram', 'Я в Instagram', 'Я в Instagram')}</p>
+        <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">@mariakokulina</a>
+      </div>
       <div class="ig-strip-grid">
         {igPhotos.map((p) => (
           <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener" aria-label="Instagram @mariakokulina">
-            <img src={`/photos/portfolio/${p.replace('.jpg', '-800.jpg')}`} srcset={`/photos/portfolio/${p.replace('.jpg', '-800.jpg')} 800w`} sizes="(max-width: 640px) 33vw, 240px" alt="" loading="lazy" decoding="async" width="800" height="1000" style={lq(`portfolio/${p}`)}/>
+            <img src={pf(p.replace('.jpg', '-800.jpg'))} sizes="(max-width: 640px) 33vw, 200px" alt="" loading="lazy" decoding="async" width="800" height="1000" style={lq(`portfolio/${p}`)}/>
           </a>
         ))}
-      </div>
-      <div class="ig-strip-foot">
-        <a class="ig-foot-link" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">
-          <span class="eyebrow">{L('Follow me on Instagram', 'Sígueme en Instagram', 'Я в Instagram', 'Я в Instagram')}</span>
-          <em>@mariakokulina</em>
-        </a>
       </div>
     </section>
 
@@ -376,80 +422,78 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
 
   <Footer lang={lang} />
 
-  <script is:inline define:vars={{ WA, reservar, waLabel: L('Send via WhatsApp', 'Enviar por WhatsApp', 'Отправить в WhatsApp', 'Надіслати у WhatsApp'), bookLabel: L('Book online →', 'Reservar online →', 'Забронировать онлайн →', 'Забронювати онлайн →'), avWaIntro: L('Hi Maria! Iʼd like to check availability.', '¡Hola Maria! Quiero consultar disponibilidad.', 'Здравствуйте, Maria! Хочу узнать о доступности даты.', 'Вітаю, Maria! Хочу дізнатись про доступність дати.'), avLabels: { date: L('Date','Fecha','Дата','Дата'), place: L('Place','Lugar','Место','Місце'), type: L('Type','Tipo','Тип','Тип'), budget: L('Budget','Presupuesto','Бюджет','Бюджет') } }}>
-    /* Rotación de frases del hero (el filmstrip es estático; solo rota el texto) */
-    (function () {
-      const phrases = document.querySelectorAll('.hero-phrase');
-      if (phrases.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      let p = 0;
-      setInterval(() => {
-        if (document.hidden) return;
-        phrases[p].classList.remove('is-active');
-        p = (p + 1) % phrases.length;
-        phrases[p].classList.add('is-active');
-      }, 5500);
-    })();
-
-    /* Portfolio category tabs */
+  <script is:inline define:vars={{ WA, reservar, lang, catLabels, albumLabel, HERO_PHOTOS: heroFrames.map((f) => ({ src: `/photos/hero/${f.src}`, thumb: `/photos/hero/${f.src}`, w: 750, h: 1000, alt: f.alt || 'Mariia Kokulina' })), heroMeta: L('Wedding & family photographer · Málaga · Marbella', 'Fotógrafa de bodas y familias · Málaga · Marbella', 'Свадебный и семейный фотограф · Малага · Марбелья', 'Весільний і сімейний фотограф · Малага · Марбелья'), viewAlbumLabel: L('View album', 'Ver álbum', 'Открыть альбом', 'Відкрити альбом'), waLabel: L('Send via WhatsApp', 'Enviar por WhatsApp', 'Отправить в WhatsApp', 'Надіслати у WhatsApp'), bookLabel: L('Book online', 'Reservar online', 'Забронировать онлайн', 'Забронювати онлайн'), avWaIntro: L('Hi Mariia! Iʼd like to check availability.', '¡Hola Mariia! Quiero consultar disponibilidad.', 'Здравствуйте, Mariia! Хочу узнать о доступности даты.', 'Вітаю, Mariia! Хочу дізнатись про доступність дати.'), avLabels: { date: L('Date','Fecha','Дата','Дата'), place: L('Place','Lugar','Место','Місце'), type: L('Type','Tipo','Тип','Тип'), budget: L('Budget','Presupuesto','Бюджет','Бюджет') } }}>
+    /* Portfolio: una fila visible; "Cargar más" descubre (y carga) la siguiente fila. Las pestañas filtran. */
+    const PF_ITEMS = Array.from(document.querySelectorAll('.pf-item'));
+    const pfGrid = document.getElementById('pfGrid'), pfMoreBtn = document.getElementById('pfMore');
+    const pfCols = () => getComputedStyle(pfGrid).gridTemplateColumns.split(' ').length;
+    const pfStep = () => { const c = pfCols(); return c < 3 ? c * 2 : c; };
+    let pfCat = 'all', pfShown = pfStep();
+    function pfRender() {
+      const match = PF_ITEMS.filter((it) => pfCat === 'all' || it.getAttribute('data-cat') === pfCat);
+      PF_ITEMS.forEach((it) => { it.hidden = true; });
+      match.slice(0, pfShown).forEach((it) => { it.hidden = false; });
+      pfMoreBtn.hidden = match.length <= pfShown;
+    }
     document.querySelectorAll('.pf-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
-        const cat = tab.getAttribute('data-cat');
+        pfCat = tab.getAttribute('data-cat'); pfShown = pfStep();
         document.querySelectorAll('.pf-tab').forEach((t) => { t.classList.toggle('active', t === tab); t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
-        document.querySelectorAll('.pf-grid').forEach((g) => g.classList.toggle('is-active', g.getAttribute('data-cat') === cat));
+        pfRender();
       });
     });
-    /* Lightbox */
-    let LB_IMGS = [], LB_ALTS = [], LB_IDX = 0, LB_LASTFOCUS = null;
-    function galLbShow() {
-      const img = document.getElementById('galLbImg');
-      img.src = LB_IMGS[LB_IDX];
-      img.alt = LB_ALTS[LB_IDX] || '';
-      galLbCounter();
-      [LB_IDX + 1, LB_IDX - 1].forEach((k) => { const pre = new Image(); pre.src = LB_IMGS[(k + LB_IMGS.length) % LB_IMGS.length]; });
-    }
-    function galLbOpen(fig) {
-      const grid = fig.closest('.pf-grid');
-      const figs = Array.from(grid.querySelectorAll('.pf-item'));
-      LB_IMGS = figs.map((f) => f.querySelector('img').src);
-      LB_ALTS = figs.map((f) => f.querySelector('img').alt);
-      LB_IDX = Math.max(0, figs.indexOf(fig));
-      const lb = document.getElementById('galLb');
-      galLbShow(); lb.classList.add('is-open'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
-      LB_LASTFOCUS = document.activeElement;
-      lb.querySelector('.gal-lb-close').focus();
-    }
-    function galLbClose() {
-      const lb = document.getElementById('galLb');
-      lb.classList.remove('is-open'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
-      if (LB_LASTFOCUS && LB_LASTFOCUS.focus) LB_LASTFOCUS.focus();
-    }
-    function galLbPrev() { LB_IDX = (LB_IDX - 1 + LB_IMGS.length) % LB_IMGS.length; galLbShow(); }
-    function galLbNext() { LB_IDX = (LB_IDX + 1) % LB_IMGS.length; galLbShow(); }
-    function galLbCounter() { document.getElementById('galLbCounter').textContent = `${LB_IDX + 1} / ${LB_IMGS.length}`; }
-    window.galLbOpen = galLbOpen;
-    document.querySelectorAll('.pf-item').forEach((el) => { el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button'); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); galLbOpen(el); } }); });
-    const lbEl = document.getElementById('galLb');
-    lbEl.querySelector('.gal-lb-close').addEventListener('click', galLbClose);
-    lbEl.querySelector('.gal-lb-prev').addEventListener('click', (e) => { e.stopPropagation(); galLbPrev(); });
-    lbEl.querySelector('.gal-lb-next').addEventListener('click', (e) => { e.stopPropagation(); galLbNext(); });
-    lbEl.addEventListener('click', (e) => { if (e.target === lbEl) galLbClose(); });
-    document.addEventListener('keydown', (e) => { if (!lbEl.classList.contains('is-open')) return; if (e.key === 'Escape') galLbClose(); if (e.key === 'ArrowLeft') galLbPrev(); if (e.key === 'ArrowRight') galLbNext(); });
-    /* Focus trap: Tab cycles between the lightbox controls while open */
-    lbEl.addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab' || !lbEl.classList.contains('is-open')) return;
-      const els = lbEl.querySelectorAll('button');
-      const first = els[0], last = els[els.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
-    /* Swipe navigation on touch devices */
-    let lbTouchX = null;
-    lbEl.addEventListener('touchstart', (e) => { lbTouchX = e.touches[0].clientX; }, { passive: true });
-    lbEl.addEventListener('touchend', (e) => {
-      if (lbTouchX === null) return;
-      const dx = e.changedTouches[0].clientX - lbTouchX; lbTouchX = null;
-      if (Math.abs(dx) > 45) (dx < 0 ? galLbNext : galLbPrev)();
-    });
+    pfMoreBtn.addEventListener('click', () => { pfShown += pfStep(); pfRender(); });
+    pfRender();
+    /* Portafolio: al cargar, refresca los álbumes desde /api/albums (lo publicado en /admin aparece sin redeploy) */
+    (async function () {
+      try {
+        const cur = JSON.parse(document.getElementById('pfData').textContent || '[]');
+        const r = await fetch(`/api/albums?lang=${lang}`); if (!r.ok) return;
+        const { albums } = await r.json();
+        const next = albums.map((a) => ({ slug: a.slug, title: a.title, cat: a.category, loc: a.location, count: a.count, thumb: a.cover.thumb, src: a.cover.src, w: a.cover.w, h: a.cover.h }));
+        if (JSON.stringify(next) === JSON.stringify(cur)) return;
+        const esc = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+        pfGrid.innerHTML = next.map((t, k) => `<a class="pf-item" href="/${lang}/portafolio/${esc(t.slug)}" data-cat="${esc(t.cat)}" hidden>
+          <span class="pf-item-photo"><img src="${esc(t.thumb)}" srcset="${esc(t.thumb)} 600w, ${esc(t.src)} 1600w" sizes="(max-width: 640px) 45vw, 380px" alt="${esc(t.title)}" loading="lazy" decoding="async" width="${t.w}" height="${t.h}"/>
+          <span class="pf-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>${esc(albumLabel)} · ${t.count}</span>
+          <span class="hero-frame-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="uaFlagPfJs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7"/><stop offset="0.5" stop-color="#FFD700"/></linearGradient></defs><path class="heart-fill" fill="url(#uaFlagPfJs${k})" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/></svg></span></span>
+          <span class="pf-item-cap"><b>${esc(t.title)}</b><span>${esc(catLabels[t.cat] || '')} · ${esc(t.loc)}</span><span class="pf-item-link">${esc(viewAlbumLabel)} →</span></span></a>`).join('');
+        PF_ITEMS.length = 0; PF_ITEMS.push(...pfGrid.querySelectorAll('.pf-item'));
+        pfShown = pfStep(); pfRender();
+      } catch (e) { /* sin red: se queda la lista de compilación */ }
+    })();
+
+    /* Tira del hero: cada fotograma se amplía en el lightbox (miniaturas a la derecha) */
+    document.querySelectorAll('.hero-frame').forEach((f) => f.addEventListener('click', () => {
+      if (window.AlbumLightbox) window.AlbumLightbox.open({ title: 'Mariia Kokulina', meta: heroMeta, url: null, photos: HERO_PHOTOS }, +f.dataset.i);
+    }));
+
+    /* Servicios: carrusel (tarjetas separadas, el usuario se desplaza) */
+    (function () {
+      const track = document.getElementById('svcTrack'), prev = document.getElementById('svcPrev'), next = document.getElementById('svcNext'), counter = document.getElementById('svcCounter');
+      if (!track || !prev || !next) return;
+      const cards = Array.from(track.children); const n = cards.length;
+      const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth);
+      const idx = () => Math.round(track.scrollLeft / step());
+      const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * step(), behavior: 'smooth' });
+      prev.addEventListener('click', () => go(idx() - 1));
+      next.addEventListener('click', () => go(idx() + 1));
+      track.addEventListener('scroll', () => { counter.textContent = `${String(Math.min(n, idx() + 1)).padStart(2, '0')} / ${String(n).padStart(2, '0')}`; }, { passive: true });
+    })();
+
+    /* Destinos: carrusel por scroll-snap con flechas y contador */
+    (function () {
+      const track = document.getElementById('destTrack');
+      const prev = document.getElementById('destPrev'), next = document.getElementById('destNext'), counter = document.getElementById('destCounter');
+      if (!track || !prev || !next) return;
+      const n = track.children.length;
+      const idx = () => Math.round(track.scrollLeft / track.clientWidth);
+      const go = (i) => track.scrollTo({ left: ((i + n) % n) * track.clientWidth, behavior: 'smooth' });
+      prev.addEventListener('click', () => go(idx() - 1));
+      next.addEventListener('click', () => go(idx() + 1));
+      track.addEventListener('scroll', () => { counter.textContent = `${String(idx() + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`; }, { passive: true });
+    })();
+
     /* Availability form, weddings → WhatsApp inquiry · sessions → booking system */
     const af = document.getElementById('availForm');
     const avType = document.getElementById('avType');
@@ -476,5 +520,7 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       window.open(`https://wa.me/${WA}?text=${encodeURIComponent(parts.join('\n'))}`, '_blank');
     });
   </script>
+
+  <script is:inline src="/js/photo-guard.js"></script>
 
 </Layout>

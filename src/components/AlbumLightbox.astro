@@ -1,0 +1,23 @@
+---
+// Lightbox de álbum (compartido por la portada y la página del álbum): foto grande, flechas,
+// miniaturas numeradas a la derecha y enlace a la página del álbum. window.AlbumLightbox.open(album, i)
+import type { Lang } from '../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const L = (en: string, es: string, ru: string, uk: string) =>
+  lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
+---
+<div id="albumLb" class="alb-lb" aria-hidden="true" role="dialog" aria-modal="true" aria-label={L('Album', 'Álbum', 'Альбом', 'Альбом')}>
+  <button class="alb-lb-close" id="albLbClose" aria-label={L('Close', 'Cerrar', 'Закрыть', 'Закрити')}>✕</button>
+  <div class="alb-lb-body">
+    <div class="alb-lb-stage" id="albLbStage">
+      <button class="alb-lb-arrow alb-lb-prev" id="albLbPrev" aria-label={L('Previous', 'Anterior', 'Назад', 'Назад')}>‹</button>
+      <img id="albLbImg" src="" alt=""/>
+      <button class="alb-lb-arrow alb-lb-next" id="albLbNext" aria-label={L('Next', 'Siguiente', 'Вперёд', 'Далі')}>›</button>
+      <span class="alb-lb-counter" id="albLbCounter"></span>
+      <p class="alb-lb-caption"><span id="albLbTitle"></span><span class="alb-lb-meta" id="albLbMeta"></span></p>
+    </div>
+    <ol class="alb-lb-thumbs" id="albLbThumbs" aria-label={L('Photos in this album', 'Fotos del álbum', 'Фото альбома', 'Фото альбому')}></ol>
+  </div>
+</div>
+<script is:inline src="/js/album-lightbox.js"></script>

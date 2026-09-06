@@ -4,11 +4,11 @@
 <html>
   <head>
     <meta charset="UTF-8" />
-    <title>Maria Kokulina Photography</title>
+    <title>Mariia Kokulina Photography</title>
     <script>
       const saved = localStorage.getItem('mk-lang');
       const browser = (navigator.language || '').slice(0, 2).toLowerCase();
-      const valid = ['en', 'es', 'ru', 'uk'];
+      const valid = ['es', 'en', 'uk'];
       const lang = valid.includes(saved ?? '') ? saved : valid.includes(browser) ? browser : 'en';
       window.location.replace('/' + lang + '/');
     </script>

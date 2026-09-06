@@ -2,7 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
-import { ui, type Lang } from '../../../i18n/ui';
+import { ui, LANGS, type Lang } from '../../../i18n/ui';
 import lqipMap from '../../../data/lqip.json';
 
 // SEO local: una página por ciudad, las búsquedas "fotógrafo en <ciudad>" son
@@ -10,8 +10,7 @@ import lqipMap from '../../../data/lqip.json';
 export const CITY_SLUGS = ['malaga', 'marbella', 'mijas', 'benalmadena', 'nerja', 'ronda', 'cadiz'] as const;
 
 export function getStaticPaths() {
-  const langs = ['en', 'es', 'ru', 'uk'];
-  return langs.flatMap((lang) => CITY_SLUGS.map((city) => ({ params: { lang, city } })));
+  return LANGS.flatMap((lang) => CITY_SLUGS.map((city) => ({ params: { lang, city } })));
 }
 
 const lang = Astro.params.lang as Lang;
@@ -155,10 +154,17 @@ const CITIES: Record<string, City> = {
 
 const city = CITIES[citySlug];
 const path = `fotografa/${citySlug}`;
+const lq = (p: string) => (lqipMap as Record<string, string>)[p]
+  ? `background-image:url(${(lqipMap as Record<string, string>)[p]});background-size:cover;background-position:center`
+  : undefined;
+const pf = (file: string) => `/photos/portfolio/${file}`;
+const pfSet = (file: string) => `${pf(file.replace('.jpg', '-800.jpg'))} 800w, ${pf(file)} 1600w`;
+// Hero: 4 fotogramas (la foto de la ciudad + 3 más), color natural, sin velo
+const heroFrames = [city.photo, ...['couple1.jpg', 'family2.jpg', 'w5.jpg', 'w2.jpg', 'portrait1.jpg'].filter((f) => f !== city.photo).slice(0, 3)];
 
 const title = L(
-  `Wedding & family photographer ${city.inCity} | Maria Kokulina`,
-  `Fotógrafa de bodas y familias ${city.inCity} | Maria Kokulina`,
+  `Wedding & family photographer ${city.inCity} | Mariia Kokulina`,
+  `Fotógrafa de bodas y familias ${city.inCity} | Mariia Kokulina`,
   `Свадебный и семейный фотограф ${city.inCity} | Мария Кокулина`,
   `Весільний і сімейний фотограф ${city.inCity} | Марія Кокуліна`
 );
@@ -170,8 +176,8 @@ const description = L(
 );
 
 const waMsg = L(
-  `Hi Maria! I'm looking for a photographer ${city.inCity}. Is my date available?`,
-  `¡Hola Maria! Busco fotógrafa ${city.inCity}. ¿Tienes disponibilidad?`,
+  `Hi Mariia! I'm looking for a photographer ${city.inCity}. Is my date available?`,
+  `¡Hola Mariia! Busco fotógrafa ${city.inCity}. ¿Tienes disponibilidad?`,
   `Здравствуйте, Мария! Ищу фотографа ${city.inCity}. Есть ли у вас свободные даты?`,
   `Вітаю, Маріє! Шукаю фотографа ${city.inCity}. Чи є у вас вільні дати?`
 );
@@ -185,41 +191,46 @@ const schema = JSON.stringify([
     serviceType: 'Photography',
     areaServed: { '@type': 'City', name: city.name },
     provider: { '@id': 'https://mariakokulina.com/#business' },
-    availableLanguage: ['en', 'es', 'ru', 'uk'],
+    availableLanguage: ['es', 'en', 'uk'],
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Maria Kokulina', item: `https://mariakokulina.com/${lang}/` },
+      { '@type': 'ListItem', position: 1, name: 'Mariia Kokulina', item: `https://mariakokulina.com/${lang}/` },
       { '@type': 'ListItem', position: 2, name: city.name, item: `https://mariakokulina.com/${lang}/${path}/` },
     ],
   },
 ]);
 ---
 
-<Layout lang={lang} title={title} description={description} waHref={waHref} path={path} ogImage={`/photos/portfolio/${city.photo}`} preloadImage={`/photos/portfolio/${city.photo}`} preloadSrcset={`/photos/portfolio/${city.photo.replace('.jpg', '-800.jpg')} 800w, /photos/portfolio/${city.photo} 1600w`} mobileCta="#cta">
+<Layout lang={lang} title={title} description={description} waHref={waHref} path={path} ogImage={`/photos/portfolio/${city.photo}`} preloadImage={`/photos/portfolio/${city.photo.replace('.jpg', '-800.jpg')}`} mobileCta="#cta">
 
   <Header lang={lang} />
 
   <main>
 
-    <!-- HERO (compacto) -->
-    <section class="hero hero--sub">
-      <div class="hero-bg">
-        <img src={`/photos/portfolio/${city.photo}`} srcset={`/photos/portfolio/${city.photo.replace('.jpg', '-800.jpg')} 800w, /photos/portfolio/${city.photo} 1600w`} sizes="100vw" alt={`${L('Photographer', 'Fotógrafa', 'Фотограф', 'Фотограф')} ${city.inCity} · Maria Kokulina`} width="1600" height="2000" fetchpriority="high" style={`object-position: ${city.heroPos};${(lqipMap as Record<string, string>)[`portfolio/${city.photo}`] ? `background-image:url(${(lqipMap as Record<string, string>)[`portfolio/${city.photo}`]});background-size:cover;background-position:center` : ''}`}/>
-      </div>
-      <div class="hero-content">
-        <p class="hero-eyebrow"><span>Maria Kokulina · Costa del Sol</span></p>
-        <h1 class="hero-title" set:html={L(
+    <!-- HERO: tira de 4 fotogramas, color natural, sin velo -->
+    <section class="hero-strip hero-strip--4" style="--cols:4" aria-label={`Mariia Kokulina · ${city.name}`}>
+      {heroFrames.map((f, i) => (
+        <div class="hero-frame">
+          <img src={pf(f)} srcset={pfSet(f)} sizes="(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 25vw" alt={i === 0 ? `${L('Photographer', 'Fotógrafa', 'Фотограф', 'Фотограф')} ${city.inCity} · Mariia Kokulina` : ''} width="1600" height="2000" fetchpriority={i === 0 ? 'high' : undefined} loading={i > 1 ? 'lazy' : undefined} decoding={i === 0 ? undefined : 'async'} style={lq(`portfolio/${f}`)}/>
+        </div>
+      ))}
+    </section>
+    <section class="hero-intro">
+      <div class="container text-block reveal">
+        <span class="text-block-mark" aria-hidden="true"></span>
+        <p class="label">Mariia Kokulina · Costa del Sol</p>
+        <h1 set:html={L(
           `Wedding &amp; family<br>photographer <em>${city.inCity}</em>`,
           `Fotógrafa de bodas<br>y familias <em>${city.inCity}</em>`,
           `Свадебный и семейный<br>фотограф <em>${city.inCity}</em>`,
           `Весільний і сімейний<br>фотограф <em>${city.inCity}</em>`
         )}></h1>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-large" href="#cta">{L('Check your date', 'Consulta tu fecha', 'Узнать дату', 'Дізнатись дату')}</a>
-          <a class="link-cta link-cta--light" href={`/${lang}/#portfolio`}>{L('View portfolio', 'Ver portafolio', 'Портфолио', 'Портфоліо')}</a>
+          <a class="btn btn-primary" href="#cta">{L('Check your date', 'Consulta tu fecha', 'Узнать дату', 'Дізнатись дату')}</a>
+          <a class="link-cta" href={`/${lang}/#portfolio`}>{L('View portfolio', 'Ver portafolio', 'Портфолио', 'Портфоліо')} →</a>
         </div>
       </div>
     </section>
@@ -232,13 +243,13 @@ const schema = JSON.stringify([
     <!-- SPOTS -->
     <section class="section container" aria-labelledby="spotsTitle">
       <div class="section-head reveal">
-        <p class="eyebrow eyebrow--gold">{L('Locations', 'Localizaciones', 'Локации', 'Локації')}</p>
-        <h2 id="spotsTitle" set:html={L(
-          `My favourite corners <em>${city.inCity}</em>`,
-          `Mis rincones favoritos <em>${city.inCity}</em>`,
-          `Мои любимые места <em>${city.inCity}</em>`,
-          `Мої улюблені місця <em>${city.inCity}</em>`
-        )}></h2>
+        <p class="label">{L('Locations', 'Localizaciones', 'Локации', 'Локації')}</p>
+        <h2 id="spotsTitle">{L(
+          `My favourite corners ${city.inCity}`,
+          `Mis rincones favoritos ${city.inCity}`,
+          `Мои любимые места ${city.inCity}`,
+          `Мої улюблені місця ${city.inCity}`
+        )}</h2>
       </div>
       <div class="process-grid">
         {city.spots.map((s, i) => (
@@ -254,36 +265,37 @@ const schema = JSON.stringify([
     <!-- QUOTE -->
     <section class="proof" aria-label={L('Testimonial', 'Testimonio', 'Отзыв', 'Відгук')}>
       <figure class="proof-quote container--narrow reveal">
-        <span class="testi-stars" aria-hidden="true">★★★★★</span>
         <blockquote>{d.testi1}</blockquote>
         <figcaption>{d.testi1Name} · {d.testi1Tag}</figcaption>
       </figure>
     </section>
 
+    <hr class="divider"/>
+
     <!-- SERVICES LINKS -->
     <section class="section container" aria-labelledby="cityScvTitle">
       <div class="section-head reveal">
-        <p class="eyebrow eyebrow--gold">{L('Experiences', 'Experiencias', 'Форматы', 'Формати')}</p>
+        <p class="label">{L('Experiences', 'Experiencias', 'Форматы', 'Формати')}</p>
         <h2 id="cityScvTitle">{L('What we can create together', 'Lo que podemos crear juntos', 'Что мы можем создать вместе', 'Що ми можемо створити разом')}</h2>
       </div>
       <div class="city-links reveal">
         <a class="city-link" href={`/${lang}/bodas`}>
           <b>{L('Weddings', 'Bodas', 'Свадьбы', 'Весілля')} {city.inCity}</b>
-          <span>{L('Collections from €1.400, full day, in your language', 'Colecciones desde €1.400, día completo, en tu idioma', 'Коллекции от €1.400, весь день, на вашем языке', 'Колекції від €1.400, весь день, вашою мовою')}</span>
-          <span class="city-link-cta">{L('View collections', 'Ver colecciones', 'Коллекции', 'Колекції')} →</span>
+          <span>{L('Full-day collections, in your language', 'Colecciones de día completo, en tu idioma', 'Коллекции на весь день, на вашем языке', 'Колекції на весь день, вашою мовою')}</span>
+          <span class="city-link-cta">{L('View collections', 'Ver colecciones', 'Коллекции', 'Колекції')}</span>
         </a>
         <a class="city-link" href={`/${lang}/reservar`}>
           <b>{L('Couple, family & portrait sessions', 'Sesiones de pareja, familia y retrato', 'Парные, семейные и портретные съёмки', 'Парні, сімейні та портретні зйомки')}</b>
           <span>{L('From €110, book online in two minutes', 'Desde €110, reserva online en dos minutos', 'От €110, онлайн-бронь за две минуты', 'Від €110, онлайн-бронь за дві хвилини')}</span>
-          <span class="city-link-cta">{L('Book online', 'Reservar online', 'Забронировать', 'Забронювати')} →</span>
+          <span class="city-link-cta">{L('Book online', 'Reservar online', 'Забронировать', 'Забронювати')}</span>
         </a>
       </div>
     </section>
 
     <!-- CTA -->
-    <section class="section availability" id="cta" aria-labelledby="cityCtaTitle">
+    <section class="section availability band-dark" id="cta" aria-labelledby="cityCtaTitle">
       <div class="container avail-inner">
-        <p class="eyebrow">{L('Letʼs begin', 'Empecemos', 'Начнём', 'Почнімо')}</p>
+        <p class="label">{L('Letʼs begin', 'Empecemos', 'Начнём', 'Почнімо')}</p>
         <h2 id="cityCtaTitle" set:html={L(
           `Your story, <em>${city.inCity}</em>`,
           `Tu historia, <em>${city.inCity}</em>`,
@@ -291,9 +303,9 @@ const schema = JSON.stringify([
           `Ваша історія, <em>${city.inCity}</em>`
         )}></h2>
         <p class="avail-sub">{L('Tell me your date and Iʼll reply personally, usually within a few hours.', 'Dime tu fecha y te respondo personalmente, normalmente en unas horas.', 'Напишите вашу дату, отвечу лично, обычно за пару часов.', 'Напишіть вашу дату, відповім особисто, зазвичай за кілька годин.')}</p>
-        <div class="hero-actions" style="justify-content: center; margin-top: 2rem;">
-          <a class="btn btn-primary btn-large" href={waHref} target="_blank" rel="noopener">{L('Write on WhatsApp', 'Escribir por WhatsApp', 'Написать в WhatsApp', 'Написати у WhatsApp')}</a>
-          <a class="link-cta link-cta--light" href={`/${lang}/#inquire`}>{L('Or use the form', 'O usa el formulario', 'Или через форму', 'Або через форму')} →</a>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={waHref} target="_blank" rel="noopener">{L('Write on WhatsApp', 'Escribir por WhatsApp', 'Написать в WhatsApp', 'Написати у WhatsApp')}</a>
+          <a class="link-cta" href={`/${lang}/#inquire`}>{L('Or use the form', 'O usa el formulario', 'Или через форму', 'Або через форму')}</a>
         </div>
       </div>
     </section>

@@ -1,0 +1,48 @@
+// Álbumes del portafolio: cada proyecto/sesión es un álbum con portada y fotos.
+export type AlbumCategory = 'wedding' | 'couple' | 'family' | 'portrait' | 'commercial';
+
+export interface AlbumPhoto {
+  id: string;
+  /** Imagen grande (≈1600 px lado mayor). */
+  src: string;
+  /** Miniatura (≈480 px). */
+  thumb: string;
+  w: number;
+  h: number;
+  alt?: string;
+}
+
+/** Traducciones opcionales del álbum. Los campos base (title/location/date) son el idioma principal (ES). */
+export interface AlbumI18n { title?: string; location?: string; date?: string }
+
+export interface Album {
+  id: string;
+  slug: string;
+  title: string;
+  category: AlbumCategory;
+  location: string;
+  /** Fecha libre, p. ej. "Junio 2026". */
+  date: string;
+  /** id de la foto de portada (si no existe, la primera). */
+  coverId: string | null;
+  published: boolean;
+  sort: number;
+  photos: AlbumPhoto[];
+  /** { en: {...}, uk: {...} } — lo que falte cae al campo base. */
+  i18n?: Partial<Record<'en' | 'uk', AlbumI18n>>;
+  updatedAt: string;
+}
+
+/** Título, lugar y fecha del álbum en el idioma pedido (con reserva al idioma base). */
+export const localized = (a: Album, lang: string) => {
+  const t = (lang === 'en' || lang === 'uk') ? a.i18n?.[lang] : undefined;
+  return { title: t?.title?.trim() || a.title, location: t?.location?.trim() || a.location, date: t?.date?.trim() || a.date };
+};
+
+export const CATEGORIES: AlbumCategory[] = ['wedding', 'couple', 'family', 'portrait', 'commercial'];
+
+export const cover = (a: Album): AlbumPhoto | undefined =>
+  a.photos.find((p) => p.id === a.coverId) ?? a.photos[0];
+
+export const slugify = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'album';

@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 
 const BASE = 'https://mariakokulina.com';
-const LANGS = ['en', 'es', 'ru', 'uk'];
+const LANGS = ['es', 'en', 'uk'];
 
 // Rutas bajo /[lang]/ (sin la barra inicial; '' = home)
 const LOCALIZED_ROUTES = [

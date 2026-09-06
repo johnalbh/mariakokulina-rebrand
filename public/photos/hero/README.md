@@ -1,37 +1,42 @@
-# Hero del home — filmstrip de 5 fotogramas
+# Hero del home — foto grande + tira de 6 fotogramas
 
-**Dónde se ve:** la tira de 5 fotos verticales a pantalla completa al abrir el sitio
-(en tablet se ven 3, en móvil 1 — la primera es LA portada móvil).
+**Dónde se ve:** al abrir el sitio, una foto horizontal a sangre (`hero-wide.jpg`, la del sombrero,
+con la frase en serif sobre la zona clara de la izquierda; en móvil se usa `p-1-portrait.jpg` en 3:4)
+y debajo la tira de 6 fotos verticales (en tablet 3 por fila, en móvil se desliza).
+No hay velo ni degradado sobre las fotos: color natural.
+
+| Archivo | Medida | Nota |
+|---|---|---|
+| `hero-wide.jpg` / `hero-wide-1200.jpg` | **2000 × 1125** / 1200 × 675 (16:9) | generados desde `hero-src/1-portrait.jpg`; deja la zona izquierda despejada para el texto |
 
 ## Especificaciones
 
 | Medida | Valor |
 |---|---|
-| Dimensiones | **800 × 1200 px** (o mayores, misma proporción) |
-| Relación | **2:3 vertical** |
+| Dimensiones | **750 × 1000 px** (o mayores, misma proporción) |
+| Relación | **3:4 vertical** (como la referencia) |
 | Formato | JPEG progresivo, sRGB |
-| Calidad | 76–80 |
-| Peso máximo | **150 KB** por fotograma |
+| Calidad | 78–82 |
+| Peso máximo | **120 KB** por fotograma |
+| Revelado | **Color natural.** Sin tintes, sin B&N, sin viñeteados: el sitio no aplica ningún filtro |
 
 ## Archivos (mismo nombre = reemplazo automático)
 
-| Archivo | Qué debe mostrar | Nota |
-|---|---|---|
-| `p-1-portrait.jpg` | Retrato cálido — ES LA PORTADA EN MÓVIL y el panel bajo el texto | sujeto legible con texto blanco encima |
-| `p-2-wedding.jpg` | Boda — momento emotivo | |
-| `p-3-couple.jpg` | Pareja — idealmente B&N o tono film | el contraste B&N/color da el aire editorial |
-| `p-4-family-beach.jpg` | Familia — primer plano de conexión | |
-| `p-5-family-walk.jpg` | Familia/escena amplia — respiro visual | cierra la tira con aire |
-
-**La gracia del filmstrip es el RANGO**: mezclar plano cerrado y abierto, color y B&N,
-boda y familia. Cinco fotos parecidas matan el efecto.
+| Archivo | Qué debe mostrar |
+|---|---|
+| `p-1-portrait.jpg` | Retrato junto al mar (es la primera foto, también en móvil) |
+| `p-2-wedding.jpg` | Boda — momento emotivo |
+| `p-3-couple.jpg` | Pareja |
+| `p-4-family-beach.jpg` | Familia en la playa |
+| `p-5-family-walk.jpg` | Familia paseando |
+| `p-6-maria.jpg` | Hoy es un recorte del retrato del About. **Sustituir por una sexta foto real** (`hero-src/6-maria.jpg`) |
 
 ## Flujo recomendado (desde originales sin recortar)
 
 Deja los originales en `hero-src/` (ignorada por git) con los nombres
-`1-portrait.jpg … 5-family-walk.jpg` y ejecuta:
+`1-portrait.jpg … 5-family-walk.jpg` (y opcionalmente `6-maria.jpg`) y ejecuta:
 
 ```bash
-node scripts/gen-hero.mjs        # recorta a 800×1200 con grading → esta carpeta
+node scripts/gen-hero.mjs        # recorta a 750×1000 sin grading → esta carpeta
 node scripts/gen-derivatives.mjs # placeholders de carga difuminados
 ```

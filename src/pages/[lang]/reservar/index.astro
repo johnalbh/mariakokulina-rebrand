@@ -1,25 +1,24 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import { LANGS } from '../../../i18n/ui';
 import BookingFlow from '../../../components/booking/BookingFlow.tsx';
 import { TRANSACTIONAL_SESSIONS } from '../../../lib/booking/sessionTypes';
 import '../../../styles/booking.css';
 
 export function getStaticPaths() {
-  return [{ params: { lang: 'en' } }, { params: { lang: 'es' } }, { params: { lang: 'ru' } }, { params: { lang: 'uk' } }];
+  return LANGS.map((lang) => ({ params: { lang } }));
 }
 
 const lang = Astro.params.lang as 'es' | 'en' | 'ru' | 'uk';
 const WA = '34600459242';
 const waHref = `https://wa.me/${WA}`;
-const titles = { es: 'Reservar sesión | Maria Kokulina', en: 'Book a session | Maria Kokulina', ru: 'Бронирование | Мария Кокулина', uk: 'Бронювання | Марія Кокуліна' };
+const titles = { es: 'Reservar sesión | Mariia Kokulina', en: 'Book a session | Mariia Kokulina', ru: 'Бронирование | Мария Кокулина', uk: 'Бронювання | Марія Кокуліна' };
 const descs = { es: 'Reserva tu sesión de fotos y asegura tu fecha con la señal.', en: 'Book your photo session and secure your date with a deposit.', ru: 'Забронируйте фотосессию и закрепите дату предоплатой.', uk: 'Забронюйте фотосесію та закріпіть дату завдатком.' };
 ---
 
 <Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref} path="reservar">
   <main style="min-height: 90vh; background: var(--ivory);">
-    <a href={`/${lang}/`} style="display:block; text-align:center; padding:1.2rem; font-family:'Cormorant Garamond',serif; font-size:1.3rem; color:var(--charcoal); text-decoration:none; letter-spacing:0.02em;">
-      Maria <em style="font-style:italic; color:var(--gold-2);">Kokulina</em>
-    </a>
+    <a href={`/${lang}/`} class="brand" style="display:block; text-align:center; padding:1.4rem 0;">Mariia Kokulina</a>
     <BookingFlow client:load lang={lang} sessions={TRANSACTIONAL_SESSIONS} />
   </main>
 </Layout>

@@ -1,9 +1,10 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import { LANGS } from '../../../i18n/ui';
 import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
 
 export function getStaticPaths() {
-  return [{ params: { lang: 'en' } }, { params: { lang: 'es' } }, { params: { lang: 'ru' } }, { params: { lang: 'uk' } }];
+  return LANGS.map((lang) => ({ params: { lang } }));
 }
 
 const lang = Astro.params.lang as 'es' | 'en' | 'ru' | 'uk';
@@ -22,8 +23,8 @@ const C = {
 <Layout lang={lang} title={C.t} description={C.b} waHref={waHref} path="reservar/gracias" noindex>
   <main style="min-height: 88vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem 1.1rem 4rem; background: var(--ivory);">
     <div style="max-width: 460px;">
-      <div style="width:68px; height:68px; margin:0 auto 1.2rem; border-radius:50%; background:var(--rose-cta); color:#fff; display:flex; align-items:center; justify-content:center; font-size:2rem;">✓</div>
-      <h1 style="font-family:'Cormorant Garamond',serif; font-weight:500; font-size:clamp(2rem,7vw,2.6rem); color:var(--charcoal); margin:0 0 0.8rem;">{C.t}</h1>
+      <div style="width:68px; height:68px; margin:0 auto 1.2rem; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-size:2rem;">✓</div>
+      <h1 style="font-family:var(--serif); font-weight:500; font-size:clamp(2rem,7vw,2.6rem); color:var(--ink); margin:0 0 0.8rem;">{C.t}</h1>
       <p style="color:var(--warm-mid); margin:0 0 0.4rem; line-height:1.6;">{C.b}</p>
 
       <div id="gx-channel" class="bk2-next" style="display:none;"></div>
