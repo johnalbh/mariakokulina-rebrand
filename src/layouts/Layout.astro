@@ -29,7 +29,7 @@ const base = 'https://mariakokulina.com';
 const pagePath = path ? `${path.replace(/^\/+|\/+$/g, '')}/` : '';
 const canonical = `${base}/${lang}/${pagePath}`;
 const altHref = (l: string) => `${base}/${l}/${pagePath}`;
-const ogImage = ogImageProp?.startsWith('http') ? ogImageProp : `${base}${ogImageProp ?? '/photos/portfolio/w2.jpg'}`;
+const ogImage = ogImageProp?.startsWith('http') ? ogImageProp : `${base}${ogImageProp ?? '/photos/hero/hero-wide-1200.jpg'}`;
 const ctaLabel: Record<string, string> = { en: 'Check your date', es: 'Consulta tu fecha', ru: 'Узнать дату', uk: 'Дізнатись дату' };
 
 const ogLocaleMap: Record<string, string> = { es: 'es_ES', en: 'en_GB', uk: 'uk_UA' };

@@ -96,16 +96,28 @@ const svcCards = services.map((s) => {
 
 // ── Destinos (carrusel foto + texto, enlaza a las páginas de ciudad) ──
 const destinations = [
-  { slug: 'malaga', photo: 'family1.jpg', pre: L('Where I live', 'Donde vivo', 'Где я живу', 'Де я живу'),
+  { slug: 'malaga', photo: 'family1.jpg', album: ['love-story-sara-y-allen', 'love-story-sara-y-allen-010'], pre: L('Where I live', 'Donde vivo', 'Где я живу', 'Де я живу'),
     title: L('Málaga, my home', 'Málaga, mi casa', 'Малага, мой дом', 'Малага, мій дім'),
     text: L('The honey-coloured old town at sunset, quiet beaches at sunrise, gardens in spring. I know exactly where the light falls at every hour.', 'El casco antiguo color miel al atardecer, las playas tranquilas al amanecer, los jardines en primavera. Sé exactamente dónde cae la luz a cada hora.', 'Медовый старый город на закате, тихие пляжи на рассвете, сады весной. Я точно знаю, где падает свет в каждый час.', 'Медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні. Я точно знаю, де падає світло щогодини.') },
-  { slug: 'marbella', photo: 'couple1.jpg', pre: L('Where most weddings happen', 'Donde suceden las bodas', 'Где проходят свадьбы', 'Де відбуваються весілля'),
+  { slug: 'marbella', photo: 'couple1.jpg', album: ['boda-eva-y-oliver', 'boda-eva-y-oliver-030'], pre: L('Where most weddings happen', 'Donde suceden las bodas', 'Где проходят свадьбы', 'Де відбуваються весілля'),
     title: L('Marbella, the Golden Mile', 'Marbella, la Milla de Oro', 'Марбелья, Золотая миля', 'Марбелья, Золота миля'),
     text: L('From the orange-tree squares of the old town to the villas of the Golden Mile, far from the postcard clichés.', 'De las plazas con naranjos del casco antiguo a las villas de la Milla de Oro, lejos del cliché de postal.', 'От апельсиновых площадей старого города до вилл Золотой мили, вдали от открыточных клише.', 'Від апельсинових площ старого міста до вілл Золотої милі, далеко від листівкових кліше.') },
-  { slug: 'ronda', photo: 'w1.jpg', pre: L('Destination romance', 'Romance de destino', 'Destination-романтика', 'Destination-романтика'),
+  { slug: 'ronda', photo: 'w1.jpg', album: ['retrato-de-yana', 'retrato-de-yana-001'], pre: L('Destination romance', 'Romance de destino', 'Destination-романтика', 'Destination-романтика'),
     title: L('Ronda, on the cliff', 'Ronda, sobre el tajo', 'Ронда, над обрывом', 'Ронда, над урвищем'),
     text: L('A city on a cliff, the Puente Nuevo at first light, vineyards and haciendas all around. I plan the timing so the light does the rest.', 'Una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Planifico el timing para que la luz haga el resto.', 'Город над обрывом, мост Пуэнте-Нуэво в первом свете, виноградники и асьенды вокруг. Я планирую тайминг, а свет делает остальное.', 'Місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Я планую таймінг, а світло робить решту.') },
 ];
+
+// Igual que las Experiencias: la foto de cada destino sale de un álbum real.
+const destCards = destinations.map((x) => {
+  const a = albums.find((z) => z.slug === x.album[0]);
+  const p = a?.photos.find((q) => q.id === x.album[1]) ?? a?.photos[0];
+  return {
+    ...x,
+    img: p
+      ? { src: p.src, srcset: `${p.thumb} 480w, ${p.src} 1600w`, w: p.w, h: p.h, lq: undefined }
+      : { src: pf(x.photo), srcset: pfSet(x.photo), w: 1600, h: 2000, lq: lq(`portfolio/${x.photo}`) },
+  };
+});
 
 const steps = [
   { t: d.step1Title, b: d.step1Body },
@@ -143,7 +155,24 @@ const faqs = [
 ];
 const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 
-const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.jpg', 'w7.jpg'];
+// Instagram: seis cuadros tomados de álbumes reales del portafolio (uno por
+// proyecto, sin repetir los de Experiencias). Si alguno deja de estar publicado
+// se cae en la foto antigua de `public/photos/portfolio/`.
+const igPicks: [string, string, string][] = [
+  ['love-story-nadin-y-sebastian', 'love-story-nadin-y-sebastian-001', 'w2.jpg'],
+  ['boda-eva-y-oliver', 'boda-eva-y-oliver-012', 'couple1.jpg'],
+  ['familia-ben', 'familia-ben-004', 'family1.jpg'],
+  ['retrato-marca-personal', 'retrato-marca-personal-001', 'portrait2.jpg'],
+  ['boda-luke-y-craig', 'boda-luke-y-craig-120', 'w6.jpg'],
+  ['expanish', 'expanish-036', 'w7.jpg'],
+];
+const igPhotos = igPicks.map(([slug, id, fallback]) => {
+  const a = albums.find((x) => x.slug === slug);
+  const p = a?.photos.find((q) => q.id === id) ?? a?.photos[0];
+  return p
+    ? { src: p.thumb, srcset: `${p.thumb} 480w, ${p.src} 1600w`, lq: undefined }
+    : { src: pf(fallback.replace('.jpg', '-800.jpg')), srcset: undefined, lq: lq(`portfolio/${fallback}`) };
+});
 ---
 
 <Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref} preloadImage="/photos/hero/hero-wide-1200.jpg" preloadSrcset="/photos/hero/hero-wide-1200.jpg 1200w, /photos/hero/hero-wide.jpg 2000w" preloadMedia="(min-width: 721px)" mobileCta="#inquire">
@@ -296,10 +325,10 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       <div class="dest container">
         <div class="dest-underlay" aria-hidden="true"></div>
         <div class="dest-track" id="destTrack">
-          {destinations.map((x) => (
+          {destCards.map((x) => (
             <article class="dest-slide">
               <div class="dest-img">
-                <img src={pf(x.photo)} srcset={pfSet(x.photo)} sizes="(max-width: 760px) 92vw, 560px" alt={x.title} loading="lazy" decoding="async" width="1600" height="2000" style={lq(`portfolio/${x.photo}`)}/>
+                <img src={x.img.src} srcset={x.img.srcset} sizes="(max-width: 760px) 92vw, 560px" alt={x.title} loading="lazy" decoding="async" width={x.img.w} height={x.img.h} style={x.img.lq}/>
               </div>
               <div class="dest-text">
                 <p class="label">{x.pre}</p>
@@ -425,7 +454,7 @@ const igPhotos = ['w2.jpg', 'couple1.jpg', 'family1.jpg', 'portrait2.jpg', 'w6.j
       <div class="ig-strip-grid">
         {igPhotos.map((p) => (
           <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener" aria-label="Instagram @mariakokulina">
-            <img src={pf(p.replace('.jpg', '-800.jpg'))} sizes="(max-width: 640px) 33vw, 200px" alt="" loading="lazy" decoding="async" width="800" height="1000" style={lq(`portfolio/${p}`)}/>
+            <img src={p.src} srcset={p.srcset} sizes="(max-width: 640px) 33vw, 200px" alt="" loading="lazy" decoding="async" width="800" height="800" style={p.lq}/>
           </a>
         ))}
       </div>
