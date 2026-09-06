@@ -40,7 +40,7 @@ const schema = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': ['LocalBusiness', 'ProfessionalService'],
   '@id': `${base}/#business`,
-  name: 'Mariia Kokulina Photography',
+  name: 'Maria Kokulina Photography',
   description: 'Wedding, couple and vacation photographer in Málaga, Marbella and Costa del Sol.',
   image: ogImage,
   url: `${base}/`,
@@ -56,7 +56,7 @@ const schema = JSON.stringify({
   knowsLanguage: ['es', 'en', 'uk'],
   founder: {
     '@type': 'Person',
-    name: 'Mariia Kokulina',
+    name: 'Maria Kokulina',
     jobTitle: 'Photographer',
     sameAs: 'https://www.instagram.com/mariakokulina/',
   },
@@ -79,13 +79,13 @@ const schema = JSON.stringify({
     {LANGS.map((l) => <link rel="alternate" hreflang={l} href={altHref(l)} />)}
     <link rel="alternate" hreflang="x-default" href={altHref('en')} />
     {preloadImage && <link rel="preload" as="image" href={preloadImage} imagesrcset={preloadSrcset} imagesizes={preloadSrcset ? '100vw' : undefined} media={preloadMedia} fetchpriority="high" />}
-    <meta property="og:site_name" content="Mariia Kokulina Photography" />
+    <meta property="og:site_name" content="Maria Kokulina Photography" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content="Mariia Kokulina Photography · Málaga & Marbella" />
+    <meta property="og:image:alt" content="Maria Kokulina Photography · Málaga & Marbella" />
     <meta property="og:locale" content={ogLocale} />
     {ogLocaleAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
     <meta name="twitter:card" content="summary_large_image" />

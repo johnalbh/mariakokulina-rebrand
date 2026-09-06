@@ -163,8 +163,8 @@ const pfSet = (file: string) => `${pf(file.replace('.jpg', '-800.jpg'))} 800w, $
 const heroFrames = [city.photo, ...['couple1.jpg', 'family2.jpg', 'w5.jpg', 'w2.jpg', 'portrait1.jpg'].filter((f) => f !== city.photo).slice(0, 3)];
 
 const title = L(
-  `Wedding & family photographer ${city.inCity} | Mariia Kokulina`,
-  `Fotógrafa de bodas y familias ${city.inCity} | Mariia Kokulina`,
+  `Wedding & family photographer ${city.inCity} | Maria Kokulina`,
+  `Fotógrafa de bodas y familias ${city.inCity} | Maria Kokulina`,
   `Свадебный и семейный фотограф ${city.inCity} | Мария Кокулина`,
   `Весільний і сімейний фотограф ${city.inCity} | Марія Кокуліна`
 );
@@ -176,8 +176,8 @@ const description = L(
 );
 
 const waMsg = L(
-  `Hi Mariia! I'm looking for a photographer ${city.inCity}. Is my date available?`,
-  `¡Hola Mariia! Busco fotógrafa ${city.inCity}. ¿Tienes disponibilidad?`,
+  `Hi Maria! I'm looking for a photographer ${city.inCity}. Is my date available?`,
+  `¡Hola Maria! Busco fotógrafa ${city.inCity}. ¿Tienes disponibilidad?`,
   `Здравствуйте, Мария! Ищу фотографа ${city.inCity}. Есть ли у вас свободные даты?`,
   `Вітаю, Маріє! Шукаю фотографа ${city.inCity}. Чи є у вас вільні дати?`
 );
@@ -197,7 +197,7 @@ const schema = JSON.stringify([
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Mariia Kokulina', item: `https://mariakokulina.com/${lang}/` },
+      { '@type': 'ListItem', position: 1, name: 'Maria Kokulina', item: `https://mariakokulina.com/${lang}/` },
       { '@type': 'ListItem', position: 2, name: city.name, item: `https://mariakokulina.com/${lang}/${path}/` },
     ],
   },
@@ -211,17 +211,17 @@ const schema = JSON.stringify([
   <main>
 
     <!-- HERO: tira de 4 fotogramas, color natural, sin velo -->
-    <section class="hero-strip hero-strip--4" style="--cols:4" aria-label={`Mariia Kokulina · ${city.name}`}>
+    <section class="hero-strip hero-strip--4" style="--cols:4" aria-label={`Maria Kokulina · ${city.name}`}>
       {heroFrames.map((f, i) => (
         <div class="hero-frame">
-          <img src={pf(f)} srcset={pfSet(f)} sizes="(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 25vw" alt={i === 0 ? `${L('Photographer', 'Fotógrafa', 'Фотограф', 'Фотограф')} ${city.inCity} · Mariia Kokulina` : ''} width="1600" height="2000" fetchpriority={i === 0 ? 'high' : undefined} loading={i > 1 ? 'lazy' : undefined} decoding={i === 0 ? undefined : 'async'} style={lq(`portfolio/${f}`)}/>
+          <img src={pf(f)} srcset={pfSet(f)} sizes="(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 25vw" alt={i === 0 ? `${L('Photographer', 'Fotógrafa', 'Фотограф', 'Фотограф')} ${city.inCity} · Maria Kokulina` : ''} width="1600" height="2000" fetchpriority={i === 0 ? 'high' : undefined} loading={i > 1 ? 'lazy' : undefined} decoding={i === 0 ? undefined : 'async'} style={lq(`portfolio/${f}`)}/>
         </div>
       ))}
     </section>
     <section class="hero-intro">
       <div class="container text-block reveal">
         <span class="text-block-mark" aria-hidden="true"></span>
-        <p class="label">Mariia Kokulina · Costa del Sol</p>
+        <p class="label">Maria Kokulina · Costa del Sol</p>
         <h1 set:html={L(
           `Wedding &amp; family<br>photographer <em>${city.inCity}</em>`,
           `Fotógrafa de bodas<br>y familias <em>${city.inCity}</em>`,

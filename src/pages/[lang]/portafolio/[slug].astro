@@ -32,10 +32,10 @@ const c = cover(album)!;
 const loc = localized(album, lang); // título, lugar y fecha en el idioma de la página
 // El orden del álbum manda: la portada solo se usa en el cuadro del portafolio y en el og:image.
 const photos = album.photos;
-const title = `${loc.title} · Mariia Kokulina`;
+const title = `${loc.title} · Maria Kokulina`;
 const description = L(
-  `${loc.title}: ${album.photos.length} photos by Mariia Kokulina, ${catLabels[album.category].toLowerCase()} in ${loc.location}.`,
-  `${loc.title}: ${album.photos.length} fotos de Mariia Kokulina, ${catLabels[album.category].toLowerCase()} en ${loc.location}.`,
+  `${loc.title}: ${album.photos.length} photos by Maria Kokulina, ${catLabels[album.category].toLowerCase()} in ${loc.location}.`,
+  `${loc.title}: ${album.photos.length} fotos de Maria Kokulina, ${catLabels[album.category].toLowerCase()} en ${loc.location}.`,
   `${loc.title}: ${album.photos.length} фото Марии Кокулиной, ${catLabels[album.category].toLowerCase()}, ${loc.location}.`,
   `${loc.title}: ${album.photos.length} фото Марії Кокуліної, ${catLabels[album.category].toLowerCase()}, ${loc.location}.`
 );

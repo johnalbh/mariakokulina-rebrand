@@ -1,4 +1,4 @@
-# Genera el logotipo de la marca (corazón + MARIIA KOKULINA + línea de fotografía)
+# Genera el logotipo de la marca (corazón + MARIA KOKULINA + línea de fotografía)
 # como SVG vectorial con el texto convertido a trazados, para que no dependa de que
 # las tipografías estén instaladas. De ahí salen los PNG/JPG de `public/brand/`.
 #
@@ -69,7 +69,7 @@ def svg(w, h, body, bg=None):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
             f'viewBox="0 0 {w} {h}">{back}{body}</svg>')
 
-# ── horizontal: corazón · MARIIA KOKULINA · línea de fotografía ──
+# ── horizontal: corazón · MARIA KOKULINA · línea de fotografía ──
 W_SIZE = 120
 wp, ww, wcap = text_paths(CG, 'MARIA KOKULINA', W_SIZE, 0.30)
 tp, tw, tcap = text_paths(TS, 'PHOTOGRAPHY · MÁLAGA · MARBELLA', 26, 0.30)

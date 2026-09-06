@@ -9,7 +9,7 @@
 //   p-3-couple        pareja
 //   p-4-family-beach  familia en la playa
 //   p-5-family-walk   familia paseando
-//   p-6-maria         Mariia con cámara (recorte 3:4 del retrato del About). Sustituir
+//   p-6-maria         Maria con cámara (recorte 3:4 del retrato del About). Sustituir
 //                     por una sexta foto real cuando la haya (hero-src/6-*.jpg).
 //
 // Re-ejecutar tras cambiar originales:  node scripts/gen-hero.mjs
@@ -54,7 +54,7 @@ for (const it of items) {
   }
 }
 
-// ── About — retrato de Mariia con cámara (4:5 vertical), color natural ──
+// ── About — retrato de Maria con cámara (4:5 vertical), color natural ──
 // Vertical y anclado arriba: la cara entera y el equipo a la vista.
 await sharp(`${SRC}/about-maria.jpg`).rotate()
   .resize(1200, 1500, { fit: 'cover', position: 'top' })

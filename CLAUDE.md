@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Marketing site for **Mariia Kokulina Photography** (spelled *Mariia*, Ukrainian transliteration) — wedding, couple, family, vacation and personal-brand
+Marketing site for **Maria Kokulina Photography** (spelled *Maria*, Ukrainian transliteration) — wedding, couple, family, vacation and personal-brand
 photography in Málaga, Marbella and the Costa del Sol. Built with **Astro 5** (static output), deployed to
 **Vercel** at https://mariakokulina.com. Multilingual: **ES · EN · UK** (Russian is disabled: its strings remain in `ui.ts` and the `L(en, es, ru, uk)` helper, but `LANGS` in `src/i18n/ui.ts` drives routes, hreflang, sitemap and the switch).
 

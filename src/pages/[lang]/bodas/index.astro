@@ -28,7 +28,7 @@ const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(d.defaultMessage)}
 const L = (en: string, es: string, ru: string, uk: string) =>
   lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
 
-const titles = { es: 'Fotógrafa de bodas en la Costa del Sol | Mariia Kokulina', en: 'Wedding photographer · Costa del Sol & worldwide | Mariia Kokulina', ru: 'Свадебный фотограф · Коста-дель-Соль | Мария Кокулина', uk: 'Весільний фотограф · Коста-дель-Соль | Марія Кокуліна' };
+const titles = { es: 'Fotógrafa de bodas en la Costa del Sol | Maria Kokulina', en: 'Wedding photographer · Costa del Sol & worldwide | Maria Kokulina', ru: 'Свадебный фотограф · Коста-дель-Соль | Мария Кокулина', uk: 'Весільний фотограф · Коста-дель-Соль | Марія Кокуліна' };
 const descs = { es: 'Bodas y destino en Málaga, Marbella y el mundo. Colecciones, proceso y disponibilidad. Editorial, luz natural, en 4 idiomas.', en: 'Weddings & destination in Málaga, Marbella & worldwide. Collections, process & availability. Editorial, natural light, in 4 languages.', ru: 'Свадьбы и destination в Малаге, Марбелье и по миру. Коллекции, процесс и доступность.', uk: 'Весілля та destination у Малазі, Марбельї та світі. Колекції, процес і доступність.' };
 
 const collections = [
@@ -116,7 +116,7 @@ const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'F
     <section class="hero-strip" id="hero" aria-label={L('Weddings', 'Bodas', 'Свадьбы', 'Весілля')}>
       {heroFrames.map((f, i) => (
         <div class="hero-frame">
-          <img src={pf(f)} srcset={pfSet(f)} sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw" alt={i === 0 ? 'Wedding photographer in Marbella & Costa del Sol · Mariia Kokulina' : ''} width="1600" height="2000" fetchpriority={i === 0 ? 'high' : undefined} loading={i > 2 ? 'lazy' : undefined} decoding={i === 0 ? undefined : 'async'} style={lq(`portfolio/${f}`)}/>
+          <img src={pf(f)} srcset={pfSet(f)} sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw" alt={i === 0 ? 'Wedding photographer in Marbella & Costa del Sol · Maria Kokulina' : ''} width="1600" height="2000" fetchpriority={i === 0 ? 'high' : undefined} loading={i > 2 ? 'lazy' : undefined} decoding={i === 0 ? undefined : 'async'} style={lq(`portfolio/${f}`)}/>
         </div>
       ))}
     </section>

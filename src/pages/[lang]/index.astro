@@ -182,10 +182,10 @@ const igPhotos = igPicks.map(([slug, id, fallback]) => {
   <main>
 
     <!-- 1 · HERO GRANDE (del sitio actual): foto a sangre, frase en serif sobre la zona clara, sin velo -->
-    <section class="hero-main" id="hero" aria-label="Mariia Kokulina Photography">
+    <section class="hero-main" id="hero" aria-label="Maria Kokulina Photography">
       <picture>
         <source media="(max-width: 720px)" srcset="/photos/hero/p-1-portrait.jpg"/>
-        <img src="/photos/hero/hero-wide.jpg" srcset="/photos/hero/hero-wide-1200.jpg 1200w, /photos/hero/hero-wide.jpg 2000w" sizes="100vw" alt="Mariia Kokulina, seaside portrait in natural light, Costa del Sol" width="2000" height="1125" fetchpriority="high" style={lq('hero/hero-wide.jpg')}/>
+        <img src="/photos/hero/hero-wide.jpg" srcset="/photos/hero/hero-wide-1200.jpg 1200w, /photos/hero/hero-wide.jpg 2000w" sizes="100vw" alt="Maria Kokulina, seaside portrait in natural light, Costa del Sol" width="2000" height="1125" fetchpriority="high" style={lq('hero/hero-wide.jpg')}/>
       </picture>
       <div class="hero-main-text">
         <p class="label">{L('Wedding & family photographer', 'Fotógrafa de bodas y familias', 'Свадебный и семейный фотограф', 'Весільний і сімейний фотограф')} · Málaga · Marbella</p>
@@ -233,10 +233,10 @@ const igPhotos = igPicks.map(([slug, id, fallback]) => {
     <section class="about-block" id="about" aria-labelledby="aboutTitle">
       <div class="container about-block-inner">
         <div class="about-block-photo reveal">
-          <img src="/photos/about/maria.jpg" srcset="/photos/about/maria-800.jpg 800w, /photos/about/maria.jpg 1200w" sizes="(max-width: 980px) 90vw, 430px" alt="Mariia Kokulina, editorial wedding photographer based in Málaga" width="1200" height="1500" loading="lazy" decoding="async" style={lq('about/maria.jpg')}/>
+          <img src="/photos/about/maria.jpg" srcset="/photos/about/maria-800.jpg 800w, /photos/about/maria.jpg 1200w" sizes="(max-width: 980px) 90vw, 430px" alt="Maria Kokulina, editorial wedding photographer based in Málaga" width="1200" height="1500" loading="lazy" decoding="async" style={lq('about/maria.jpg')}/>
         </div>
         <div class="about-block-text reveal">
-          <p class="label">{L('Hi, Iʼm Mariia', 'Hola, soy Mariia', 'Привет, я Мария', 'Привіт, я Марія')}</p>
+          <p class="label">{L('Hi, Iʼm Maria', 'Hola, soy Maria', 'Привет, я Мария', 'Привіт, я Марія')}</p>
           <h2 id="aboutTitle">{d.aboutTitle}</h2>
           <p>{d.aboutBody}</p>
           <p>{d.aboutBody2}</p>
@@ -464,7 +464,7 @@ const igPhotos = igPicks.map(([slug, id, fallback]) => {
 
   <Footer lang={lang} />
 
-  <script is:inline define:vars={{ WA, reservar, lang, catLabels, albumLabel, HERO_PHOTOS: heroFrames.map((f) => ({ src: `/photos/hero/${f.src}`, thumb: `/photos/hero/${f.src}`, w: 750, h: 1000, alt: f.alt || 'Mariia Kokulina' })), heroMeta: L('Wedding & family photographer · Málaga · Marbella', 'Fotógrafa de bodas y familias · Málaga · Marbella', 'Свадебный и семейный фотограф · Малага · Марбелья', 'Весільний і сімейний фотограф · Малага · Марбелья'), viewAlbumLabel: L('View album', 'Ver álbum', 'Открыть альбом', 'Відкрити альбом'), waLabel: L('Send via WhatsApp', 'Enviar por WhatsApp', 'Отправить в WhatsApp', 'Надіслати у WhatsApp'), bookLabel: L('Book online', 'Reservar online', 'Забронировать онлайн', 'Забронювати онлайн'), avWaIntro: L('Hi Mariia! Iʼd like to check availability.', '¡Hola Mariia! Quiero consultar disponibilidad.', 'Здравствуйте, Mariia! Хочу узнать о доступности даты.', 'Вітаю, Mariia! Хочу дізнатись про доступність дати.'), avLabels: { date: L('Date','Fecha','Дата','Дата'), place: L('Place','Lugar','Место','Місце'), type: L('Type','Tipo','Тип','Тип'), budget: L('Budget','Presupuesto','Бюджет','Бюджет') } }}>
+  <script is:inline define:vars={{ WA, reservar, lang, catLabels, albumLabel, HERO_PHOTOS: heroFrames.map((f) => ({ src: `/photos/hero/${f.src}`, thumb: `/photos/hero/${f.src}`, w: 750, h: 1000, alt: f.alt || 'Maria Kokulina' })), heroMeta: L('Wedding & family photographer · Málaga · Marbella', 'Fotógrafa de bodas y familias · Málaga · Marbella', 'Свадебный и семейный фотограф · Малага · Марбелья', 'Весільний і сімейний фотограф · Малага · Марбелья'), viewAlbumLabel: L('View album', 'Ver álbum', 'Открыть альбом', 'Відкрити альбом'), waLabel: L('Send via WhatsApp', 'Enviar por WhatsApp', 'Отправить в WhatsApp', 'Надіслати у WhatsApp'), bookLabel: L('Book online', 'Reservar online', 'Забронировать онлайн', 'Забронювати онлайн'), avWaIntro: L('Hi Maria! Iʼd like to check availability.', '¡Hola Maria! Quiero consultar disponibilidad.', 'Здравствуйте, Maria! Хочу узнать о доступности даты.', 'Вітаю, Maria! Хочу дізнатись про доступність дати.'), avLabels: { date: L('Date','Fecha','Дата','Дата'), place: L('Place','Lugar','Место','Місце'), type: L('Type','Tipo','Тип','Тип'), budget: L('Budget','Presupuesto','Бюджет','Бюджет') } }}>
     /* Portfolio: una fila visible; "Cargar más" descubre (y carga) la siguiente fila. Las pestañas filtran. */
     const PF_ITEMS = Array.from(document.querySelectorAll('.pf-item'));
     const pfGrid = document.getElementById('pfGrid'), pfMoreBtn = document.getElementById('pfMore');
@@ -507,7 +507,7 @@ const igPhotos = igPicks.map(([slug, id, fallback]) => {
 
     /* Tira del hero: cada fotograma se amplía en el lightbox (miniaturas a la derecha) */
     document.querySelectorAll('.hero-frame').forEach((f) => f.addEventListener('click', () => {
-      if (window.AlbumLightbox) window.AlbumLightbox.open({ title: 'Mariia Kokulina', meta: heroMeta, url: null, photos: HERO_PHOTOS }, +f.dataset.i);
+      if (window.AlbumLightbox) window.AlbumLightbox.open({ title: 'Maria Kokulina', meta: heroMeta, url: null, photos: HERO_PHOTOS }, +f.dataset.i);
     }));
 
     /* Servicios: carrusel (tarjetas separadas, el usuario se desplaza) */

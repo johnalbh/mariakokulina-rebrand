@@ -43,7 +43,7 @@ function svg({ w, h, cat, sub, note, file, dark }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   ${bg}
   <rect x="${k * 0.035}" y="${k * 0.035}" width="${w - k * 0.07}" height="${h - k * 0.07}" fill="none" stroke="${GOLD}" stroke-width="${Math.max(2, k * 0.004)}" stroke-dasharray="${k * 0.022} ${k * 0.018}"/>
-  <text x="${cx}" y="${h * 0.36}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="${k * 0.046}" fill="${cWord}">Mariia Kokulina</text>
+  <text x="${cx}" y="${h * 0.36}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="${k * 0.046}" fill="${cWord}">Maria Kokulina</text>
   <text x="${cx}" y="${h * 0.465}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="600" font-size="${k * 0.10}" fill="${cCat}">${esc(cat)}</text>
   <text x="${cx}" y="${h * 0.545}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.034}" letter-spacing="2" fill="${cSub}">${esc(sub)}</text>
   <text x="${cx}" y="${h * 0.60}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${k * 0.029}" fill="${SOFT}">${esc(note)}</text>
@@ -59,7 +59,7 @@ function svg({ w, h, cat, sub, note, file, dark }) {
 const slots = [
   // ── Main site / portfolio ──
   { dir: PORT, file: 'w2.jpg',        w: 2400, h: 1350, dark: true, cat: 'MAIN PHOTO', sub: 'Hero · horizontal 16:9', note: 'the strongest image on the site (also og:image)' },
-  { dir: PORT, file: 'portrait1.jpg', w: 1200, h: 1600, cat: 'MARIA — PORTRAIT', sub: 'Vertical 3:4',       note: 'Mariia looking at camera — About section' },
+  { dir: PORT, file: 'portrait1.jpg', w: 1200, h: 1600, cat: 'MARIA — PORTRAIT', sub: 'Vertical 3:4',       note: 'Maria looking at camera — About section' },
   { dir: PORT, file: 'w5.jpg',        w: 1600, h: 2000, cat: 'WEDDING',  sub: 'Vertical 4:5',               note: 'ceremony / the couple' },
   { dir: PORT, file: 'w1.jpg',        w: 1600, h: 2000, cat: 'WEDDING',  sub: 'Vertical 4:5',               note: 'wedding on the Costa del Sol' },
   { dir: PORT, file: 'couple1.jpg',   w: 1600, h: 2000, cat: 'COUPLE',   sub: 'Vertical 4:5',               note: 'love story / sunset' },
