@@ -4034,58 +4034,6 @@
     }
   },
   {
-    "id": "a4",
-    "slug": "retrato-en-malaga",
-    "title": "Retrato en Málaga",
-    "category": "portrait",
-    "location": "Málaga",
-    "date": "Marzo 2026",
-    "photos": [
-      {
-        "id": "portrait1",
-        "src": "/photos/portfolio/portrait1.jpg",
-        "thumb": "/photos/portfolio/portrait1-800.jpg",
-        "w": 1600,
-        "h": 2000
-      },
-      {
-        "id": "portrait2",
-        "src": "/photos/portfolio/portrait2.jpg",
-        "thumb": "/photos/portfolio/portrait2-800.jpg",
-        "w": 1600,
-        "h": 2000
-      },
-      {
-        "id": "w3",
-        "src": "/photos/portfolio/w3.jpg",
-        "thumb": "/photos/portfolio/w3-800.jpg",
-        "w": 1600,
-        "h": 2000
-      },
-      {
-        "id": "1-portrait",
-        "src": "/photos/hero/p-1-portrait.jpg",
-        "thumb": "/photos/hero/p-1-portrait.jpg",
-        "w": 750,
-        "h": 1000
-      }
-    ],
-    "coverId": "portrait1",
-    "published": true,
-    "sort": 12,
-    "updatedAt": "2026-09-06T00:00:00Z",
-    "i18n": {
-      "en": {
-        "title": "Portrait in Málaga",
-        "date": "March 2026"
-      },
-      "uk": {
-        "title": "Портрет у Малазі",
-        "date": "Березень 2026"
-      }
-    }
-  },
-  {
     "id": "a5",
     "slug": "boda-en-ronda",
     "title": "Boda en Ronda",
@@ -4124,7 +4072,7 @@
     ],
     "coverId": "w1",
     "published": true,
-    "sort": 13,
+    "sort": 12,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4176,7 +4124,7 @@
     ],
     "coverId": "family2",
     "published": true,
-    "sort": 14,
+    "sort": 13,
     "updatedAt": "2026-09-06T00:00:00Z",
     "i18n": {
       "en": {
@@ -4198,7 +4146,7 @@
     "date": "Julio 2026",
     "coverId": "w4",
     "published": true,
-    "sort": 15,
+    "sort": 14,
     "photos": [
       {
         "id": "w4",
