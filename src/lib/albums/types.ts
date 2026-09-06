@@ -7,6 +7,8 @@ export interface AlbumPhoto {
   src: string;
   /** Miniatura (≈480 px). */
   thumb: string;
+  /** Tamaño intermedio (≈960 px) para las rejillas en pantallas 2×. */
+  mid?: string;
   w: number;
   h: number;
   alt?: string;

@@ -49,7 +49,7 @@ const catLabels: Record<string, string> = {
 };
 const albumLabel = L('Album', 'Álbum', 'Альбом', 'Альбом');
 const albums = await publishedAlbums();
-const tiles = albums.map((a) => { const c = cover(a)!; const l = localized(a, lang); return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, src: c.src, w: c.w, h: c.h }; });
+const tiles = albums.map((a) => { const c = cover(a)!; const l = localized(a, lang); return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h }; });
 const tabs = [{ id: 'all', label: L('All', 'Todo', 'Все', 'Усе') }, ...Object.entries(catLabels).map(([id, label]) => ({ id, label }))];
 
 // ── Experiencias (los "desde €" coinciden con el catálogo de reservas) ──
@@ -89,7 +89,7 @@ const svcCards = services.map((s) => {
   return {
     ...s,
     img: p
-      ? { src: p.src, srcset: `${p.thumb} 480w, ${p.src} 1600w`, w: p.w, h: p.h, lq: undefined }
+      ? { src: p.mid ?? p.src, srcset: [`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', '), w: p.w, h: p.h, lq: undefined }
       : { src: pf(s.photo), srcset: pfSet(s.photo), w: 1600, h: 2000, lq: lq(`portfolio/${s.photo}`) },
   };
 });
@@ -114,7 +114,7 @@ const destCards = destinations.map((x) => {
   return {
     ...x,
     img: p
-      ? { src: p.src, srcset: `${p.thumb} 480w, ${p.src} 1600w`, w: p.w, h: p.h, lq: undefined }
+      ? { src: p.mid ?? p.src, srcset: [`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', '), w: p.w, h: p.h, lq: undefined }
       : { src: pf(x.photo), srcset: pfSet(x.photo), w: 1600, h: 2000, lq: lq(`portfolio/${x.photo}`) },
   };
 });
@@ -170,7 +170,7 @@ const igPhotos = igPicks.map(([slug, id, fallback]) => {
   const a = albums.find((x) => x.slug === slug);
   const p = a?.photos.find((q) => q.id === id) ?? a?.photos[0];
   return p
-    ? { src: p.thumb, srcset: `${p.thumb} 480w, ${p.src} 1600w`, lq: undefined }
+    ? { src: p.thumb, srcset: [`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', '), lq: undefined }
     : { src: pf(fallback.replace('.jpg', '-800.jpg')), srcset: undefined, lq: lq(`portfolio/${fallback}`) };
 });
 ---
@@ -263,7 +263,7 @@ const igPhotos = igPicks.map(([slug, id, fallback]) => {
         {tiles.map((t, j) => (
           <a class="pf-item" href={`/${lang}/portafolio/${t.slug}`} data-cat={t.cat} hidden={j >= 3}>
             <span class="pf-item-photo">
-              <img src={t.thumb} srcset={`${t.thumb} 600w, ${t.src} 1600w`} sizes="(max-width: 640px) 45vw, 380px" alt={t.title} loading="lazy" decoding="async" width={t.w} height={t.h}/>
+              <img src={t.thumb} srcset={[`${t.thumb} 480w`, t.mid ? `${t.mid} 960w` : null, `${t.src} 1600w`].filter(Boolean).join(', ')} sizes="(max-width: 640px) 45vw, 380px" alt={t.title} loading="lazy" decoding="async" width={t.w} height={t.h}/>
               <span class="pf-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>{albumLabel} · {t.count}</span>
               <span class="hero-frame-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id={`uaFlagPf${j}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7"/><stop offset="0.5" stop-color="#FFD700"/></linearGradient></defs><path class="heart-fill" fill={`url(#uaFlagPf${j})`} d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/></svg></span>
             </span>
@@ -496,7 +496,7 @@ const igPhotos = igPicks.map(([slug, id, fallback]) => {
         if (JSON.stringify(next) === JSON.stringify(cur)) return;
         const esc = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
         pfGrid.innerHTML = next.map((t, k) => `<a class="pf-item" href="/${lang}/portafolio/${esc(t.slug)}" data-cat="${esc(t.cat)}" hidden>
-          <span class="pf-item-photo"><img src="${esc(t.thumb)}" srcset="${esc(t.thumb)} 600w, ${esc(t.src)} 1600w" sizes="(max-width: 640px) 45vw, 380px" alt="${esc(t.title)}" loading="lazy" decoding="async" width="${t.w}" height="${t.h}"/>
+          <span class="pf-item-photo"><img src="${esc(t.thumb)}" srcset="${esc(t.thumb)} 480w, ${t.mid ? esc(t.mid) + ' 960w, ' : ''}${esc(t.src)} 1600w" sizes="(max-width: 640px) 45vw, 380px" alt="${esc(t.title)}" loading="lazy" decoding="async" width="${t.w}" height="${t.h}"/>
           <span class="pf-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>${esc(albumLabel)} · ${t.count}</span>
           <span class="hero-frame-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="uaFlagPfJs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7"/><stop offset="0.5" stop-color="#FFD700"/></linearGradient></defs><path class="heart-fill" fill="url(#uaFlagPfJs${k})" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/></svg></span></span>
           <span class="pf-item-cap"><b>${esc(t.title)}</b><span>${esc(catLabels[t.cat] || '')} · ${esc(t.loc)}</span><span class="pf-item-link">${esc(viewAlbumLabel)} →</span></span></a>`).join('');

@@ -60,7 +60,7 @@ const more = (await publishedAlbums()).filter((a) => a.id !== album.id).slice(0,
     <div class="container album-gallery" id="albumGallery">
       {photos.map((p, i) => (
         <button type="button" class="album-photo" data-i={i} style={`--r:${(p.w / p.h).toFixed(4)}`} aria-label={`${i + 1} / ${photos.length}`}>
-          <img src={p.src} srcset={`${p.thumb} 600w, ${p.src} 1600w`} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" alt={p.alt || loc.title} loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" width={p.w} height={p.h}/>
+          <img src={p.mid ?? p.src} srcset={[`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', ')} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" alt={p.alt || loc.title} loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" width={p.w} height={p.h}/>
           <span class="alb-num">{String(i + 1).padStart(2, '0')}</span>
           {p.id === c.id && (
             <span class="album-cover-badge">
@@ -84,7 +84,7 @@ const more = (await publishedAlbums()).filter((a) => a.id !== album.id).slice(0,
           {more.map((a) => { const mc = cover(a)!; const ml = localized(a, lang); return (
             <a class="pf-item" href={`/${lang}/portafolio/${a.slug}`}>
               <span class="pf-item-photo">
-                <img src={mc.thumb} alt={ml.title} loading="lazy" decoding="async" width={mc.w} height={mc.h}/>
+                <img src={mc.thumb} srcset={[`${mc.thumb} 480w`, mc.mid ? `${mc.mid} 960w` : null, `${mc.src} 1600w`].filter(Boolean).join(', ')} sizes="(max-width: 640px) 45vw, 380px" alt={ml.title} loading="lazy" decoding="async" width={mc.w} height={mc.h}/>
                 <span class="pf-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>{L('Album', 'Álbum', 'Альбом', 'Альбом')} · {a.photos.length}</span>
               </span>
               <span class="pf-item-cap"><b>{ml.title}</b><span>{catLabels[a.category]} · {ml.location}</span></span>

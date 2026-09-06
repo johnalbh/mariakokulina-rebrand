@@ -6,7 +6,7 @@
 //
 // · Ordena por fecha de captura (EXIF) y, si no hay, por nombre de archivo.
 //   Con --order <archivo.json> respeta un orden explícito: [{ "file": "x.jpg" }, …] o ["x.jpg", …].
-// · Renombra a <slug>-001.jpg … y genera 1600 px (vista) + 480 px (miniatura).
+// · Renombra a <slug>-001.jpg … y genera 1600 px (vista) + 960 px (rejilla) + 480 px (miniatura).
 // · SIN filtros: color natural, solo redimensionado y un enfoque mínimo.
 // · Destino: public/photos/albums/<slug>/ + alta en src/data/albums.json.
 //   Si hay SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY, sube al bucket `albums`
@@ -32,7 +32,7 @@ const COVER = Number(arg('cover', '1'));
 const LIMIT = arg('limit') ? Number(arg('limit')) : Infinity;
 const PUBLISHED = !flag('draft');
 
-const LARGE = 1600, THUMB = 480;
+const LARGE = 1600, MID = 960, THUMB = 480;
 const OUT_DIR = join('public/photos/albums', SLUG);
 const JSON_PATH = 'src/data/albums.json';
 
@@ -121,10 +121,12 @@ for (const it of picked) {
   const img = sharp(join(SRC, it.file)).rotate();
   const large = await img.clone().resize({ width: LARGE, height: LARGE, fit: 'inside', withoutEnlargement: true })
     .sharpen({ sigma: 0.5 }).jpeg({ quality: 82, mozjpeg: true, progressive: true }).toBuffer({ resolveWithObject: true });
+  const mid = await img.clone().resize({ width: MID, height: MID, fit: 'inside', withoutEnlargement: true })
+    .sharpen({ sigma: 0.5 }).jpeg({ quality: 80, mozjpeg: true, progressive: true }).toBuffer();
   const thumb = await img.clone().resize({ width: THUMB, height: THUMB, fit: 'inside', withoutEnlargement: true })
     .jpeg({ quality: 74, mozjpeg: true, progressive: true }).toBuffer();
 
-  let src, thumbUrl;
+  let src, thumbUrl, midUrl;
   if (supa) {
     const up = async (path, body) => {
       const { error } = await supa.storage.from('albums').upload(path, body, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' });
@@ -132,14 +134,17 @@ for (const it of picked) {
       return supa.storage.from('albums').getPublicUrl(path).data.publicUrl;
     };
     src = await up(`${SLUG}/${name}.jpg`, large.data);
+    midUrl = await up(`${SLUG}/${name}-mid.jpg`, mid);
     thumbUrl = await up(`${SLUG}/${name}-thumb.jpg`, thumb);
   } else {
     writeFileSync(join(OUT_DIR, `${name}.jpg`), large.data);
+    writeFileSync(join(OUT_DIR, `${name}-mid.jpg`), mid);
     writeFileSync(join(OUT_DIR, `${name}-thumb.jpg`), thumb);
     src = `/photos/albums/${SLUG}/${name}.jpg`;
+    midUrl = `/photos/albums/${SLUG}/${name}-mid.jpg`;
     thumbUrl = `/photos/albums/${SLUG}/${name}-thumb.jpg`;
   }
-  photos.push({ id: name, src, thumb: thumbUrl, w: large.info.width, h: large.info.height, alt: `${TITLE} — ${basename(it.file)}` });
+  photos.push({ id: name, src, thumb: thumbUrl, mid: midUrl, w: large.info.width, h: large.info.height, alt: `${TITLE} — ${basename(it.file)}` });
   if (n % 20 === 0 || n === picked.length) console.log(`  ✓ ${n} / ${picked.length}`);
 }
 

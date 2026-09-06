@@ -76,7 +76,7 @@ export async function deleteAlbum(id: string): Promise<void> {
 }
 
 /** Guarda una foto ya redimensionada (grande + miniatura) y devuelve sus URLs públicas. */
-export async function storePhoto(albumSlug: string, id: string, large: Buffer, thumb: Buffer, w: number, h: number): Promise<AlbumPhoto> {
+export async function storePhoto(albumSlug: string, id: string, large: Buffer, thumb: Buffer, w: number, h: number, mid?: Buffer): Promise<AlbumPhoto> {
   if (supabaseAdmin) {
     const base = `${albumSlug}/${id}`;
     const up = async (path: string, body: Buffer) => {
@@ -86,22 +86,31 @@ export async function storePhoto(albumSlug: string, id: string, large: Buffer, t
     };
     const src = await up(`${base}.jpg`, large);
     const th = await up(`${base}-thumb.jpg`, thumb);
-    return { id, src, thumb: th, w, h };
+    const md = mid ? await up(`${base}-mid.jpg`, mid) : undefined;
+    return { id, src, thumb: th, mid: md, w, h };
   }
   const dir = join(LOCAL_DIR, albumSlug);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${id}.jpg`), large);
   writeFileSync(join(dir, `${id}-thumb.jpg`), thumb);
-  return { id, src: `/photos/albums/${albumSlug}/${id}.jpg`, thumb: `/photos/albums/${albumSlug}/${id}-thumb.jpg`, w, h };
+  if (mid) writeFileSync(join(dir, `${id}-mid.jpg`), mid);
+  return {
+    id,
+    src: `/photos/albums/${albumSlug}/${id}.jpg`,
+    thumb: `/photos/albums/${albumSlug}/${id}-thumb.jpg`,
+    mid: mid ? `/photos/albums/${albumSlug}/${id}-mid.jpg` : undefined,
+    w, h,
+  };
 }
 
 export async function removePhotoFiles(photo: AlbumPhoto): Promise<void> {
   if (supabaseAdmin) {
-    const paths = [photo.src, photo.thumb].map((u) => u.split(`/${BUCKET}/`)[1]).filter(Boolean);
+    const paths = [photo.src, photo.thumb, photo.mid].filter(Boolean).map((u) => u.split(`/${BUCKET}/`)[1]).filter(Boolean);
     if (paths.length) await supabaseAdmin.storage.from(BUCKET).remove(paths);
     return;
   }
-  for (const u of [photo.src, photo.thumb]) {
+  for (const u of [photo.src, photo.thumb, photo.mid]) {
+    if (!u) continue;
     if (!u.startsWith('/photos/albums/')) continue; // fotos de demo (portfolio/) no se borran
     const f = join(process.cwd(), 'public', u);
     if (existsSync(f)) rmSync(f, { force: true });
