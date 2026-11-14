@@ -1,568 +1,328 @@
 ---
+// HOME. Textos y fotos: content/home.yaml (editable en /keystatic). Álbumes: /admin (Supabase).
+// Orden: portada · tira de 6 fotos · presentación · sobre mí · portafolio · servicios · destinos ·
+//        testimonios · proceso · FAQ · consulta tu fecha (banda oscura) · Instagram.
 import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import AlbumLightbox from '../../components/AlbumLightbox.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import AlbumLightbox from '../../components/album/AlbumLightbox.astro';
+import AlbumCard, { type AlbumTile } from '../../components/album/AlbumCard.astro';
+import PhotoStrip from '../../components/sections/PhotoStrip.astro';
+import Testimonials from '../../components/sections/Testimonials.astro';
+import FaqSection from '../../components/sections/FaqSection.astro';
+import NumberedSteps from '../../components/sections/NumberedSteps.astro';
+import SectionHead from '../../components/ui/SectionHead.astro';
+import CmsImg from '../../components/ui/CmsImg.astro';
+import Icon from '../../components/ui/Icon.astro';
 import { CONNECTION_CALL_LINK } from '../../lib/booking/calcom';
-import { ui, LANGS, type Lang } from '../../i18n/ui';
-import lqipMap from '../../data/lqip.json';
+import { langPaths, type Lang } from '../../i18n';
+import { strings } from '../../i18n/strings';
 import { publishedAlbums } from '../../lib/albums/store';
 import { cover, localized } from '../../lib/albums/types';
+import { home as h, cities, settings, tr, rich, plain, paragraphs, WA } from '../../lib/cms';
+import { cmsImage, cmsImageAt, cmsShareImage, type CmsImage } from '../../lib/cms/image';
+import { faqPage } from '../../lib/seo/schema';
 
-// Blur-up: fondo difuminado inline mientras carga la imagen real (no es un filtro: desaparece al cargar)
-const lq = (p: string) => (lqipMap as Record<string, string>)[p]
-  ? `background-image:url(${(lqipMap as Record<string, string>)[p]});background-size:cover;background-position:center`
-  : undefined;
-
-export function getStaticPaths() {
-  return LANGS.map((lang) => ({ params: { lang } }));
-}
+export const getStaticPaths = langPaths;
 
 const lang = Astro.params.lang as Lang;
-const d = ui[lang];
-const WA = '34600459242';
-const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(d.defaultMessage)}`;
-const L = (en: string, es: string, ru: string, uk: string) =>
-  lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
-const reservar = `/${lang}/reservar`;
-const bodas = `/${lang}/bodas`;
-const pf = (file: string) => `/photos/portfolio/${file}`;
-const pfSet = (file: string) => `${pf(file.replace('.jpg', '-800.jpg'))} 800w, ${pf(file)} 1600w`;
+const s = strings(lang);
+const t = (v: Parameters<typeof tr>[0]) => tr(v, lang);
+const bookingUrl = `/${lang}/reservar`;
+const isImage = <T,>(x: T | null | undefined): x is T => Boolean(x);
 
-// ── Hero: 6 fotogramas verticales 3:4 en color natural (sin velo, sin texto encima) ──
-const heroFrames = [
-  { src: 'p-2-wedding.jpg', alt: '' },
-  { src: 'p-3-couple.jpg', alt: '' },
-  { src: 'p-4-family-beach.jpg', alt: '' },
-  { src: 'p-5-family-walk.jpg', alt: '' },
-  { src: 'p-6-maria.jpg', alt: '' },
-  { src: 'p-1-portrait.jpg', alt: '' },
-];
+// ── Portada (16:9 en ordenador, 3:4 en móvil) y tira de 6 fotogramas ──
+const heroImg = await cmsImage(h.hero.image, [1200, 2000]);
+const heroMobile = await cmsImage(h.hero.imageMobile, [600, 1000]);
+const strip = await Promise.all(h.strip.map(async (f) => ({
+  img: await cmsImage(f.image, [480, 750, 1000]),
+  large: await cmsImageAt(f.image, 1600),
+  thumb: await cmsImageAt(f.image, 480),
+  alt: f.alt ?? '',
+})));
+const stripFrames = strip.filter((f) => f.img);
+const aboutImg = await cmsImage(h.about.photo, [480, 860, 1200]);
 
-// ── Portafolio: cada cuadro es un ÁLBUM (proyecto) con su portada; se abre en /portafolio/<slug> ──
-const catLabels: Record<string, string> = {
-  wedding: L('Weddings', 'Bodas', 'Свадьбы', 'Весілля'),
-  couple: L('Couples', 'Parejas', 'Пары', 'Пари'),
-  family: L('Family', 'Familia', 'Семья', 'Сімʼя'),
-  portrait: L('Portraits', 'Retratos', 'Портреты', 'Портрети'),
-  commercial: L('Commercial', 'Comercial', 'Коммерческая съёмка', 'Комерційна зйомка'),
+// ── Portafolio: un cuadro por álbum publicado ──
+const CATEGORY_IDS = ['wedding', 'couple', 'family', 'portrait', 'commercial'] as const;
+const tabs = [{ id: 'all', label: s.categories.all }, ...CATEGORY_IDS.map((id) => ({ id, label: s.categories[id] }))];
+const tiles: AlbumTile[] = (await publishedAlbums()).map((a) => {
+  const c = cover(a)!;
+  const l = localized(a, lang);
+  return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h };
+});
+
+// ── Servicios ──
+const SERVICE_LINKS: Record<string, string> = { bodas: `/${lang}/bodas`, reservar: bookingUrl, inquire: '#inquire' };
+const services = await Promise.all(h.services.items.map(async (x) => ({
+  img: await cmsImage(x.image, [480, 960]),
+  title: t(x.title), style: t(x.style), body: t(x.body), cta: t(x.cta),
+  from: (x.from ?? '').trim(),
+  href: SERVICE_LINKS[x.link] ?? bookingUrl,
+})));
+
+// ── Destinos: ciudades con «Mostrar en la home» (content/cities) ──
+const destinations = await Promise.all(cities.filter((c) => c.home.show).map(async (c) => ({
+  slug: c.slug,
+  img: await cmsImage(c.home.image || c.photos[0], [480, 960, 1200]),
+  pre: t(c.home.pre), title: t(c.home.title), text: t(c.home.text),
+})));
+
+const steps = h.process.steps.map((x) => ({ title: t(x.title), body: t(x.body) }));
+const faqs = h.faq.items.map((f) => ({ q: t(f.q), a: t(f.a) }));
+const igPhotos = (await Promise.all(h.instagram.photos.map((p) => cmsImage(p, [240, 480])))).filter(isImage);
+const igHandle = settings.instagramHandle || '@mariakokulina';
+
+// ── Formulario «Consulta tu fecha» ──
+const EVENT_TYPES = ['wedding', 'elopement', 'couple', 'family', 'other'] as const;
+const BUDGETS = ['< €1.500', '€1.500 – €2.500', '€2.500 – €4.000', '€4.000 +'];
+
+// Datos para src/scripts/home.ts
+const homeConfig = {
+  lang,
+  whatsapp: WA,
+  bookingUrl,
+  categories: s.categories,
+  strip: {
+    title: 'Maria Kokulina',
+    meta: t(h.hero.label),
+    photos: stripFrames.map((f) => ({ src: f.large?.src ?? f.img!.src, thumb: f.thumb?.src ?? f.img!.src, alt: f.alt || 'Maria Kokulina' })),
+  },
+  labels: { sendWhatsapp: s.inquire.sendWhatsapp, bookOnline: s.inquire.bookOnline, waIntro: s.inquire.waIntro, date: s.inquire.date, place: s.inquire.place, type: s.inquire.type, budget: s.inquire.budget },
 };
-const albumLabel = L('Album', 'Álbum', 'Альбом', 'Альбом');
-const albums = await publishedAlbums();
-const tiles = albums.map((a) => { const c = cover(a)!; const l = localized(a, lang); return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h }; });
-const tabs = [{ id: 'all', label: L('All', 'Todo', 'Все', 'Усе') }, ...Object.entries(catLabels).map(([id, label]) => ({ id, label }))];
 
-// ── Experiencias (los "desde €" coinciden con el catálogo de reservas) ──
-const services = [
-  { photo: 'w5.jpg', album: ['boda-eva-y-oliver', 'boda-eva-y-oliver-018'], href: bodas, from: '',
-    title: L('Weddings', 'Bodas', 'Свадьбы', 'Весілля'),
-    style: L('Editorial · full day', 'Editorial · día completo', 'Editorial · весь день', 'Editorial · весь день'),
-    body: L('Full-day coverage on the Costa del Sol and worldwide, calm, unobtrusive, in your language.', 'Cobertura de día completo en la Costa del Sol y el mundo, tranquila, discreta, en tu idioma.', 'Съёмка весь день на Коста-дель-Соль и по миру, спокойно, незаметно, на вашем языке.', 'Зйомка весь день на Коста-дель-Соль і по світу, спокійно, непомітно, вашою мовою.'),
-    cta: L('Collections', 'Colecciones', 'Коллекции', 'Колекції') },
-  { photo: 'couple1.jpg', album: ['love-story-sara-y-allen', 'love-story-sara-y-allen-014'], href: reservar, from: '€110',
-    title: L('Couples', 'Parejas', 'Пары', 'Пари'),
-    style: L('Golden hour · Mediterranean', 'Golden hour · Mediterráneo', 'Golden hour · Средиземноморье', 'Golden hour · Середземноморʼя'),
-    body: L('Engagements, proposals and anniversaries at sunset, direction that feels like a walk, not a shoot.', 'Pedidas, propuestas y aniversarios al atardecer, una dirección que se siente como un paseo, no una sesión.', 'Помолвки, предложения и годовщины на закате: съёмка, похожая на прогулку.', 'Заручини, освідчення та річниці на заході сонця: зйомка, схожа на прогулянку.'),
-    cta: L('Book online', 'Reservar online', 'Забронировать', 'Забронювати') },
-  { photo: 'family2.jpg', album: ['familia-ben', 'familia-ben-001'], href: reservar, from: '€200',
-    title: L('Family', 'Familia', 'Семья', 'Сімʼя'),
-    style: L('Real moments · natural light', 'Momentos reales · luz natural', 'Настоящие моменты · дневной свет', 'Справжні моменти · денне світло'),
-    body: L('An hour of play and connection on the beach or in the old town, before this chapter ends.', 'Una hora de juego y conexión en la playa o el casco antiguo, antes de que este capítulo termine.', 'Час игры и близости на пляже или в старом городе, пока эта глава не закончилась.', 'Година гри та близькості на пляжі чи в старому місті, поки цей розділ не скінчився.'),
-    cta: L('Book online', 'Reservar online', 'Забронировать', 'Забронювати') },
-  { photo: 'portrait1.jpg', album: ['retrato-de-gulnaza', 'retrato-de-gulnaza-001'], href: reservar, from: '€150',
-    title: L('Portrait & brand', 'Retrato y marca', 'Портрет и бренд', 'Портрет і бренд'),
-    style: L('Editorial · timeless', 'Editorial · atemporal', 'Editorial · вне времени', 'Editorial · поза часом'),
-    body: L('Individual portraits and personal-brand imagery that speak before you do.', 'Retratos individuales e imagen de marca personal que hablan antes que tú.', 'Индивидуальные портреты и имидж личного бренда, которые говорят за вас.', 'Індивідуальні портрети та імідж особистого бренду, які говорять за вас.'),
-    cta: L('Book online', 'Reservar online', 'Забронировать', 'Забронювати') },
-  { photo: 'w4.jpg', album: ['retrato-de-yana', 'retrato-de-yana-006'], href: '#inquire', from: '',
-    title: L('Commercial shootings', 'Sesiones comerciales', 'Коммерческая съёмка', 'Комерційна зйомка'),
-    style: L('Brands · product · lifestyle', 'Marcas · producto · lifestyle', 'Бренды · продукт · lifestyle', 'Бренди · продукт · lifestyle'),
-    body: L('Visual content for brands and businesses: product, lifestyle and e-commerce, with experience for Freepik, Amazon and Etsy.', 'Contenido visual para marcas y negocios: producto, lifestyle y e-commerce, con experiencia para Freepik, Amazon y Etsy.', 'Визуальный контент для брендов и бизнеса: продукт, lifestyle и e-commerce; опыт работы с Freepik, Amazon и Etsy.', 'Візуальний контент для брендів і бізнесу: продукт, lifestyle та e-commerce; досвід роботи з Freepik, Amazon та Etsy.'),
-    cta: L('Ask for a quote', 'Pedir presupuesto', 'Запросить расчёт', 'Запитати розрахунок') },
-];
-
-// La foto de cada experiencia sale de un álbum real del portafolio; si ese álbum
-// deja de estar publicado, cae en la imagen de `public/photos/portfolio/`.
-const svcCards = services.map((s) => {
-  const a = albums.find((x) => x.slug === s.album[0]);
-  const p = a?.photos.find((q) => q.id === s.album[1]) ?? a?.photos[0];
-  return {
-    ...s,
-    img: p
-      ? { src: p.mid ?? p.src, srcset: [`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', '), w: p.w, h: p.h, lq: undefined }
-      : { src: pf(s.photo), srcset: pfSet(s.photo), w: 1600, h: 2000, lq: lq(`portfolio/${s.photo}`) },
-  };
-});
-
-// ── Destinos (carrusel foto + texto, enlaza a las páginas de ciudad) ──
-const destinations = [
-  { slug: 'malaga', photo: 'family1.jpg', album: ['love-story-sara-y-allen', 'love-story-sara-y-allen-010'], pre: L('Where I live', 'Donde vivo', 'Где я живу', 'Де я живу'),
-    title: L('Málaga, my home', 'Málaga, mi casa', 'Малага, мой дом', 'Малага, мій дім'),
-    text: L('The honey-coloured old town at sunset, quiet beaches at sunrise, gardens in spring. I know exactly where the light falls at every hour.', 'El casco antiguo color miel al atardecer, las playas tranquilas al amanecer, los jardines en primavera. Sé exactamente dónde cae la luz a cada hora.', 'Медовый старый город на закате, тихие пляжи на рассвете, сады весной. Я точно знаю, где падает свет в каждый час.', 'Медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні. Я точно знаю, де падає світло щогодини.') },
-  { slug: 'marbella', photo: 'couple1.jpg', album: ['boda-eva-y-oliver', 'boda-eva-y-oliver-030'], pre: L('Where most weddings happen', 'Donde suceden las bodas', 'Где проходят свадьбы', 'Де відбуваються весілля'),
-    title: L('Marbella, the Golden Mile', 'Marbella, la Milla de Oro', 'Марбелья, Золотая миля', 'Марбелья, Золота миля'),
-    text: L('From the orange-tree squares of the old town to the villas of the Golden Mile, far from the postcard clichés.', 'De las plazas con naranjos del casco antiguo a las villas de la Milla de Oro, lejos del cliché de postal.', 'От апельсиновых площадей старого города до вилл Золотой мили, вдали от открыточных клише.', 'Від апельсинових площ старого міста до вілл Золотої милі, далеко від листівкових кліше.') },
-  { slug: 'ronda', photo: 'w1.jpg', album: ['retrato-de-yana', 'retrato-de-yana-001'], pre: L('Destination romance', 'Romance de destino', 'Destination-романтика', 'Destination-романтика'),
-    title: L('Ronda, on the cliff', 'Ronda, sobre el tajo', 'Ронда, над обрывом', 'Ронда, над урвищем'),
-    text: L('A city on a cliff, the Puente Nuevo at first light, vineyards and haciendas all around. I plan the timing so the light does the rest.', 'Una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Planifico el timing para que la luz haga el resto.', 'Город над обрывом, мост Пуэнте-Нуэво в первом свете, виноградники и асьенды вокруг. Я планирую тайминг, а свет делает остальное.', 'Місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Я планую таймінг, а світло робить решту.') },
-];
-
-// Igual que las Experiencias: la foto de cada destino sale de un álbum real.
-const destCards = destinations.map((x) => {
-  const a = albums.find((z) => z.slug === x.album[0]);
-  const p = a?.photos.find((q) => q.id === x.album[1]) ?? a?.photos[0];
-  return {
-    ...x,
-    img: p
-      ? { src: p.mid ?? p.src, srcset: [`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', '), w: p.w, h: p.h, lq: undefined }
-      : { src: pf(x.photo), srcset: pfSet(x.photo), w: 1600, h: 2000, lq: lq(`portfolio/${x.photo}`) },
-  };
-});
-
-const steps = [
-  { t: d.step1Title, b: d.step1Body },
-  { t: d.step2Title, b: d.step2Body },
-  { t: d.step3Title, b: d.step3Body },
-];
-
-const testimonials = [
-  { quote: d.testi1, name: d.testi1Name, tag: d.testi1Tag },
-  { quote: d.testi2, name: d.testi2Name, tag: d.testi2Tag },
-  { quote: d.testi3, name: d.testi3Name, tag: d.testi3Tag },
-];
-
-const eventTypes = [
-  { v: 'wedding',   label: L('Wedding', 'Boda', 'Свадьба', 'Весілля') },
-  { v: 'elopement', label: L('Elopement / destination', 'Elopement / destino', 'Элопмент / destination', 'Елопмент / destination') },
-  { v: 'couple',    label: L('Couple / engagement', 'Pareja / pedida', 'Пара / помолвка', 'Пара / заручини') },
-  { v: 'family',    label: L('Family', 'Familia', 'Семья', 'Сімʼя') },
-  { v: 'other',     label: L('Other', 'Otro', 'Другое', 'Інше') },
-];
-const budgets = ['< €1.500', '€1.500 – €2.500', '€2.500 – €4.000', '€4.000 +'];
-
-const faqs = [
-  // The multilingual promise is the moat, make it an explicit question (top-site pattern)
-  { q: L('Which language will you speak with us?', '¿En qué idioma hablarás con nosotros?', 'На каком языке вы будете с нами говорить?', 'Якою мовою ви з нами розмовлятимете?'),
-    a: L('Yours. The whole experience, first message, session direction and delivery, happens in English, Spanish, Russian or Ukrainian, with no translator in between.', 'En el tuyo. Toda la experiencia, primer mensaje, dirección de la sesión y entrega, es en español, inglés, ruso o ucraniano, sin traductores de por medio.', 'На вашем. Весь процесс, от первого сообщения до съёмки и передачи фото, на русском, английском, испанском или украинском, без переводчиков.', 'Вашою. Весь процес, від першого повідомлення до зйомки та передачі фото, українською, англійською, іспанською чи російською, без перекладачів.') },
-  // Antelación: urgencia honesta (los sábados de temporada alta se reservan con casi un año)
-  { q: L('How far in advance should we book?', '¿Con cuánta antelación deberíamos reservar?', 'За сколько времени лучше бронировать?', 'За скільки часу краще бронювати?'),
-    a: L('For weddings, 9-12 months ahead is ideal: high-season Saturdays (May, June, September and October) go first. For sessions, 2-4 weeks is usually enough.', 'Para bodas, lo ideal es 9-12 meses antes: los sábados de temporada alta (mayo, junio, septiembre y octubre) son los primeros en reservarse. Para sesiones, con 2-4 semanas suele bastar.', 'Для свадеб идеально за 9-12 месяцев: субботы высокого сезона (май, июнь, сентябрь, октябрь) разбирают первыми. Для фотосессий обычно достаточно 2-4 недель.', 'Для весіль ідеально за 9-12 місяців: суботи високого сезону (травень, червень, вересень, жовтень) розбирають першими. Для фотосесій зазвичай достатньо 2-4 тижнів.') },
-  { q: d.faq1Q, a: d.faq1A },
-  { q: d.faq2Q, a: d.faq2A },
-  { q: d.faq3Q, a: d.faq3A },
-  { q: d.faq4Q, a: d.faq4A },
-  { q: d.faq5Q, a: d.faq5A },
-];
-const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
-
-// Instagram: seis cuadros tomados de álbumes reales del portafolio (uno por
-// proyecto, sin repetir los de Experiencias). Si alguno deja de estar publicado
-// se cae en la foto antigua de `public/photos/portfolio/`.
-const igPicks: [string, string, string][] = [
-  ['love-story-nadin-y-sebastian', 'love-story-nadin-y-sebastian-001', 'w2.jpg'],
-  ['boda-eva-y-oliver', 'boda-eva-y-oliver-012', 'couple1.jpg'],
-  ['familia-ben', 'familia-ben-004', 'family1.jpg'],
-  ['retrato-marca-personal', 'retrato-marca-personal-001', 'portrait2.jpg'],
-  ['boda-luke-y-craig', 'boda-luke-y-craig-120', 'w6.jpg'],
-  ['expanish', 'expanish-036', 'w7.jpg'],
-];
-const igPhotos = igPicks.map(([slug, id, fallback]) => {
-  const a = albums.find((x) => x.slug === slug);
-  const p = a?.photos.find((q) => q.id === id) ?? a?.photos[0];
-  return p
-    ? { src: p.thumb, srcset: [`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', '), lq: undefined }
-    : { src: pf(fallback.replace('.jpg', '-800.jpg')), srcset: undefined, lq: lq(`portfolio/${fallback}`) };
-});
+const shareImage = await cmsShareImage(h.seo.image || h.hero.image);
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Layout lang={lang} title={d.metaTitle} description={d.metaDescription} waHref={waHref} preloadImage="/photos/hero/hero-wide-1200.jpg" preloadSrcset="/photos/hero/hero-wide-1200.jpg 1200w, /photos/hero/hero-wide.jpg 2000w" preloadMedia="(min-width: 721px)" mobileCta="#inquire">
-
+<Layout
+  lang={lang}
+  title={plain(t(h.seo.title))}
+  description={plain(t(h.seo.description))}
+  image={shareImage && { ...shareImage, alt: t(h.hero.alt) }}
+  schema={[faqPage(faqs)]}
+  preload={heroImg ? { src: heroImg.src, srcset: heroImg.srcset, media: '(min-width: 721px)' } : undefined}
+  mobileCta="#inquire"
+>
   <Header lang={lang} />
 
   <main>
-
-    <!-- 1 · HERO GRANDE (del sitio actual): foto a sangre, frase en serif sobre la zona clara, sin velo -->
+    <!-- Portada: foto a sangre con el título en serif sobre la zona clara, sin velo -->
     <section class="hero-main" id="hero" aria-label="Maria Kokulina Photography">
-      <picture>
-        <source media="(max-width: 720px)" srcset="/photos/hero/p-1-portrait.jpg"/>
-        <img src="/photos/hero/hero-wide.jpg" srcset="/photos/hero/hero-wide-1200.jpg 1200w, /photos/hero/hero-wide.jpg 2000w" sizes="100vw" alt="Maria Kokulina, seaside portrait in natural light, Costa del Sol" width="2000" height="1125" fetchpriority="high" style={lq('hero/hero-wide.jpg')}/>
-      </picture>
+      {heroImg && (
+        <picture>
+          {heroMobile && <source media="(max-width: 720px)" srcset={heroMobile.srcset} sizes="100vw" />}
+          <CmsImg image={heroImg} alt={t(h.hero.alt)} sizes="100vw" priority />
+        </picture>
+      )}
       <div class="hero-main-text">
-        <p class="label">{L('Wedding & family photographer', 'Fotógrafa de bodas y familias', 'Свадебный и семейный фотограф', 'Весільний і сімейний фотограф')} · Málaga · Marbella</p>
-        <h1 id="heroTitle" set:html={L('In the <em>language</em><br>of your emotions', 'En el <em>idioma</em><br>de tus emociones', 'На <em>языке</em><br>ваших эмоций', 'Мовою <em>ваших</em><br>емоцій')}></h1>
+        <p class="label">{t(h.hero.label)}</p>
+        <h1 id="heroTitle" set:html={rich(t(h.hero.title))} />
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#inquire">{L('Check your date', 'Consulta tu fecha', 'Узнать дату', 'Дізнатись дату')}</a>
-          <a class="link-cta" href="#portfolio">{L('View portfolio', 'Ver portafolio', 'Портфолио', 'Портфоліо')}</a>
+          <a class="btn btn-primary" href="#inquire">{t(h.hero.ctaPrimary)}</a>
+          <a class="link-cta" href="#portfolio">{t(h.hero.ctaSecondary)}</a>
         </div>
       </div>
     </section>
 
-    <!-- 2 · TIRA DE 6 FOTOGRAMAS 3:4 (de la referencia): color natural, sin velo -->
-    <section class="hero-strip" aria-label={L('Portfolio preview', 'Avance del portafolio', 'Превью портфолио', 'Превʼю портфоліо')}>
-      {heroFrames.map((f, i) => (
-        <button type="button" class="hero-frame" data-i={i} aria-label={L('Enlarge photo', 'Ampliar foto', 'Увеличить фото', 'Збільшити фото')}>
-          <img src={`/photos/hero/${f.src}`} alt={f.alt} width="750" height="1000" loading={i > 1 ? 'lazy' : undefined} decoding="async" style={lq(`hero/${f.src}`)}/>
-          <span class="hero-frame-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id={`uaFlagStrip${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7"/><stop offset="0.5" stop-color="#FFD700"/></linearGradient></defs><path class="heart-fill" fill={`url(#uaFlagStrip${i})`} d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/></svg></span>
-        </button>
-      ))}
-    </section>
-
+    <PhotoStrip
+      id="heroStrip"
+      images={stripFrames.map((f) => f.img as CmsImage)}
+      label={s.portfolio.previewLabel}
+      sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw"
+      interactive
+      enlargeLabel={s.portfolio.enlargePhoto}
+    />
     <AlbumLightbox lang={lang} />
 
-    <!-- 3 · INTRO (rótulo + texto + línea de confianza) -->
+    <!-- Presentación: rótulo + frase + línea de confianza -->
     <section class="hero-intro">
       <div class="container text-block reveal">
         <span class="text-block-mark" aria-hidden="true"></span>
-        <p class="label">{L('Wedding & family photographer', 'Fotógrafa de bodas y familias', 'Свадебный и семейный фотограф', 'Весільний і сімейний фотограф')} · Málaga · Marbella · Costa del Sol</p>
-        <p class="hero-style">{L(
-          'Editorial photography in natural light, on the Costa del Sol and worldwide, in English, Spanish, Russian & Ukrainian.',
-          'Fotografía editorial en luz natural, en la Costa del Sol y el mundo, en español, inglés, ruso y ucraniano.',
-          'Editorial-фотография в естественном свете, на Коста-дель-Соль и по миру, на русском, английском, испанском и украинском.',
-          'Editorial-фотографія у природному світлі, на Коста-дель-Соль і по світу, українською, англійською, іспанською та російською.'
-        )}</p>
-        <p class="label bottom-label">
-          <span>{L('15+ years', '15+ años', '15+ лет', '15+ років')}</span>
-          <span>EN ES RU UA</span>
-          <span>{L('Preview in 48 h', 'Adelanto en 48 h', 'Превью за 48 ч', 'Превʼю за 48 год')}</span>
-          <span>{L('Replies within hours', 'Respuesta en horas', 'Ответ в течение часов', 'Відповідь протягом годин')}</span>
-        </p>
+        <p class="label">{t(h.intro.label)}</p>
+        <p class="hero-style">{t(h.intro.text)}</p>
+        <p class="label bottom-label">{h.intro.highlights.map((x) => <span>{t(x)}</span>)}</p>
       </div>
     </section>
 
-    <!-- 3 · ABOUT (bloque claro: texto + foto) -->
+    <!-- Sobre mí -->
     <section class="about-block" id="about" aria-labelledby="aboutTitle">
       <div class="container about-block-inner">
-        <div class="about-block-photo reveal">
-          <img src="/photos/about/maria.jpg" srcset="/photos/about/maria-800.jpg 800w, /photos/about/maria.jpg 1200w" sizes="(max-width: 980px) 90vw, 430px" alt="Maria Kokulina, editorial wedding photographer based in Málaga" width="1200" height="1500" loading="lazy" decoding="async" style={lq('about/maria.jpg')}/>
-        </div>
+        {aboutImg && (
+          <div class="about-block-photo reveal">
+            <CmsImg image={aboutImg} alt={`Maria Kokulina · ${t(h.hero.label)}`} sizes="(max-width: 980px) 90vw, 430px" />
+          </div>
+        )}
         <div class="about-block-text reveal">
-          <p class="label">{L('Hi, Iʼm Maria', 'Hola, soy Maria', 'Привет, я Мария', 'Привіт, я Марія')}</p>
-          <h2 id="aboutTitle">{d.aboutTitle}</h2>
-          <p>{d.aboutBody}</p>
-          <p>{d.aboutBody2}</p>
-          <p class="about-credentials">{d.aboutCredentials}</p>
-          <a class="link-cta" href="#inquire">{L('Letʼs talk about your day', 'Hablemos de tu día', 'Поговорим о вашем дне', 'Поговоримо про ваш день')} →</a>
-          <br/>
-          <a class="about-ig" href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">@mariakokulina</a>
+          <p class="label">{t(h.about.label)}</p>
+          <h2 id="aboutTitle" set:html={rich(t(h.about.title))} />
+          {paragraphs(t(h.about.body)).map((p) => <p>{p}</p>)}
+          {t(h.about.credentials) && <p class="about-credentials">{t(h.about.credentials)}</p>}
+          <a class="link-cta" href="#inquire">{t(h.about.cta)} →</a>
+          <br />
+          <a class="about-ig" href={settings.instagram} target="_blank" rel="noopener">{igHandle}</a>
         </div>
       </div>
     </section>
 
-    <!-- 5 · PORTAFOLIO: rejilla completa, pestañas que filtran -->
+    <!-- Portafolio: un cuadro por álbum; pestañas que filtran; «Cargar más» -->
     <section class="portfolio" id="portfolio" aria-labelledby="pfTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('Portfolio', 'Portafolio', 'Портфолио', 'Портфоліо')}</p>
-        <h2 id="pfTitle" set:html={L('Real moments, <em>natural light</em>', 'Momentos reales, <em>luz natural</em>', 'Настоящие моменты, <em>естественный свет</em>', 'Справжні моменти, <em>природне світло</em>')}></h2>
-      </div>
+      <SectionHead id="pfTitle" label={t(h.portfolio.label)} title={t(h.portfolio.title)} />
       <div class="pf-tabs reveal" role="tablist">
-        {tabs.map((t, i) => (
-          <button class={`pf-tab${i === 0 ? ' active' : ''}`} data-cat={t.id} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{t.label}</button>
+        {tabs.map((tab, i) => (
+          <button class:list={['pf-tab', { active: i === 0 }]} data-cat={tab.id} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{tab.label}</button>
         ))}
       </div>
       <div class="pf-grid" id="pfGrid">
-        {tiles.map((t, j) => (
-          <a class="pf-item" href={`/${lang}/portafolio/${t.slug}`} data-cat={t.cat} hidden={j >= 3}>
-            <span class="pf-item-photo">
-              <img src={t.thumb} srcset={[`${t.thumb} 480w`, t.mid ? `${t.mid} 960w` : null, `${t.src} 1600w`].filter(Boolean).join(', ')} sizes="(max-width: 640px) 45vw, 380px" alt={t.title} loading="lazy" decoding="async" width={t.w} height={t.h}/>
-              <span class="pf-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>{albumLabel} · {t.count}</span>
-              <span class="hero-frame-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id={`uaFlagPf${j}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7"/><stop offset="0.5" stop-color="#FFD700"/></linearGradient></defs><path class="heart-fill" fill={`url(#uaFlagPf${j})`} d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/></svg></span>
-            </span>
-            <span class="pf-item-cap"><b>{t.title}</b><span>{catLabels[t.cat]} · {t.loc}</span><span class="pf-item-link">{L('View album', 'Ver álbum', 'Открыть альбом', 'Відкрити альбом')} →</span></span>
-          </a>
-        ))}
+        {tiles.map((tile, i) => <AlbumCard tile={tile} lang={lang} full hidden={i >= 3} />)}
       </div>
-      <script type="application/json" id="pfData" set:html={JSON.stringify(tiles)}></script>
+      {tiles[0] && <template id="pfTileTpl"><AlbumCard tile={tiles[0]} lang={lang} full /></template>}
       <div class="pf-more">
-        <button class="btn btn-secondary" id="pfMore" type="button">{L('Load more', 'Cargar más', 'Показать ещё', 'Показати ще')}</button>
+        <button class="btn btn-secondary" id="pfMore" type="button">{s.portfolio.loadMore}</button>
       </div>
       <div class="pf-foot reveal">
-        <a class="link-cta" href={bodas}>{L('Weddings & collections', 'Bodas y colecciones', 'Свадьбы и коллекции', 'Весілля та колекції')} →</a>
+        <a class="link-cta" href={`/${lang}/bodas`}>{s.portfolio.weddingsLink} →</a>
       </div>
     </section>
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- 6 · EXPERIENCIAS -->
-    <section class="section container" id="services" aria-labelledby="svcTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('Services', 'Servicios', 'Услуги', 'Послуги')}</p>
-        <h2 id="svcTitle" set:html={L('Choose your <em>story</em>', 'Elige tu <em>historia</em>', 'Выберите свою <em>историю</em>', 'Оберіть свою <em>історію</em>')}></h2>
-        <p>{L('Clear starting prices, everything agreed upfront, and always in your language.', 'Precios de partida claros, todo acordado de antemano, y siempre en tu idioma.', 'Понятные стартовые цены, всё согласовано заранее, и всегда на вашем языке.', 'Зрозумілі стартові ціни, все узгоджено заздалегідь, і завжди вашою мовою.')}</p>
-      </div>
+    <!-- Servicios -->
+    <section class="section container" id="services" aria-labelledby="svcTitle" data-carousel="cards">
+      <SectionHead id="svcTitle" label={t(h.services.label)} title={t(h.services.title)} subtitle={t(h.services.subtitle)} />
       <div class="services-track">
-      <div class="services-grid" id="svcTrack">
-        {svcCards.map((s, i) => (
-          <a class="svc-card reveal" style={`--i:${i}`} href={s.href}>
-            <div class="svc-card-photo">
-              <img src={s.img.src} srcset={s.img.srcset} sizes="(max-width: 480px) 92vw, (max-width: 900px) 46vw, 290px" alt={s.title} loading="lazy" decoding="async" width={s.img.w} height={s.img.h} style={s.img.lq}/>
-            </div>
-            <h3>{s.title}</h3>
-            <p class="svc-card-style">{s.style}</p>
-            <p>{s.body}</p>
-            <div class="svc-card-foot">
-              {s.from ? <span class="svc-card-from">{L('From', 'Desde', 'От', 'Від')}<b>{s.from}</b></span> : <span class="svc-card-from">{L('On request', 'A medida', 'По запросу', 'На запит')}</span>}
-              <span class="svc-card-cta">{s.cta} →</span>
-            </div>
-          </a>
-        ))}
-      </div>
+        <div class="services-grid" data-track>
+          {services.map((x, i) => (
+            <a class="svc-card reveal" style={`--i:${i}`} href={x.href}>
+              <div class="svc-card-photo">
+                {x.img && <CmsImg image={x.img} alt={x.title} sizes="(max-width: 480px) 92vw, (max-width: 900px) 46vw, 290px" />}
+              </div>
+              <h3>{x.title}</h3>
+              <p class="svc-card-style">{x.style}</p>
+              <p>{x.body}</p>
+              <div class="svc-card-foot">
+                {x.from
+                  ? <span class="svc-card-from">{s.common.from}<b>{x.from}</b></span>
+                  : <span class="svc-card-from">{s.common.onRequest}</span>}
+                <span class="svc-card-cta">{x.cta} →</span>
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
       <div class="dest-nav svc-nav">
-        <button class="dest-arrow" id="svcPrev" aria-label="Previous">‹</button>
-        <span class="dest-counter" id="svcCounter">01 / {String(services.length).padStart(2, '0')}</span>
-        <button class="dest-arrow" id="svcNext" aria-label="Next">›</button>
+        <button class="dest-arrow" data-prev aria-label="Previous">‹</button>
+        <span class="dest-counter" data-counter>01 / {pad(services.length)}</span>
+        <button class="dest-arrow" data-next aria-label="Next">›</button>
       </div>
     </section>
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- 7 · DESTINOS (carrusel foto + texto sobre banda cálida) -->
+    <!-- Destinos: carrusel foto + texto que enlaza a las páginas de ciudad -->
     <section class="section" id="destinos" aria-labelledby="destTitle" style="padding-bottom:0">
-      <div class="section-head reveal">
-        <p class="label">{L('Destinations', 'Destinos', 'Направления', 'Напрямки')}</p>
-        <h2 id="destTitle">{L('Where I photograph', 'Dónde fotografío', 'Где я снимаю', 'Де я знімаю')}</h2>
-      </div>
-      <div class="dest container">
+      <SectionHead id="destTitle" label={t(h.destinations.label)} title={t(h.destinations.title)} />
+      <div class="dest container" data-carousel="pages">
         <div class="dest-underlay" aria-hidden="true"></div>
-        <div class="dest-track" id="destTrack">
-          {destCards.map((x) => (
+        <div class="dest-track" data-track>
+          {destinations.map((x) => (
             <article class="dest-slide">
               <div class="dest-img">
-                <img src={x.img.src} srcset={x.img.srcset} sizes="(max-width: 760px) 92vw, 560px" alt={x.title} loading="lazy" decoding="async" width={x.img.w} height={x.img.h} style={x.img.lq}/>
+                {x.img && <CmsImg image={x.img} alt={x.title} sizes="(max-width: 760px) 92vw, 560px" />}
               </div>
               <div class="dest-text">
                 <p class="label">{x.pre}</p>
                 <h3>{x.title}</h3>
                 <p>{x.text}</p>
-                <a class="link-cta" href={`/${lang}/fotografa/${x.slug}`}>{L('Read more', 'Leer más', 'Подробнее', 'Докладніше')} →</a>
+                <a class="link-cta" href={`/${lang}/fotografa/${x.slug}`}>{s.common.readMore} →</a>
               </div>
             </article>
           ))}
         </div>
         <div class="dest-nav">
-          <button class="dest-arrow" id="destPrev" aria-label="Previous">‹</button>
-          <span class="dest-counter" id="destCounter">01 / {String(destinations.length).padStart(2, '0')}</span>
-          <button class="dest-arrow" id="destNext" aria-label="Next">›</button>
+          <button class="dest-arrow" data-prev aria-label="Previous">‹</button>
+          <span class="dest-counter" data-counter>01 / {pad(destinations.length)}</span>
+          <button class="dest-arrow" data-next aria-label="Next">›</button>
         </div>
       </div>
     </section>
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- 8 · PALABRAS -->
-    <section class="section container" aria-labelledby="kindTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('Kind words', 'Palabras', 'Отзывы', 'Відгуки')}</p>
-        <h2 id="kindTitle">{d.testimonialsTitle}</h2>
-      </div>
-      <div class="testi-grid">
-        {testimonials.map((t, i) => (
-          <figure class="testi-card reveal" style={`--i:${i}`}>
-            <blockquote class="testi-quote">{t.quote}</blockquote>
-            <figcaption class="testi-foot"><span class="testi-name">{t.name}</span><span class="testi-tag">{t.tag}</span></figcaption>
-          </figure>
-        ))}
-      </div>
-      <p class="testi-rating reveal">{L('5.0 · 47 reviews', '5.0 · 47 reseñas', '5.0 · 47 отзывов', '5.0 · 47 відгуків')} · Fearless Photographers · ISPWP</p>
-    </section>
+    <Testimonials lang={lang} showRating />
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- 9 · PROCESO -->
+    <!-- Cómo funciona -->
     <section class="section container" id="process" aria-labelledby="processTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('How it works', 'Cómo funciona', 'Как это работает', 'Як це працює')}</p>
-        <h2 id="processTitle">{d.journeyTitle}</h2>
-        <p>{d.journeySubtitle}</p>
-      </div>
-      <div class="process-grid">
-        {steps.map((s, i) => (
-          <div class="process-step reveal" style={`--i:${i}`}>
-            <div class="process-step-num">{String(i + 1).padStart(2, '0')}</div>
-            <h3>{s.t}</h3>
-            <p>{s.b}</p>
-          </div>
-        ))}
-      </div>
+      <SectionHead id="processTitle" label={t(h.process.label)} title={t(h.process.title)} subtitle={t(h.process.subtitle)} />
+      <NumberedSteps steps={steps} />
       <div class="pf-foot reveal">
-        <a class="link-cta" href="#inquire">{L('Check your date', 'Consulta tu fecha', 'Узнать дату', 'Дізнатись дату')} →</a>
+        <a class="link-cta" href="#inquire">{t(h.hero.ctaPrimary)} →</a>
       </div>
     </section>
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- 10 · FAQ -->
-    <section class="section container" id="faq" aria-labelledby="faqTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('Good to know', 'Bueno saber', 'Полезно знать', 'Корисно знати')}</p>
-        <h2 id="faqTitle">{d.faqTitle}</h2>
-      </div>
-      <div class="faq-list reveal">
-        {faqs.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
-      </div>
-      <script type="application/ld+json" set:html={faqSchema} />
-    </section>
+    <FaqSection label={t(h.faq.label)} title={t(h.faq.title)} items={faqs} />
 
-    <!-- 11 · CONSULTAR FECHA -->
+    <!-- Consulta tu fecha (banda oscura): bodas → WhatsApp · sesiones → reserva online -->
     <section class="section availability band-dark" id="inquire" aria-labelledby="availTitle">
       <div class="container avail-inner">
-        <p class="label">{L('Letʼs begin', 'Empecemos', 'Начнём', 'Почнімо')}</p>
-        <h2 id="availTitle" set:html={L('Check your <em>date</em>', 'Consulta tu <em>fecha</em>', 'Узнай <em>дату</em>', 'Дізнайся <em>дату</em>')}></h2>
-        <p class="avail-scarcity">{L(
-          'I take on a limited number of weddings each year, so every couple gets the time they deserve.',
-          'Acepto un número limitado de bodas al año, para dedicarle a cada una el tiempo que merece.',
-          'Я беру ограниченное число свадеб в год, чтобы каждой паре досталось столько внимания, сколько она заслуживает.',
-          'Я беру обмежену кількість весіль на рік, щоб кожна пара отримала стільки уваги, скільки заслуговує.'
-        )}</p>
-        <p class="avail-sub">{L('Tell me a little about your day and Iʼll reply personally, usually within a few hours.', 'Cuéntame un poco sobre tu día y te respondo personalmente, normalmente en unas horas.', 'Расскажите немного о вашем дне, отвечу лично, обычно за пару часов.', 'Розкажіть трохи про ваш день, відповім особисто, зазвичай за кілька годин.')}</p>
+        <p class="label">{t(h.inquire.label)}</p>
+        <h2 id="availTitle" set:html={rich(t(h.inquire.title))} />
+        {t(h.inquire.scarcity) && <p class="avail-scarcity">{t(h.inquire.scarcity)}</p>}
+        {t(h.inquire.sub) && <p class="avail-sub">{t(h.inquire.sub)}</p>}
         <form class="avail-form" id="availForm">
           <div class="avail-field">
-            <label for="avDate">{L('Event date', 'Fecha del evento', 'Дата события', 'Дата події')}</label>
-            <input type="date" id="avDate" name="date"/>
+            <label for="avDate">{s.inquire.eventDate}</label>
+            <input type="date" id="avDate" name="date" />
           </div>
           <div class="avail-field">
-            <label for="avPlace">{L('Place', 'Lugar', 'Место', 'Місце')}</label>
-            <input type="text" id="avPlace" name="place" placeholder={L('Marbella, Ronda, abroad…', 'Marbella, Ronda, fuera…', 'Марбелья, Ронда, за рубежом…', 'Марбелья, Ронда, за кордоном…')}/>
+            <label for="avPlace">{s.inquire.place}</label>
+            <input type="text" id="avPlace" name="place" placeholder={s.inquire.placePlaceholder} />
           </div>
           <div class="avail-field">
-            <label for="avType">{L('Type', 'Tipo', 'Тип', 'Тип')}</label>
-            <select id="avType" name="type">{eventTypes.map((t) => <option value={t.v}>{t.label}</option>)}</select>
+            <label for="avType">{s.inquire.type}</label>
+            <select id="avType" name="type">{EVENT_TYPES.map((v) => <option value={v}>{s.inquire.eventTypes[v]}</option>)}</select>
           </div>
           <div class="avail-field">
-            <label for="avBudget">{L('Budget', 'Presupuesto', 'Бюджет', 'Бюджет')}</label>
+            <label for="avBudget">{s.inquire.budget}</label>
             <select id="avBudget" name="budget">
-              <option value="">{L('Optional', 'Opcional', 'Необязательно', 'Необовʼязково')}</option>
-              {budgets.map((b) => <option value={b}>{b}</option>)}
+              <option value="">{s.inquire.optional}</option>
+              {BUDGETS.map((b) => <option value={b}>{b}</option>)}
             </select>
           </div>
           <button type="submit" class="btn btn-primary" id="availBtn">
-            <svg class="availBtn-wa" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            <span class="availBtn-label">{L('Send via WhatsApp', 'Enviar por WhatsApp', 'Отправить в WhatsApp', 'Надіслати у WhatsApp')}</span>
+            <Icon name="whatsapp" size={15} class="availBtn-wa" />
+            <span class="availBtn-label">{s.inquire.sendWhatsapp}</span>
           </button>
-          <p class="avail-alt">{L('Prefer to talk it through?', '¿Prefieres hablarlo?', 'Хотите обсудить голосом?', 'Хочете обговорити голосом?')} <a href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{L('Book a free 15-min video call', 'Reserva una videollamada gratis de 15 min', 'Бесплатный видеозвонок на 15 минут', 'Безкоштовний відеодзвінок на 15 хвилин')}</a></p>
-          <p class="avail-trust">{L('No obligation · I reply to every message personally', 'Sin compromiso · respondo cada mensaje personalmente', 'Без обязательств · отвечаю на каждое сообщение лично', 'Без зобовʼязань · відповідаю на кожне повідомлення особисто')}</p>
+          <p class="avail-alt">{s.inquire.talkInstead} <a href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{s.inquire.videoCall}</a></p>
+          {t(h.inquire.trust) && <p class="avail-trust">{t(h.inquire.trust)}</p>}
         </form>
       </div>
     </section>
 
-    <!-- 12 · INSTAGRAM -->
+    <!-- Instagram -->
     <section class="ig-strip" aria-label="Instagram">
       <div class="ig-head reveal">
-        <p class="label">{L('Follow me on Instagram', 'Sígueme en Instagram', 'Я в Instagram', 'Я в Instagram')}</p>
-        <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">@mariakokulina</a>
+        <p class="label">{t(h.instagram.label)}</p>
+        <a href={settings.instagram} target="_blank" rel="noopener">{igHandle}</a>
       </div>
       <div class="ig-strip-grid">
         {igPhotos.map((p) => (
-          <a href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener" aria-label="Instagram @mariakokulina">
-            <img src={p.src} srcset={p.srcset} sizes="(max-width: 640px) 33vw, 200px" alt="" loading="lazy" decoding="async" width="800" height="800" style={p.lq}/>
+          <a href={settings.instagram} target="_blank" rel="noopener" aria-label={`Instagram ${igHandle}`}>
+            <CmsImg image={p} alt="" sizes="(max-width: 640px) 33vw, 200px" />
           </a>
         ))}
       </div>
     </section>
-
   </main>
 
   <Footer lang={lang} />
 
-  <script is:inline define:vars={{ WA, reservar, lang, catLabels, albumLabel, HERO_PHOTOS: heroFrames.map((f) => ({ src: `/photos/hero/${f.src}`, thumb: `/photos/hero/${f.src}`, w: 750, h: 1000, alt: f.alt || 'Maria Kokulina' })), heroMeta: L('Wedding & family photographer · Málaga · Marbella', 'Fotógrafa de bodas y familias · Málaga · Marbella', 'Свадебный и семейный фотограф · Малага · Марбелья', 'Весільний і сімейний фотограф · Малага · Марбелья'), viewAlbumLabel: L('View album', 'Ver álbum', 'Открыть альбом', 'Відкрити альбом'), waLabel: L('Send via WhatsApp', 'Enviar por WhatsApp', 'Отправить в WhatsApp', 'Надіслати у WhatsApp'), bookLabel: L('Book online', 'Reservar online', 'Забронировать онлайн', 'Забронювати онлайн'), avWaIntro: L('Hi Maria! Iʼd like to check availability.', '¡Hola Maria! Quiero consultar disponibilidad.', 'Здравствуйте, Maria! Хочу узнать о доступности даты.', 'Вітаю, Maria! Хочу дізнатись про доступність дати.'), avLabels: { date: L('Date','Fecha','Дата','Дата'), place: L('Place','Lugar','Место','Місце'), type: L('Type','Tipo','Тип','Тип'), budget: L('Budget','Presupuesto','Бюджет','Бюджет') } }}>
-    /* Portfolio: una fila visible; "Cargar más" descubre (y carga) la siguiente fila. Las pestañas filtran. */
-    const PF_ITEMS = Array.from(document.querySelectorAll('.pf-item'));
-    const pfGrid = document.getElementById('pfGrid'), pfMoreBtn = document.getElementById('pfMore');
-    const pfCols = () => getComputedStyle(pfGrid).gridTemplateColumns.split(' ').length;
-    const pfStep = () => { const c = pfCols(); return c < 3 ? c * 2 : c; };
-    let pfCat = 'all', pfShown = pfStep();
-    function pfRender() {
-      const match = PF_ITEMS.filter((it) => pfCat === 'all' || it.getAttribute('data-cat') === pfCat);
-      PF_ITEMS.forEach((it) => { it.hidden = true; });
-      match.slice(0, pfShown).forEach((it) => { it.hidden = false; });
-      pfMoreBtn.hidden = match.length <= pfShown;
-    }
-    document.querySelectorAll('.pf-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        pfCat = tab.getAttribute('data-cat'); pfShown = pfStep();
-        document.querySelectorAll('.pf-tab').forEach((t) => { t.classList.toggle('active', t === tab); t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
-        pfRender();
-      });
-    });
-    pfMoreBtn.addEventListener('click', () => { pfShown += pfStep(); pfRender(); });
-    pfRender();
-    /* Portafolio: al cargar, refresca los álbumes desde /api/albums (lo publicado en /admin aparece sin redeploy) */
-    (async function () {
-      try {
-        const cur = JSON.parse(document.getElementById('pfData').textContent || '[]');
-        const r = await fetch(`/api/albums?lang=${lang}`); if (!r.ok) return;
-        const { albums } = await r.json();
-        const next = albums.map((a) => ({ slug: a.slug, title: a.title, cat: a.category, loc: a.location, count: a.count, thumb: a.cover.thumb, src: a.cover.src, w: a.cover.w, h: a.cover.h }));
-        if (JSON.stringify(next) === JSON.stringify(cur)) return;
-        const esc = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-        pfGrid.innerHTML = next.map((t, k) => `<a class="pf-item" href="/${lang}/portafolio/${esc(t.slug)}" data-cat="${esc(t.cat)}" hidden>
-          <span class="pf-item-photo"><img src="${esc(t.thumb)}" srcset="${esc(t.thumb)} 480w, ${t.mid ? esc(t.mid) + ' 960w, ' : ''}${esc(t.src)} 1600w" sizes="(max-width: 640px) 45vw, 380px" alt="${esc(t.title)}" loading="lazy" decoding="async" width="${t.w}" height="${t.h}"/>
-          <span class="pf-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>${esc(albumLabel)} · ${t.count}</span>
-          <span class="hero-frame-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="uaFlagPfJs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7"/><stop offset="0.5" stop-color="#FFD700"/></linearGradient></defs><path class="heart-fill" fill="url(#uaFlagPfJs${k})" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z"/></svg></span></span>
-          <span class="pf-item-cap"><b>${esc(t.title)}</b><span>${esc(catLabels[t.cat] || '')} · ${esc(t.loc)}</span><span class="pf-item-link">${esc(viewAlbumLabel)} →</span></span></a>`).join('');
-        PF_ITEMS.length = 0; PF_ITEMS.push(...pfGrid.querySelectorAll('.pf-item'));
-        pfShown = pfStep(); pfRender();
-      } catch (e) { /* sin red: se queda la lista de compilación */ }
-    })();
-
-    /* Tira del hero: cada fotograma se amplía en el lightbox (miniaturas a la derecha) */
-    document.querySelectorAll('.hero-frame').forEach((f) => f.addEventListener('click', () => {
-      if (window.AlbumLightbox) window.AlbumLightbox.open({ title: 'Maria Kokulina', meta: heroMeta, url: null, photos: HERO_PHOTOS }, +f.dataset.i);
-    }));
-
-    /* Servicios: carrusel (tarjetas separadas, el usuario se desplaza) */
-    (function () {
-      const track = document.getElementById('svcTrack'), prev = document.getElementById('svcPrev'), next = document.getElementById('svcNext'), counter = document.getElementById('svcCounter');
-      if (!track || !prev || !next) return;
-      const cards = Array.from(track.children); const n = cards.length;
-      const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth);
-      const idx = () => Math.round(track.scrollLeft / step());
-      const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * step(), behavior: 'smooth' });
-      prev.addEventListener('click', () => go(idx() - 1));
-      next.addEventListener('click', () => go(idx() + 1));
-      track.addEventListener('scroll', () => { counter.textContent = `${String(Math.min(n, idx() + 1)).padStart(2, '0')} / ${String(n).padStart(2, '0')}`; }, { passive: true });
-    })();
-
-    /* Destinos: carrusel por scroll-snap con flechas y contador */
-    (function () {
-      const track = document.getElementById('destTrack');
-      const prev = document.getElementById('destPrev'), next = document.getElementById('destNext'), counter = document.getElementById('destCounter');
-      if (!track || !prev || !next) return;
-      const n = track.children.length;
-      const idx = () => Math.round(track.scrollLeft / track.clientWidth);
-      const go = (i) => track.scrollTo({ left: ((i + n) % n) * track.clientWidth, behavior: 'smooth' });
-      prev.addEventListener('click', () => go(idx() - 1));
-      next.addEventListener('click', () => go(idx() + 1));
-      track.addEventListener('scroll', () => { counter.textContent = `${String(idx() + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`; }, { passive: true });
-    })();
-
-    /* Availability form, weddings → WhatsApp inquiry · sessions → booking system */
-    const af = document.getElementById('availForm');
-    const avType = document.getElementById('avType');
-    const avBtn = document.getElementById('availBtn');
-    const SESSION = ['couple', 'family', 'other'];
-    const isSession = () => SESSION.includes(avType.value);
-    function syncBtn() {
-      const lbl = avBtn.querySelector('.availBtn-label');
-      const wa = avBtn.querySelector('.availBtn-wa');
-      if (isSession()) { lbl.textContent = bookLabel; wa.style.display = 'none'; }
-      else { lbl.textContent = waLabel; wa.style.display = ''; }
-    }
-    if (avType && avBtn) { avType.addEventListener('change', syncBtn); syncBtn(); }
-    if (af) af.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const f = e.target;
-      if (isSession()) { window.location.href = reservar; return; }
-      const typeLabel = f.type.options[f.type.selectedIndex].text;
-      const parts = [avWaIntro];
-      if (f.date.value) parts.push(`${avLabels.date}: ${f.date.value}`);
-      if (f.place.value) parts.push(`${avLabels.place}: ${f.place.value}`);
-      parts.push(`${avLabels.type}: ${typeLabel}`);
-      if (f.budget.value) parts.push(`${avLabels.budget}: ${f.budget.value}`);
-      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(parts.join('\n'))}`, '_blank');
-    });
+  <script type="application/json" id="homeConfig" set:html={JSON.stringify(homeConfig)} />
+  <script>
+    import '../../scripts/home';
   </script>
-
-  <script is:inline src="/js/photo-guard.js"></script>
-
 </Layout>

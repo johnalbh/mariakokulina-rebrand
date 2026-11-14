@@ -1,9 +1,9 @@
 import type { APIRoute } from 'astro';
 import { login, adminConfigured, verify, bearer } from '../../../lib/albums/auth';
 import { backend, canWrite } from '../../../lib/albums/store';
+import { json } from '../../../lib/http';
 
 export const prerender = false;
-const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 
 /** Estado del panel (¿hay contraseña?, ¿qué almacén?, ¿token válido?). */
 export const GET: APIRoute = async ({ request }) =>

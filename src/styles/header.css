@@ -1,0 +1,107 @@
+/* ============================================================
+   HEADER — marca centrada en tres líneas (corazón · MARIA KOKULINA · fotografía),
+   MENÚ a la izquierda y Consultar + idiomas a la derecha, centrados verticalmente.
+   Altura constante: nada se encoge al hacer scroll (sin saltos).
+   ============================================================ */
+.site-header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--white);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s var(--ease);
+}
+.site-header.is-scrolled { border-bottom-color: var(--line-soft); }
+.header-top {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem;
+  padding: clamp(1.1rem, 2vw, 1.6rem) 0;
+}
+.brand {
+  grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  text-align: center; color: var(--ink); line-height: 1;
+}
+.brand-mark { width: 20px; height: 20px; color: var(--contrast); overflow: visible; }
+.brand-mark-fill { opacity: 0; transition: opacity 0.35s var(--ease); }
+.brand-mark-line { transition: stroke 0.35s var(--ease); }
+.brand:hover .brand-mark-fill { opacity: 1; }
+.brand:hover .brand-mark-line { stroke: rgba(30,30,30,0.35); }
+.brand-name {
+  font-family: var(--serif); font-weight: 500;
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.7rem);
+  letter-spacing: 0.3em; text-transform: uppercase; white-space: nowrap; line-height: 1;
+  padding-left: 0.3em;
+}
+.brand-tag { font-family: var(--sans-accent); font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gray); white-space: nowrap; line-height: 1; }
+/* Páginas interiores: marca en una sola línea, header más bajo */
+.site-header--compact .header-top { padding: 0.85rem 0; }
+.site-header--compact .brand { flex-direction: row; gap: 0.7rem; }
+.site-header--compact .brand-name { font-size: 1.05rem; }
+.site-header--compact .brand-tag { display: none; }
+/* MENÚ (izquierda) — el disparador del panel lateral */
+.menu-trigger {
+  grid-column: 1; justify-self: start;
+  display: inline-flex; align-items: center; gap: 0.65rem;
+  background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink);
+}
+.menu-trigger-lines { position: relative; display: inline-block; width: 26px; height: 11px; }
+.menu-trigger-lines span { position: absolute; left: 0; width: 100%; height: 1.5px; background: currentColor; }
+.menu-trigger-lines span:nth-child(1) { top: 0; }
+.menu-trigger-lines span:nth-child(2) { bottom: 0; }
+.menu-trigger-label { font-size: 0.66rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+/* Derecha: Consultar + idiomas */
+.header-right { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 1.2rem; }
+.header-inquire {
+  font-size: 0.66rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--ink); white-space: nowrap; padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.header-inquire:hover { color: var(--accent); border-color: var(--accent); }
+.lang-switch { display: flex; gap: 0.2rem; }
+.lang-btn { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em; padding: 0.3rem 0.45rem; color: var(--gray); opacity: 0.7; transition: color 0.3s var(--ease), opacity 0.3s var(--ease); }
+.lang-btn:hover { color: var(--ink); opacity: 1; }
+.lang-btn.active { color: var(--accent); opacity: 1; }
+.lang-flag { display: inline-block; width: 18px; height: 12px; border-radius: 1px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,0.12); flex-shrink: 0; }
+.lang-flag svg { display: block; width: 100%; height: 100%; }
+.lang-switch--menu, .lang-switch--footer { justify-content: center; gap: 0.6rem; }
+.lang-switch--menu { justify-content: flex-start; }
+.lang-switch--menu .lang-btn, .lang-switch--footer .lang-btn { color: rgba(255,255,255,0.6); opacity: 1; padding-inline: 0; letter-spacing: 0.16em; }
+.lang-switch--menu .lang-btn:hover, .lang-switch--footer .lang-btn:hover { color: #fff; }
+.lang-switch--menu .lang-btn.active, .lang-switch--footer .lang-btn.active { color: var(--rose); }
+.lang-switch--footer { margin-left: auto; }
+
+/* ── Menú overlay lateral (el de antes, en los colores nuevos) ── */
+.menu-overlay { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+.menu-overlay-scrim { position: absolute; inset: 0; background: rgba(30,30,30,0.3); opacity: 0; transition: opacity 0.5s var(--ease); }
+.menu-overlay.is-open { pointer-events: auto; }
+.menu-overlay.is-open .menu-overlay-scrim { opacity: 1; }
+.menu-panel {
+  position: absolute; top: 0; left: 0; height: 100%; width: min(700px, 60vw);
+  background: var(--contrast); color: #fff;
+  display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: clamp(1.5rem, 3vw, 3rem);
+  padding: clamp(5rem, 9vh, 7rem) clamp(2rem, 4vw, 4.5rem) 2.5rem;
+  transform: translateX(-100%); transition: transform 0.6s var(--ease);
+  overflow-y: auto;
+}
+.menu-overlay.is-open .menu-panel { transform: none; }
+.menu-close {
+  position: absolute; top: 1.7rem; left: clamp(2rem, 4vw, 4.5rem); z-index: 2;
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  background: none; border: 0; cursor: pointer; color: #fff;
+  font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.menu-close svg { width: 17px; height: 17px; }
+.menu-nav { display: flex; flex-direction: column; gap: 0.3rem; }
+.menu-nav-primary {
+  width: fit-content; font-family: var(--serif); font-weight: 400; color: #fff;
+  font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.14; letter-spacing: -0.005em;
+  transition: color 0.3s var(--ease);
+}
+.menu-nav-primary:hover { color: var(--rose); }
+.menu-nav-sub { display: flex; flex-direction: column; gap: 0.55rem; margin: 1.25rem 0; }
+.menu-nav-sub a { width: fit-content; font-size: 0.67rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.52); transition: color 0.3s var(--ease); }
+.menu-nav-sub a:hover { color: #fff; }
+.menu-brandblock { display: flex; flex-direction: column; align-items: flex-start; gap: 1.3rem; }
+.menu-brandblock-mark { font-family: var(--serif); font-size: 1.3rem; font-weight: 400; letter-spacing: 0.4em; text-transform: uppercase; color: #fff; line-height: 1.5; }
+.menu-brandblock-text { font-size: 0.84rem; line-height: 1.65; color: rgba(255,255,255,0.72); max-width: 34ch; margin: 0; }
+.menu-social { display: flex; gap: 1.1rem; }
+.menu-social a { color: rgba(255,255,255,0.68); transition: color 0.3s var(--ease); }
+.menu-social a:hover { color: #fff; }

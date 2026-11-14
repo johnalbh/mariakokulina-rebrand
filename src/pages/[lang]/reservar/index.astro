@@ -1,24 +1,30 @@
 ---
+// RESERVA ONLINE de sesiones (BookingFlow → /api/checkout → Stripe). Catálogo en src/lib/booking/sessionTypes.ts.
 import Layout from '../../../layouts/Layout.astro';
-import { LANGS } from '../../../i18n/ui';
 import BookingFlow from '../../../components/booking/BookingFlow.tsx';
+import { langPaths, type Lang } from '../../../i18n';
+import { strings } from '../../../i18n/strings';
+import { waLink } from '../../../lib/cms';
+import { breadcrumbs } from '../../../lib/seo/schema';
 import { TRANSACTIONAL_SESSIONS } from '../../../lib/booking/sessionTypes';
 import '../../../styles/booking.css';
 
-export function getStaticPaths() {
-  return LANGS.map((lang) => ({ params: { lang } }));
-}
+export const getStaticPaths = langPaths;
 
-const lang = Astro.params.lang as 'es' | 'en' | 'ru' | 'uk';
-const WA = '34600459242';
-const waHref = `https://wa.me/${WA}`;
-const titles = { es: 'Reservar sesión | Maria Kokulina', en: 'Book a session | Maria Kokulina', ru: 'Бронирование | Мария Кокулина', uk: 'Бронювання | Марія Кокуліна' };
-const descs = { es: 'Reserva tu sesión de fotos y asegura tu fecha con la señal.', en: 'Book your photo session and secure your date with a deposit.', ru: 'Забронируйте фотосессию и закрепите дату предоплатой.', uk: 'Забронюйте фотосесію та закріпіть дату завдатком.' };
+const lang = Astro.params.lang as Lang;
+const s = strings(lang);
 ---
 
-<Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref} path="reservar">
-  <main style="min-height: 90vh; background: var(--ivory);">
-    <a href={`/${lang}/`} class="brand" style="display:block; text-align:center; padding:1.4rem 0;">Maria Kokulina</a>
+<Layout
+  lang={lang}
+  title={s.booking.title}
+  description={s.booking.description}
+  path="reservar"
+  waHref={waLink()}
+  schema={[breadcrumbs(lang, [{ name: s.nav.sessions, path: 'reservar' }])]}
+>
+  <main class="bk-page">
+    <a href={`/${lang}/`} class="brand bk-page-brand">Maria Kokulina</a>
     <BookingFlow client:load lang={lang} sessions={TRANSACTIONAL_SESSIONS} />
   </main>
 </Layout>

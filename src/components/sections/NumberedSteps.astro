@@ -1,0 +1,16 @@
+---
+// Rejilla de pasos numerados 01 · 02 · 03… (proceso, rincones de una ciudad).
+interface Props {
+  steps: { title: string; body: string }[];
+}
+const { steps } = Astro.props;
+---
+<div class="process-grid">
+  {steps.map((s, i) => (
+    <div class="process-step reveal" style={`--i:${i}`}>
+      <div class="process-step-num">{String(i + 1).padStart(2, '0')}</div>
+      <h3>{s.title}</h3>
+      <p>{s.body}</p>
+    </div>
+  ))}
+</div>

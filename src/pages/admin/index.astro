@@ -1,17 +1,15 @@
 ---
-// Panel escondido de álbumes. No enlazado, noindex y bloqueado en robots.txt.
+// Panel de álbumes (/admin): noindex, Disallow en robots.txt y no enlazado desde la web.
 import Layout from '../../layouts/Layout.astro';
 import AlbumAdmin from '../../components/admin/AlbumAdmin.tsx';
+import '../../styles/admin.css';
 ---
-<Layout lang="es" title="Administración · Maria Kokulina" description="Panel privado" waHref="https://wa.me/34600459242" path="admin" noindex>
+<Layout lang="es" title="Administración · Maria Kokulina" description="Panel privado" path="admin" noindex showWhatsApp={false}>
   <header class="adm-top">
-    <a class="brand" href="/es/" style="display:inline-flex; flex-direction:row; gap:.6rem; align-items:center;"><span class="brand-name" style="font-size:1rem">Maria Kokulina</span></a>
-    <span class="label label--gray">Administración</span>
+    <a class="brand" href="/es/"><span class="brand-name">Maria Kokulina</span></a>
+    <a class="label label--gray" href="/panel">← Panel</a>
   </header>
   <main>
     <AlbumAdmin client:only="react" />
   </main>
-  <style>
-    .wa-float { display: none; }
-  </style>
 </Layout>

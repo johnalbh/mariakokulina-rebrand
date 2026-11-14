@@ -1,0 +1,55 @@
+name: Ronda
+order: 5
+inCity:
+  es: en Ronda
+  en: in Ronda
+  uk: у Ронді
+photos:
+  - /src/assets/cms/cities/ronda/photos/0.jpg
+  - /src/assets/cms/cities/ronda/photos/1.jpg
+  - /src/assets/cms/cities/ronda/photos/2.jpg
+  - /src/assets/cms/cities/ronda/photos/3.jpg
+intro:
+  es: 'Ronda es puro romance de boda de destino: una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Merece el viaje desde la costa, yo planifico el timing para que la luz haga el resto.'
+  en: 'Ronda is pure destination-wedding romance: a city on a cliff, the Puente Nuevo at first light, vineyards and haciendas all around. Worth the trip from the coast, I plan the timing so the light does the rest.'
+  uk: 'Ронда втілює романтику destination-весілля: місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Варте поїздки з узбережжя, я планую таймінг, а світло робить решту.'
+spots:
+  - name:
+      es: Puente Nuevo y el Tajo
+      en: Puente Nuevo & the Tajo gorge
+      uk: Пуенте-Нуево та ущелина Тахо
+    blurb:
+      es: Uno de los fondos más dramáticos de España.
+      en: One of the most dramatic backdrops in Spain.
+      uk: Один із найдраматичніших фонів Іспанії.
+  - name:
+      es: Casco histórico y palacios
+      en: Old town & palacios
+      uk: Старе місто й палаци
+    blurb:
+      es: Piedra, balcones de forja y retratos atemporales.
+      en: Stone, iron balconies and timeless portraits.
+      uk: Камінь, ковані балкони й позачасові портрети.
+  - name:
+      es: Viñedos y campiña
+      en: Vineyards & countryside
+      uk: Виноградники та околиці
+    blurb:
+      es: Campos dorados para preboda y sesiones de pareja.
+      en: Golden fields for pre-wedding and couple sessions.
+      uk: Золоті поля для передвесільних і парних зйомок.
+home:
+  show: true
+  image: /src/assets/cms/cities/ronda/home/image.jpg
+  pre:
+    es: Romance de destino
+    en: Destination romance
+    uk: Destination-романтика
+  title:
+    es: Ronda, sobre el tajo
+    en: Ronda, on the cliff
+    uk: Ронда, над урвищем
+  text:
+    es: Una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Planifico el timing para que la luz haga el resto.
+    en: A city on a cliff, the Puente Nuevo at first light, vineyards and haciendas all around. I plan the timing so the light does the rest.
+    uk: Місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Я планую таймінг, а світло робить решту.

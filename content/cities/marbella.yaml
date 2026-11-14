@@ -1,0 +1,55 @@
+name: Marbella
+order: 1
+inCity:
+  es: en Marbella
+  en: in Marbella
+  uk: у Марбельї
+photos:
+  - /src/assets/cms/cities/marbella/photos/0.jpg
+  - /src/assets/cms/cities/marbella/photos/1.jpg
+  - /src/assets/cms/cities/marbella/photos/2.jpg
+  - /src/assets/cms/cities/marbella/photos/3.jpg
+intro:
+  es: Marbella es donde suceden la mayoría de mis bodas, de las plazas con naranjos del casco antiguo a las villas de la Milla de Oro. La fotografío en tonos film suaves y cálidos, lejos del cliché de postal.
+  en: Marbella is where most of my weddings happen, from the orange-tree squares of the old town to the villas of the Golden Mile. I photograph it in soft, warm film tones, far from the postcard clichés.
+  uk: 'У Марбельї відбувається більшість моїх весіль: від апельсинових площ старого міста до вілл Золотої милі. Я знімаю її в мʼяких теплих плівкових тонах, далеко від листівкових кліше.'
+spots:
+  - name:
+      es: Casco antiguo y Plaza de los Naranjos
+      en: Old town & Plaza de los Naranjos
+      uk: Старе місто та Пласа-де-лос-Наранхос
+    blurb:
+      es: Paredes blancas, buganvillas y retratos íntimos de pareja.
+      en: White walls, bougainvillea and intimate couple portraits.
+      uk: Білі стіни, бугенвілії та камерні парні портрети.
+  - name:
+      es: Milla de Oro y beach clubs
+      en: Golden Mile & beach clubs
+      uk: Золота миля та пляжні клуби
+    blurb:
+      es: Elegancia editorial para bodas e imagen de marca.
+      en: Editorial elegance for weddings and brand imagery.
+      uk: Editorial-елегантність для весіль і особистого бренду.
+  - name:
+      es: Dunas de Artola, Cabopino
+      en: Artola dunes, Cabopino
+      uk: Дюни Артола, Кабопіно
+    blurb:
+      es: Dunas salvajes y golden hour para familias y parejas.
+      en: Wild dunes and golden-hour light for families and couples.
+      uk: Дикі дюни та golden hour для сімей і пар.
+home:
+  show: true
+  image: /src/assets/cms/cities/marbella/home/image.jpg
+  pre:
+    es: Donde suceden las bodas
+    en: Where most weddings happen
+    uk: Де відбуваються весілля
+  title:
+    es: Marbella, la Milla de Oro
+    en: Marbella, the Golden Mile
+    uk: Марбелья, Золота миля
+  text:
+    es: De las plazas con naranjos del casco antiguo a las villas de la Milla de Oro, lejos del cliché de postal.
+    en: From the orange-tree squares of the old town to the villas of the Golden Mile, far from the postcard clichés.
+    uk: Від апельсинових площ старого міста до вілл Золотої милі, далеко від листівкових кліше.

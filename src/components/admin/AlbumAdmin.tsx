@@ -9,6 +9,39 @@ const LANGS = [
 ];
 
 const CAT_ES: Record<AlbumCategory, string> = { wedding: 'Bodas', couple: 'Parejas', family: 'Familia', portrait: 'Retratos', commercial: 'Comercial' };
+
+/** Subidas simultáneas (más rápido sin saturar el servidor). */
+const PARALLEL = 3;
+/** Lado mayor con el que se envía la foto: el servidor guarda 1600 px, así que 2400 px sobra
+ *  y mantiene cada envío muy por debajo del límite de 4,5 MB de Vercel. */
+const SEND_MAX = 2400;
+
+/**
+ * Reduce la foto en el navegador antes de enviarla (las de cámara pesan 10–25 MB).
+ * Solo redimensiona y recomprime en JPEG de alta calidad: sin filtros ni ajustes de color.
+ * Si el navegador no puede leerla, se envía el archivo original.
+ */
+async function shrinkForUpload(file: File): Promise<Blob> {
+  if (file.size < 3_000_000 && file.type === 'image/jpeg') return file;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, SEND_MAX / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, 0, 0, w, h);
+    bmp.close();
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+    return blob ?? file;
+  } catch {
+    return file;
+  }
+}
+
+const isImage = (f: File) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif|tiff?)$/i.test(f.name);
 const TOKEN_KEY = 'mk-admin-token';
 type Status = { configured: boolean; backend: 'supabase' | 'local'; canWrite: boolean; authed: boolean };
 
@@ -17,6 +50,10 @@ export default function AlbumAdmin() {
   const [status, setStatus] = useState<Status | null>(null);
   const [albums, setAlbums] = useState<Album[]>([]);
   const [edit, setEdit] = useState<Album | null>(null);
+  // Copia siempre actualizada del álbum en edición: la subida (asíncrona) la lee al terminar para no
+  // pisar lo que la editora haya cambiado mientras tanto (título, portada, orden…).
+  const editRef = useRef<Album | null>(null);
+  editRef.current = edit;
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -26,6 +63,8 @@ export default function AlbumAdmin() {
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
   const [albDrag, setAlbDrag] = useState<{ from: number; over: number } | null>(null);
   const [lang, setLang] = useState<'es' | 'en' | 'uk'>('es');
+  const [progress, setProgress] = useState<{ done: number; total: number; failed: number } | null>(null);
+  const [dropping, setDropping] = useState(false);
 
   const api = async (path: string, init: RequestInit = {}) => {
     const headers: Record<string, string> = { Authorization: `Bearer ${token}`, ...((init.headers as Record<string, string>) || {}) };
@@ -96,22 +135,40 @@ export default function AlbumAdmin() {
   };
   const move = (id: string, dir: -1 | 1) => { const i = albums.findIndex((a) => a.id === id); return reorderAlbums(i, i + dir); };
 
-  const upload = async (files: FileList | null) => {
-    if (!edit || !files || files.length === 0) return;
+  /** Sube varias fotos (de 3 en 3), conserva el orden en que se eligieron y guarda el álbum al terminar. */
+  const upload = async (list: FileList | File[] | null) => {
+    if (!edit || !list) return;
+    const files = Array.from(list).filter(isImage).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    if (files.length === 0) return;
     const slug = edit.slug || slugify(edit.title);
-    const added: AlbumPhoto[] = [];
-    try {
-      for (let k = 0; k < files.length; k++) {
-        setBusy(`Subiendo ${k + 1} / ${files.length}…`);
-        const fd = new FormData(); fd.append('file', files[k]); fd.append('albumSlug', slug);
-        const { photo } = await api('/api/admin/upload', { method: 'POST', body: fd });
-        added.push(photo);
+    const results: (AlbumPhoto | null)[] = new Array(files.length).fill(null);
+    let next = 0, done = 0, failed = 0;
+    setBusy('Subiendo fotos…');
+    setProgress({ done: 0, total: files.length, failed: 0 });
+    const worker = async () => {
+      while (next < files.length) {
+        const k = next++;
+        try {
+          const body = await shrinkForUpload(files[k]);
+          const fd = new FormData(); fd.append('file', body, files[k].name.replace(/\.[^.]+$/, '') + '.jpg'); fd.append('albumSlug', slug);
+          const { photo } = await api('/api/admin/upload', { method: 'POST', body: fd });
+          results[k] = photo;
+        } catch { failed++; }
+        done++;
+        setProgress({ done, total: files.length, failed });
       }
-      const next = { ...edit, photos: [...edit.photos, ...added], coverId: edit.coverId ?? added[0]?.id ?? null };
-      await save(next, true);
-      flash('ok', `${added.length} foto${added.length === 1 ? '' : 's'} añadida${added.length === 1 ? '' : 's'}`);
-    } catch (e) { flash('err', (e as Error).message); if (added.length) await save({ ...edit, photos: [...edit.photos, ...added] }, true); }
-    finally { setBusy(''); if (fileRef.current) fileRef.current.value = ''; }
+    };
+    try {
+      await Promise.all(Array.from({ length: Math.min(PARALLEL, files.length) }, worker));
+      const added = results.filter((p): p is AlbumPhoto => Boolean(p));
+      if (added.length) {
+        const latest = editRef.current?.id === edit.id ? editRef.current : edit;
+        const nextAlbum = { ...latest, photos: [...latest.photos, ...added], coverId: latest.coverId ?? added[0]?.id ?? null };
+        await save(nextAlbum, true);
+      }
+      if (failed) flash('err', `${added.length} subida${added.length === 1 ? '' : 's'}, ${failed} con error. Vuelve a intentarlo con las que faltan.`);
+      else flash('ok', `${added.length} foto${added.length === 1 ? '' : 's'} añadida${added.length === 1 ? '' : 's'} y guardada${added.length === 1 ? '' : 's'}`);
+    } finally { setBusy(''); setProgress(null); if (fileRef.current) fileRef.current.value = ''; }
   };
 
   const setField = (patch: Partial<Album>) => { if (edit) { setEdit({ ...edit, ...patch }); setDirty(true); } };
@@ -165,6 +222,7 @@ export default function AlbumAdmin() {
       </div>
       <div className="adm-bar-actions">
         {busy && <span className="adm-muted">{busy}</span>}
+        <a className="adm-link" href="/keystatic" target="_blank" rel="noopener">Textos y páginas</a>
         <a className="adm-link" href="/es/#portfolio" target="_blank" rel="noopener">Ver la web</a>
         <button className="adm-link" onClick={logout}>Salir</button>
       </div>
@@ -218,7 +276,12 @@ export default function AlbumAdmin() {
           </section>
         </div>
 
-        <section className="adm-card">
+        <section
+          className={`adm-card${dropping ? ' is-dropping' : ''}`}
+          onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDropping(true); } }}
+          onDragLeave={(e) => { if (e.currentTarget === e.target) setDropping(false); }}
+          onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setDropping(false); if (status.canWrite && !busy) upload(e.dataTransfer.files); } }}
+        >
           <div className="adm-card-head">
             <h2 className="adm-h2">Fotos · {edit.photos.length}</h2>
             <label className={`btn btn-secondary adm-upload${!status.canWrite || busy ? ' is-disabled' : ''}`}>
@@ -226,7 +289,16 @@ export default function AlbumAdmin() {
               <input ref={fileRef} type="file" accept="image/*" multiple hidden disabled={!status.canWrite || !!busy} onChange={(e) => upload(e.target.files)} />
             </label>
           </div>
-          <p className="adm-muted">JPG o PNG; se redimensionan solas (1600 px + miniatura). <b>Arrastra una foto para cambiarla de sitio</b>, o usa ⇤ ← → ⇥. La ★ elige la portada. Recuerda pulsar «Guardar cambios».</p>
+          {progress && (
+            <div className="adm-progress" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
+              <div className="adm-progress-bar" style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} />
+              <span>Subiendo {progress.done} / {progress.total}{progress.failed ? ` · ${progress.failed} con error` : ''}… No cierres esta pestaña.</span>
+            </div>
+          )}
+          <div className="adm-drop">
+            <b>Arrastra aquí las fotos desde tu carpeta</b> (o pulsa «Subir fotos»). Puedes soltar muchas a la vez: se suben en orden de nombre y se guardan solas.
+          </div>
+          <p className="adm-muted">JPG o PNG, del tamaño que sea: se reducen solas (1600 px + miniatura), sin filtros. <b>Arrastra una foto de la cuadrícula para cambiarla de sitio</b>, o usa ⇤ ← → ⇥. La ★ elige la portada. × la quita. Tras ordenar, pulsa «Guardar cambios».</p>
           <ul className="adm-photos">
             {edit.photos.map((p, i) => {
               const isCover = p.id === (edit.coverId ?? edit.photos[0]?.id);

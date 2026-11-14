@@ -1,68 +1,46 @@
 ---
-import '../styles/fonts.css';
-import '../styles/global.css';
-import { LANGS } from '../i18n/ui';
+// Documento base de todas las páginas: <head> (SEO en SeoHead), fuentes, estilos globales,
+// botón flotante de WhatsApp, barra de CTA móvil y scripts comunes (src/scripts/site.ts).
+import '../styles/index.css';
+import SeoHead, { type ShareImage } from '../components/seo/SeoHead.astro';
+import Icon from '../components/ui/Icon.astro';
+import { strings } from '../i18n/strings';
+import { home, waDefault } from '../lib/cms';
+import { cmsShareImage } from '../lib/cms/image';
+import type { SchemaNode } from '../lib/seo/schema';
+import { isLang, DEFAULT_LANG, type Lang } from '../i18n';
 
 export interface Props {
-  lang: string;
+  /** Idioma de la página: es · en · uk, o el de una página independiente (ver `standalone`). */
+  lang: Lang | 'ru';
   title: string;
   description: string;
-  waHref: string;
-  /** Page path after the lang segment (e.g. 'bodas'). Empty = home. */
+  /** Ruta tras /<lang>/ ('' = home). Define canonical, hreflang y og:url. */
   path?: string;
-  /** Root-relative og:image override (e.g. '/photos/portfolio/w5.jpg'). */
-  ogImage?: string;
-  /** Root-relative image to preload for LCP (the hero's first frame). */
-  preloadImage?: string;
-  /** srcset for the preloaded image so the browser picks the right size. */
-  preloadSrcset?: string;
-  /** Media query for the preload (e.g. desktop-only hero image). */
-  preloadMedia?: string;
-  /** Exclude the page from search engines (thank-you pages etc.). */
+  /** Imagen al compartir; por defecto la de la home (content/home.yaml). */
+  image?: ShareImage;
+  /** Nodos JSON-LD propios de la página. */
+  schema?: SchemaNode[];
   noindex?: boolean;
-  /** Anchor for the sticky mobile CTA bar (e.g. '#inquire'). Omit to hide the bar. */
+  /** Foto principal (LCP) a precargar. */
+  preload?: { src: string; srcset?: string; media?: string };
+  /** WhatsApp del botón flotante; por defecto el mensaje general. */
+  waHref?: string;
+  /** Ancla de la barra fija en móvil (p. ej. '#inquire'). Sin ella no hay barra. */
   mobileCta?: string;
+  /** Botón flotante de WhatsApp (se oculta en los paneles privados). */
+  showWhatsApp?: boolean;
+  /** Página fuera del esquema /<lang>/ (landing del retiro, en ruso): canonical propio, sin hreflang. */
+  standalone?: { ogLocale: string; waLabel: string };
 }
 
-const { lang, title, description, waHref, path = '', ogImage: ogImageProp, preloadImage, preloadSrcset, preloadMedia, noindex = false, mobileCta } = Astro.props;
-const base = 'https://mariakokulina.com';
-const pagePath = path ? `${path.replace(/^\/+|\/+$/g, '')}/` : '';
-const canonical = `${base}/${lang}/${pagePath}`;
-const altHref = (l: string) => `${base}/${l}/${pagePath}`;
-const ogImage = ogImageProp?.startsWith('http') ? ogImageProp : `${base}${ogImageProp ?? '/photos/hero/hero-wide-1200.jpg'}`;
-const ctaLabel: Record<string, string> = { en: 'Check your date', es: 'Consulta tu fecha', ru: 'Узнать дату', uk: 'Дізнатись дату' };
-
-const ogLocaleMap: Record<string, string> = { es: 'es_ES', en: 'en_GB', uk: 'uk_UA' };
-const ogLocale = ogLocaleMap[lang] ?? 'en_GB';
-const ogLocaleAlternates = Object.values(ogLocaleMap).filter((l) => l !== ogLocale);
-
-const schema = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': ['LocalBusiness', 'ProfessionalService'],
-  '@id': `${base}/#business`,
-  name: 'Maria Kokulina Photography',
-  description: 'Wedding, couple and vacation photographer in Málaga, Marbella and Costa del Sol.',
-  image: ogImage,
-  url: `${base}/`,
-  telephone: '+34600459242',
-  priceRange: '€110–€560',
-  areaServed: ['Málaga', 'Marbella', 'Mijas', 'Benalmádena', 'Nerja', 'Ronda', 'Cádiz', 'Tarifa', 'Costa del Sol'],
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Málaga',
-    addressRegion: 'Andalucía',
-    addressCountry: 'ES',
-  },
-  knowsLanguage: ['es', 'en', 'uk'],
-  founder: {
-    '@type': 'Person',
-    name: 'Maria Kokulina',
-    jobTitle: 'Photographer',
-    sameAs: 'https://www.instagram.com/mariakokulina/',
-  },
-  aggregateRating: { '@type': 'AggregateRating', ratingValue: '5', reviewCount: '47' },
-  sameAs: ['https://www.instagram.com/mariakokulina/', 'https://wa.me/34600459242'],
-});
+const { lang, title, description, path = '', image, schema, noindex = false, preload, mobileCta, showWhatsApp = true, standalone } = Astro.props;
+const uiLang: Lang = isLang(lang) ? lang : DEFAULT_LANG;
+const s = strings(uiLang);
+const waHref = Astro.props.waHref ?? waDefault(uiLang);
+const waLabel = standalone?.waLabel ?? s.common.waFloat;
+const shareImage = image ?? (await cmsShareImage(home.seo.image || home.hero.image)) ?? { src: '/brand/google-business-logo-1080.jpg' };
+const fontSubset = lang === 'uk' || lang === 'ru' ? 'cyrillic' : 'latin';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -72,118 +50,36 @@ const schema = JSON.stringify({
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#FFFFFF" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
-    <link rel="canonical" href={canonical} />
-    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={altHref(l)} />)}
-    <link rel="alternate" hreflang="x-default" href={altHref('en')} />
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} imagesrcset={preloadSrcset} imagesizes={preloadSrcset ? '100vw' : undefined} media={preloadMedia} fetchpriority="high" />}
-    <meta property="og:site_name" content="Maria Kokulina Photography" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content="Maria Kokulina Photography · Málaga & Marbella" />
-    <meta property="og:locale" content={ogLocale} />
-    {ogLocaleAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-    <!-- Fuentes self-hosted (scripts/gen-fonts.mjs), se precargan las 2 críticas del alfabeto de la página -->
-    <link rel="preload" as="font" type="font/woff2" href={`/fonts/cormorant-garamond-400-${lang === 'ru' || lang === 'uk' ? 'cyrillic' : 'latin'}.woff2`} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={`/fonts/manrope-400-${lang === 'ru' || lang === 'uk' ? 'cyrillic' : 'latin'}.woff2`} crossorigin />
-    <script type="application/ld+json" set:html={schema} />
+    <SeoHead lang={lang} title={title} description={description} path={path} image={shareImage} noindex={noindex} schema={schema} standalone={standalone} />
+    {preload && <link rel="preload" as="image" href={preload.src} imagesrcset={preload.srcset} imagesizes={preload.srcset ? '100vw' : undefined} media={preload.media} fetchpriority="high" />}
+    <!-- Fuentes self-hosted (scripts/gen-fonts.mjs): se precargan las 2 críticas del alfabeto de la página -->
+    <link rel="preload" as="font" type="font/woff2" href={`/fonts/cormorant-garamond-400-${fontSubset}.woff2`} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={`/fonts/manrope-400-${fontSubset}.woff2`} crossorigin />
   </head>
   <body>
-    <!-- Floating WhatsApp -->
-    <a class="wa-float" href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-      </svg>
-      <span class="wa-tooltip">{lang === 'en' ? 'Book Now' : lang === 'ru' ? 'Написать' : lang === 'es' ? 'Reservar' : 'Написати'}</span>
-    </a>
+    <!-- Gradiente de la bandera de Ucrania para los corazones (HeartMark), definido una sola vez -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs><linearGradient id="uaFlag" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7" /><stop offset="0.5" stop-color="#FFD700" /></linearGradient></defs>
+    </svg>
+
+    {showWhatsApp && (
+      <a class="wa-float" href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp">
+        <Icon name="whatsapp" size={22} />
+        <span class="wa-tooltip">{waLabel}</span>
+      </a>
+    )}
 
     {mobileCta && (
       <div class="mobile-cta" id="mobileCta" data-target={mobileCta}>
-        <a class="mobile-cta-wa" href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35M12.05 21.78h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.89 6.99c0 5.45-4.44 9.88-9.89 9.88M20.46 3.49A11.82 11.82 0 0012.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 005.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 00-3.48-8.42"/>
-          </svg>
-        </a>
-        <a class="mobile-cta-main" href={mobileCta}>{ctaLabel[lang] ?? ctaLabel.en}</a>
+        <a class="mobile-cta-wa" href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" size={20} /></a>
+        <a class="mobile-cta-main" href={mobileCta}>{s.common.checkDate}</a>
       </div>
     )}
 
     <slot />
 
     <script>
-      // Sticky header state
-      const header = document.getElementById('siteHeader');
-      if (header) {
-        const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 60);
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-      }
-
-      // Reveal on scroll
-      const revealObs = new IntersectionObserver(
-        entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); revealObs.unobserve(e.target); } }),
-        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-      );
-      document.querySelectorAll('.reveal, .reveal-right, .reveal-gallery').forEach(el => revealObs.observe(el));
-
-      // Footer year
-      const yearEl = document.getElementById('year');
-      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-
-      // Conversion events → Vercel Web Analytics (no-op locally; `va` is injected in prod)
-      document.addEventListener('click', (e) => {
-        const a = (e.target as Element)?.closest?.('a[href]') as HTMLAnchorElement | null;
-        if (!a) return;
-        const va = (window as any).va;
-        if (typeof va !== 'function') return;
-        const href = a.getAttribute('href') || '';
-        const spot = a.closest('[id]')?.id || a.className.split(' ')[0] || 'page';
-        if (href.includes('wa.me')) va('event', { name: 'whatsapp_click', data: { spot } });
-        else if (href.includes('/reservar')) va('event', { name: 'booking_click', data: { spot } });
-        else if (href.includes('cal.com')) va('event', { name: 'call_click', data: { spot } });
-      }, { capture: true, passive: true });
-
-      // Sticky mobile CTA bar, appears after the hero, hides while the inquiry section is on screen
-      const ctaBar = document.getElementById('mobileCta');
-      if (ctaBar) {
-        let formOnScreen = false;
-        function syncCta() {
-          const show = window.scrollY > window.innerHeight * 0.7 && !formOnScreen;
-          ctaBar.classList.toggle('is-visible', show);
-          document.body.classList.toggle('has-mobile-cta', show);
-        }
-        const ctaTarget = document.querySelector(ctaBar.dataset.target || '');
-        if (ctaTarget) new IntersectionObserver(en => { formOnScreen = en[0].isIntersecting; syncCta(); }, { threshold: 0.12 }).observe(ctaTarget);
-        window.addEventListener('scroll', syncCta, { passive: true });
-        syncCta();
-      }
-
-      // Animated counters ([data-count])
-      const countObs = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (!e.isIntersecting) return;
-          const el = e.target as HTMLElement;
-          const target = parseInt(el.dataset.count || '0');
-          const dur = 1600, start = performance.now();
-          (function step(now: number) {
-            const p = Math.min((now - start) / dur, 1);
-            const ease = 1 - Math.pow(1 - p, 3);
-            el.textContent = Math.round(ease * target) + (el.dataset.suffix || '');
-            if (p < 1) requestAnimationFrame(step);
-          })(start);
-          countObs.unobserve(el);
-        });
-      }, { threshold: 0.5 });
-      document.querySelectorAll('[data-count]').forEach(c => countObs.observe(c));
+      import '../scripts/site';
     </script>
   </body>
 </html>

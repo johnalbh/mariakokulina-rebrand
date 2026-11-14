@@ -1,0 +1,47 @@
+---
+// Punto de entrada único para Maria: un enlace para guardar en favoritos con los dos paneles.
+// noindex + Disallow en robots.txt; no está enlazado desde la web.
+import Layout from '../layouts/Layout.astro';
+---
+<Layout lang="es" title="Panel · Maria Kokulina" description="Panel privado" path="panel" noindex showWhatsApp={false}>
+  <main class="panel">
+    <div class="container panel-inner">
+      <p class="label">Maria Kokulina · Panel</p>
+      <h1>¿Qué quieres <em>cambiar</em> hoy?</h1>
+
+      <div class="panel-grid">
+        <a class="panel-card" href="/admin">
+          <span class="label">Portafolio</span>
+          <b>Proyectos y álbumes</b>
+          <span>Crear un proyecto, subir fotos (muchas a la vez), elegir portada, ordenar y publicar.</span>
+          <span class="panel-when">Los cambios salen en la web <b>al momento</b>.</span>
+          <span class="panel-cta">Abrir álbumes →</span>
+        </a>
+        <a class="panel-card" href="/keystatic">
+          <span class="label">Contenido</span>
+          <b>Textos y fotos de las páginas</b>
+          <span>Portada, sobre mí, servicios y precios «desde», bodas, ciudades, preguntas, testimonios, WhatsApp e Instagram. En español, inglés y ucraniano.</span>
+          <span class="panel-when">Al guardar, la web se actualiza sola en <b>1–2 minutos</b>.</span>
+          <span class="panel-cta">Abrir textos →</span>
+        </a>
+      </div>
+
+      <p class="panel-foot"><a href="/es/" target="_blank" rel="noopener">Ver la web</a></p>
+    </div>
+  </main>
+  <style>
+    .panel { min-height: 100svh; display: grid; place-items: center; padding: 3rem 0; background: var(--paper-2); }
+    .panel-inner { max-width: 60rem; text-align: center; }
+    .panel h1 { margin: 0.8rem 0 2.4rem; }
+    .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; text-align: left; }
+    .panel-card { display: flex; flex-direction: column; gap: 0.7rem; padding: 1.8rem 1.7rem; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color 0.25s var(--ease), transform 0.25s var(--ease); }
+    .panel-card:hover, .panel-card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+    .panel-card b { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
+    .panel-card > span:not(.label) { color: var(--gray-2); font-size: 0.95rem; line-height: 1.55; }
+    .panel-card .panel-when { color: var(--ink); }
+    .panel-card .panel-when b { font-family: inherit; font-size: inherit; font-weight: 600; }
+    .panel-cta { margin-top: auto; padding-top: 0.6rem; color: var(--accent) !important; font-family: var(--sans-accent); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem !important; }
+    .panel-foot { margin-top: 2rem; font-size: 0.9rem; }
+    @media (max-width: 720px) { .panel-grid { grid-template-columns: 1fr; } }
+  </style>
+</Layout>

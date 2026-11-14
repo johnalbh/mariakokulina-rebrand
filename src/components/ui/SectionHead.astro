@@ -1,0 +1,19 @@
+---
+// Cabecera de sección: rótulo pequeño + título (con *énfasis* bronce) + subtítulo opcional.
+import { rich } from '../../lib/cms';
+interface Props {
+  label: string;
+  title: string;
+  /** id del título, para aria-labelledby de la sección. */
+  id: string;
+  subtitle?: string;
+  centered?: boolean;
+}
+const { label, title, id, subtitle, centered = false } = Astro.props;
+---
+<div class:list={['section-head', 'reveal', { 'section-head--center': centered }]}>
+  {label && <p class="label">{label}</p>}
+  <h2 id={id} set:html={rich(title)} />
+  {subtitle && <p>{subtitle}</p>}
+  <slot />
+</div>

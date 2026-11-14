@@ -6,11 +6,10 @@ export const SESSION_TYPES: SessionType[] = [
   {
     id: 'family',
     slug: 'familia',
-    name_i18n: { es: 'Sesión familiar', en: 'Family session', ru: 'Семейная съёмка', uk: 'Сімейна зйомка' },
+    name_i18n: { es: 'Sesión familiar', en: 'Family session', uk: 'Сімейна зйомка' },
     blurb_i18n: {
       es: 'Una hora de momentos reales con los tuyos en la Costa del Sol.',
       en: 'One hour of real moments with your loved ones on the Costa del Sol.',
-      ru: 'Час настоящих моментов с близкими на Коста-дель-Соль.',
       uk: 'Година справжніх моментів з близькими на Коста-дель-Соль.',
     },
     category: 'transactional',
@@ -24,11 +23,10 @@ export const SESSION_TYPES: SessionType[] = [
   {
     id: 'maternity',
     slug: 'embarazo',
-    name_i18n: { es: 'Sesión de embarazo', en: 'Maternity session', ru: 'Съёмка беременности', uk: 'Зйомка вагітності' },
+    name_i18n: { es: 'Sesión de embarazo', en: 'Maternity session', uk: 'Зйомка вагітності' },
     blurb_i18n: {
       es: 'Celebra la espera con una sesión cálida y luminosa.',
       en: 'Celebrate the wait with a warm, luminous session.',
-      ru: 'Запечатлейте ожидание в тёплой, светлой съёмке.',
       uk: 'Збережіть очікування в теплій, світлій зйомці.',
     },
     category: 'transactional',
@@ -42,11 +40,10 @@ export const SESSION_TYPES: SessionType[] = [
   {
     id: 'portrait',
     slug: 'retrato',
-    name_i18n: { es: 'Retrato', en: 'Portrait', ru: 'Портрет', uk: 'Портрет' },
+    name_i18n: { es: 'Retrato', en: 'Portrait', uk: 'Портрет' },
     blurb_i18n: {
       es: 'Retrato editorial individual, natural y atemporal.',
       en: 'Individual editorial portrait, natural and timeless.',
-      ru: 'Индивидуальный editorial-портрет, естественный и вне времени.',
       uk: 'Індивідуальний editorial-портрет, природний і поза часом.',
     },
     category: 'transactional',
@@ -60,11 +57,10 @@ export const SESSION_TYPES: SessionType[] = [
   {
     id: 'mini',
     slug: 'mini',
-    name_i18n: { es: 'Mini sesión', en: 'Mini session', ru: 'Мини-съёмка', uk: 'Міні-зйомка' },
+    name_i18n: { es: 'Mini sesión', en: 'Mini session', uk: 'Міні-зйомка' },
     blurb_i18n: {
       es: '30 minutos, plazas limitadas. Ideal para una actualización rápida.',
       en: '30 minutes, limited spots. Perfect for a quick refresh.',
-      ru: '30 минут, ограниченное число мест. Идеально для быстрого обновления.',
       uk: '30 хвилин, обмежена кількість місць. Ідеально для швидкого оновлення.',
     },
     category: 'transactional',
@@ -78,11 +74,10 @@ export const SESSION_TYPES: SessionType[] = [
   {
     id: 'brand',
     slug: 'marca',
-    name_i18n: { es: 'Marca personal', en: 'Personal brand', ru: 'Личный бренд', uk: 'Особистий бренд' },
+    name_i18n: { es: 'Marca personal', en: 'Personal brand', uk: 'Особистий бренд' },
     blurb_i18n: {
       es: 'Contenido visual para tu marca: retratos y lifestyle profesional.',
       en: 'Visual content for your brand: professional portraits and lifestyle.',
-      ru: 'Визуальный контент для бренда: профессиональные портреты и lifestyle.',
       uk: 'Візуальний контент для бренду: професійні портрети та lifestyle.',
     },
     category: 'transactional',
@@ -96,11 +91,10 @@ export const SESSION_TYPES: SessionType[] = [
   {
     id: 'wedding',
     slug: 'boda',
-    name_i18n: { es: 'Boda', en: 'Wedding', ru: 'Свадьба', uk: 'Весілля' },
+    name_i18n: { es: 'Boda', en: 'Wedding', uk: 'Весілля' },
     blurb_i18n: {
       es: 'Cobertura editorial de tu día. Colecciones desde €1500.',
       en: 'Editorial coverage of your day. Collections from €1500.',
-      ru: 'Editorial-съёмка вашего дня. Коллекции от €1500.',
       uk: 'Editorial-зйомка вашого дня. Колекції від €1500.',
     },
     category: 'consultative',

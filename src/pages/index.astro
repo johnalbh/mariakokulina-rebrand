@@ -1,20 +1,28 @@
 ---
-// Redirect to preferred language
+// Raíz (/): redirige al idioma guardado (selector de idioma) o al del navegador; si no, al de reserva.
+// Para buscadores es una página de paso (noindex, follow) con enlaces a las tres versiones.
+import { LANGS, LANG_META, DEFAULT_LANG } from '../i18n';
+import { SITE_NAME, pageUrl } from '../lib/seo/urls';
 ---
-<html>
+<!doctype html>
+<html lang={DEFAULT_LANG}>
   <head>
     <meta charset="UTF-8" />
-    <title>Maria Kokulina Photography</title>
-    <script>
-      const saved = localStorage.getItem('mk-lang');
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{SITE_NAME}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={pageUrl(l)} />)}
+    <script is:inline define:vars={{ langs: LANGS, fallback: DEFAULT_LANG }}>
+      let saved = null;
+      try { saved = localStorage.getItem('mk-lang'); } catch {}
       const browser = (navigator.language || '').slice(0, 2).toLowerCase();
-      const valid = ['es', 'en', 'uk'];
-      const lang = valid.includes(saved ?? '') ? saved : valid.includes(browser) ? browser : 'en';
+      const lang = langs.includes(saved) ? saved : langs.includes(browser) ? browser : fallback;
       window.location.replace('/' + lang + '/');
     </script>
-    <noscript>
-      <meta http-equiv="refresh" content="0; url=/en/" />
-    </noscript>
+    <noscript><meta http-equiv="refresh" content={`0; url=/${DEFAULT_LANG}/`} /></noscript>
   </head>
-  <body></body>
+  <body>
+    <nav>{LANGS.map((l) => <a href={`/${l}/`} hreflang={l}>{LANG_META[l].name}</a>)}</nav>
+  </body>
 </html>

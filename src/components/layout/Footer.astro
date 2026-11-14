@@ -1,0 +1,41 @@
+---
+// Pie oscuro centrado: marca · frase (la única cursiva del sitio) · navegación · enlaces de SEO local
+// a las páginas de ciudad (content/cities) · redes · idiomas.
+import LangSwitch from './LangSwitch.astro';
+import Icon from '../ui/Icon.astro';
+import { strings } from '../../i18n/strings';
+import { settings, cities, tr, waDefault } from '../../lib/cms';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const s = strings(lang);
+const home = `/${lang}/`;
+const waHref = waDefault(lang);
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <a class="footer-brand" href={home}>Maria Kokulina</a>
+      <p class="footer-sub">{tr(settings.footerTagline, lang)}</p>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href={`${home}#portfolio`}>{s.nav.portfolio}</a>
+        <a href={`/${lang}/bodas`}>{s.nav.weddings}</a>
+        <a href={`/${lang}/reservar`}>{s.nav.sessions}</a>
+        <a href={`${home}#about`}>{s.nav.about}</a>
+        <a href={`${home}#inquire`}>{s.nav.contact}</a>
+        <a href={waHref} target="_blank" rel="noopener">WhatsApp</a>
+      </nav>
+      <nav class="footer-cities" aria-label={s.footer.citiesLabel}>
+        {cities.map((c) => <a href={`/${lang}/fotografa/${c.slug}`}>{s.footer.photographerIn} {c.name}</a>)}
+      </nav>
+      <div class="footer-social">
+        <a href={settings.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" size={16} /></a>
+        <a href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" size={16} /></a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-meta">© <span id="year"></span> Maria Kokulina · {tr(settings.footerLocation, lang)}</span>
+      <LangSwitch lang={lang} class="lang-switch--footer" />
+    </div>
+  </div>
+</footer>

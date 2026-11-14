@@ -1,0 +1,54 @@
+name: Benalmádena
+order: 3
+inCity:
+  es: en Benalmádena
+  en: in Benalmádena
+  uk: у Бенальмадені
+photos:
+  - /src/assets/cms/cities/benalmadena/photos/0.jpg
+  - /src/assets/cms/cities/benalmadena/photos/1.jpg
+  - /src/assets/cms/cities/benalmadena/photos/2.jpg
+  - /src/assets/cms/cities/benalmadena/photos/3.jpg
+intro:
+  es: 'Benalmádena mezcla el glamour del puerto con un pueblo blanco en la colina. Perfecta para sesiones de vacaciones: mar, palmeras y calles andaluzas a quince minutos unas de otras.'
+  en: 'Benalmádena mixes marina glamour with an old white village on the hill. Perfect for vacation sessions: sea, palm trees and Andalusian streets within fifteen minutes of each other.'
+  uk: 'Бенальмадена поєднує глянець марини та старе біле селище на пагорбі. Ідеальна для відпусткових зйомок: море, пальми й андалуські вулички за пʼятнадцять хвилин одне від одного.'
+spots:
+  - name:
+      es: Puerto Marina
+      en: Puerto Marina
+      uk: Пуерто-Марина
+    blurb:
+      es: Barcos, reflejos en el agua y paseos al atardecer.
+      en: Boats, water reflections and evening walks.
+      uk: Яхти, віддзеркалення у воді та вечірні прогулянки.
+  - name:
+      es: Benalmádena Pueblo
+      en: Benalmádena Pueblo
+      uk: Бенальмадена-Пуебло
+    blurb:
+      es: Macetas, fuentes y encanto andaluz tranquilo.
+      en: Flower pots, fountains and quiet Andalusian charm.
+      uk: Квіткові горщики, фонтани й тихий андалуський шарм.
+  - name:
+      es: Playa del castillo Bil-Bil
+      en: Bil-Bil castle beach
+      uk: Пляж біля замку Біль-Біль
+    blurb:
+      es: Un castillo de aire árabe a pie de arena.
+      en: A Moorish-style landmark right on the sand.
+      uk: Замок у мавританському стилі просто на піску.
+home:
+  show: false
+  pre:
+    es: ''
+    en: ''
+    uk: ''
+  title:
+    es: ''
+    en: ''
+    uk: ''
+  text:
+    es: ''
+    en: ''
+    uk: ''

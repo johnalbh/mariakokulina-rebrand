@@ -1,54 +1,54 @@
 ---
+// Confirmación tras pagar la señal (noindex). ?ch=whatsapp|telegram|web muestra el canal elegido;
+// ?call=1 (bodas) ofrece la videollamada de conexión.
 import Layout from '../../../layouts/Layout.astro';
-import { LANGS } from '../../../i18n/ui';
+import { langPaths, type Lang } from '../../../i18n';
+import { strings } from '../../../i18n/strings';
+import { waLink } from '../../../lib/cms';
 import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
+import '../../../styles/booking.css';
 
-export function getStaticPaths() {
-  return LANGS.map((lang) => ({ params: { lang } }));
-}
+export const getStaticPaths = langPaths;
 
-const lang = Astro.params.lang as 'es' | 'en' | 'ru' | 'uk';
-const WA = '34600459242';
-const waHref = `https://wa.me/${WA}`;
-const TG = import.meta.env.PUBLIC_TELEGRAM_LINK || 'https://t.me/mariakokulina';
-
-const C = {
-  es: { t: '¡Reserva confirmada!', b: 'Tu señal se ha registrado y tu fecha está asegurada.', cta: 'Volver al inicio', callT: 'Conozcámonos antes del gran día', callB: 'Reserva una videollamada conmigo para hablar de tu boda. Yo me encargo del resto.', callCta: 'Elegir hueco para la videollamada →', chWa: 'Te escribo por WhatsApp para confirmar los detalles.', chTg: 'Te escribo por Telegram para confirmar los detalles.', chWeb: 'Te he enviado la confirmación a tu email.' },
-  en: { t: 'Booking confirmed!', b: 'Your deposit is registered and your date is secured.', cta: 'Back to home', callT: "Let's meet before the big day", callB: 'Book a video call with me to talk about your wedding. I take care of the rest.', callCta: 'Pick a slot for the call →', chWa: "I'll message you on WhatsApp to confirm the details.", chTg: "I'll message you on Telegram to confirm the details.", chWeb: "I've sent the confirmation to your email." },
-  ru: { t: 'Бронирование подтверждено!', b: 'Предоплата получена, дата закреплена.', cta: 'На главную', callT: 'Давайте познакомимся до важного дня', callB: 'Забронируйте видеозвонок со мной, чтобы обсудить вашу свадьбу. Остальное беру на себя.', callCta: 'Выбрать время для звонка →', chWa: 'Напишу вам в WhatsApp, чтобы подтвердить детали.', chTg: 'Напишу вам в Telegram, чтобы подтвердить детали.', chWeb: 'Подтверждение отправлено вам на email.' },
-  uk: { t: 'Бронювання підтверджено!', b: 'Завдаток отримано, дату закріплено.', cta: 'На головну', callT: 'Познайомимось до важливого дня', callB: 'Забронюйте відеодзвінок зі мною, щоб обговорити ваше весілля. Решту беру на себе.', callCta: 'Обрати час для дзвінка →', chWa: 'Напишу вам у WhatsApp, щоб підтвердити деталі.', chTg: 'Напишу вам у Telegram, щоб підтвердити деталі.', chWeb: 'Підтвердження надіслано вам на email.' },
-}[lang];
+const lang = Astro.params.lang as Lang;
+const s = strings(lang).thanks;
+const waHref = waLink();
+const telegramHref = import.meta.env.PUBLIC_TELEGRAM_LINK || 'https://t.me/mariakokulina';
 ---
 
-<Layout lang={lang} title={C.t} description={C.b} waHref={waHref} path="reservar/gracias" noindex>
-  <main style="min-height: 88vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem 1.1rem 4rem; background: var(--ivory);">
-    <div style="max-width: 460px;">
-      <div style="width:68px; height:68px; margin:0 auto 1.2rem; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-size:2rem;">✓</div>
-      <h1 style="font-family:var(--serif); font-weight:500; font-size:clamp(2rem,7vw,2.6rem); color:var(--ink); margin:0 0 0.8rem;">{C.t}</h1>
-      <p style="color:var(--warm-mid); margin:0 0 0.4rem; line-height:1.6;">{C.b}</p>
+<Layout lang={lang} title={s.title} description={s.body} path="reservar/gracias" waHref={waHref} noindex>
+  <main class="thanks">
+    <div class="thanks-inner">
+      <div class="thanks-check" aria-hidden="true">✓</div>
+      <h1>{s.title}</h1>
+      <p class="thanks-body">{s.body}</p>
 
-      <div id="gx-channel" class="bk2-next" style="display:none;"></div>
-
-      <div id="gx-call" class="bk2-next" style="display:none;">
-        <h2>{C.callT}</h2>
-        <p>{C.callB}</p>
-        <a class="btn btn-primary" href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{C.callCta}</a>
+      <div class="bk2-next" data-channel="whatsapp" hidden>
+        <p>{s.channelWhatsapp}</p>
+        <a class="btn btn-primary" href={waHref} target="_blank" rel="noopener">WhatsApp →</a>
+      </div>
+      <div class="bk2-next" data-channel="telegram" hidden>
+        <p>{s.channelTelegram}</p>
+        <a class="btn btn-primary" href={telegramHref} target="_blank" rel="noopener">Telegram →</a>
+      </div>
+      <div class="bk2-next" data-channel="web" hidden>
+        <p>{s.channelWeb}</p>
       </div>
 
-      <p style="margin-top:1.6rem;"><a href={`/${lang}/`} class="btn btn-secondary">{C.cta}</a></p>
+      <div class="bk2-next" id="connectionCall" hidden>
+        <h2>{s.callTitle}</h2>
+        <p>{s.callBody}</p>
+        <a class="btn btn-primary" href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{s.callCta}</a>
+      </div>
+
+      <p class="thanks-home"><a href={`/${lang}/`} class="btn btn-secondary">{s.home}</a></p>
     </div>
   </main>
 
-  <script is:inline define:vars={{ wa: waHref, tg: TG, chWa: C.chWa, chTg: C.chTg, chWeb: C.chWeb }}>
-    const q = new URLSearchParams(location.search);
-    const ch = q.get('ch');
-    const box = document.getElementById('gx-channel');
-    if (box) {
-      if (ch === 'whatsapp') box.innerHTML = `<p>${chWa}</p><a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">WhatsApp →</a>`;
-      else if (ch === 'telegram') box.innerHTML = `<p>${chTg}</p><a class="btn btn-primary" href="${tg}" target="_blank" rel="noopener">Telegram →</a>`;
-      else if (ch === 'web') box.innerHTML = `<p>${chWeb}</p>`;
-      if (ch) box.style.display = 'block';
-    }
-    if (q.get('call') === '1') { const c = document.getElementById('gx-call'); if (c) c.style.display = 'block'; }
+  <script>
+    const query = new URLSearchParams(location.search);
+    const channel = query.get('ch');
+    if (channel) document.querySelector<HTMLElement>(`[data-channel="${CSS.escape(channel)}"]`)?.removeAttribute('hidden');
+    if (query.get('call') === '1') document.getElementById('connectionCall')?.removeAttribute('hidden');
   </script>
 </Layout>

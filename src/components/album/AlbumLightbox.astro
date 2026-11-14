@@ -1,0 +1,21 @@
+---
+// Visor de fotos compartido (portada y páginas de álbum): foto grande, flechas, gestos y
+// miniaturas numeradas. Se abre con openLightbox() de src/scripts/lightbox.ts.
+import { strings } from '../../i18n/strings';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang; }
+const s = strings(Astro.props.lang);
+---
+<div id="albumLb" class="alb-lb" aria-hidden="true" role="dialog" aria-modal="true" aria-label={s.album.album}>
+  <button class="alb-lb-close" id="albLbClose" aria-label={s.nav.close}>✕</button>
+  <div class="alb-lb-body">
+    <div class="alb-lb-stage" id="albLbStage">
+      <button class="alb-lb-arrow alb-lb-prev" id="albLbPrev" aria-label={s.common.previous}>‹</button>
+      <img id="albLbImg" src="" alt="" />
+      <button class="alb-lb-arrow alb-lb-next" id="albLbNext" aria-label={s.common.next}>›</button>
+      <span class="alb-lb-counter" id="albLbCounter"></span>
+      <p class="alb-lb-caption"><span id="albLbTitle"></span><span class="alb-lb-meta" id="albLbMeta"></span></p>
+    </div>
+    <ol class="alb-lb-thumbs" id="albLbThumbs" aria-label={s.album.thumbsLabel}></ol>
+  </div>
+</div>

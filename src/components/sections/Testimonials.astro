@@ -1,0 +1,26 @@
+---
+// Testimonios (content/testimonials.yaml), compartidos por la home y la página de bodas.
+import SectionHead from '../ui/SectionHead.astro';
+import { testimonials, tr } from '../../lib/cms';
+import type { Lang } from '../../i18n';
+interface Props {
+  lang: Lang;
+  centered?: boolean;
+  /** Línea de valoración bajo las tarjetas (5.0 · 47 reseñas…). */
+  showRating?: boolean;
+}
+const { lang, centered = false, showRating = false } = Astro.props;
+const rating = tr(testimonials.rating, lang);
+---
+<section class="section container" aria-labelledby="testiTitle">
+  <SectionHead id="testiTitle" label={tr(testimonials.label, lang)} title={tr(testimonials.title, lang)} centered={centered} />
+  <div class="testi-grid">
+    {testimonials.items.map((x, i) => (
+      <figure class="testi-card reveal" style={`--i:${i}`}>
+        <blockquote class="testi-quote">{tr(x.quote, lang)}</blockquote>
+        <figcaption class="testi-foot"><span class="testi-name">{tr(x.name, lang)}</span><span class="testi-tag">{tr(x.tag, lang)}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+  {showRating && rating && <p class="testi-rating reveal">{rating}</p>}
+</section>

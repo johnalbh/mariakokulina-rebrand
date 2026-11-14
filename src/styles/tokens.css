@@ -1,0 +1,42 @@
+/* ── Tokens ── */
+:root {
+  /* Lienzo */
+  --white: #FFFFFF;
+  --paper-2: #F7F7F7;     /* bloque claro (about) */
+  --paper-warm: #FBF5F1;  /* banda cálida tras el carrusel de destinos */
+  /* Tinta */
+  --ink: #4F4D49;         /* texto y titulares */
+  --ink-2: #332F2F;
+  --gray-2: #6E6B66;      /* párrafos secundarios */
+  --gray: #9B9B9B;        /* texto terciario */
+  --gray-light: #C1C1C1;  /* pies, metadatos */
+  /* Dos colores: el bronce es el segundo color (palabra destacada + etiquetas) */
+  --accent: #8F6B40;
+  --rose: #C1A2A2;        /* detalles: subrayados, iconos, activo */
+  /* Bandas oscuras */
+  --contrast: #1E1E1E;
+  /* Filetes */
+  --line: #EBEBEB;
+  --line-soft: rgba(79,77,73,0.1);
+  --success: #5A8A6A;
+
+  /* Alias heredados (booking.css, páginas secundarias) */
+  --ivory: var(--white); --ivory-2: var(--paper-2); --ivory-3: var(--line);
+  --charcoal: var(--ink); --charcoal-2: var(--ink-2);
+  --warm-mid: var(--gray-2); --warm-soft: var(--gray); --menu-bg: var(--contrast);
+  --gold: var(--rose); --gold-2: var(--rose); --gold-text: var(--accent);
+  --rose-soft: var(--paper-warm); --rose-deep: var(--accent);
+  --rose-cta: var(--ink); --rose-cta-hover: var(--ink-2);
+  --bg: var(--white); --text: var(--ink); --muted: var(--gray-2); --primary: var(--ink); --card: var(--white);
+
+  --radius: 0; --radius-sm: 0; --radius-lg: 0;
+  /* Tipos (los de antes) */
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --sans-accent: 'Tenor Sans', 'Manrope', sans-serif; /* rótulos en mayúsculas espaciadas */
+  /* Ritmo */
+  --measure: 64ch;
+  --pad-section: clamp(4.5rem, 9vw, 7.5rem);
+  --gutter: clamp(0.4rem, 0.8vw, 0.6rem); /* junta blanca entre fotos de las tiras */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

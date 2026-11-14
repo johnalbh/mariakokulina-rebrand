@@ -1,0 +1,19 @@
+whatsapp: '34600459242'
+whatsappMessage:
+  es: ¡Hola Maria! Me gustaría reservar una sesión de fotos en Costa del Sol. ¿Podrías compartir las fechas disponibles?
+  en: Hi Maria! I would like to book a photoshoot in Costa del Sol. Could you share available dates?
+  uk: Привіт, Маріє! Хочу забронювати фотосесію на Коста-дель-Соль. Підкажіть, будь ласка, вільні дати.
+instagram: https://www.instagram.com/mariakokulina/
+instagramHandle: '@mariakokulina'
+footerTagline:
+  es: Fotografía editorial de bodas y lifestyle en Málaga, Marbella y el mundo.
+  en: Editorial wedding & lifestyle photography in Málaga, Marbella & worldwide.
+  uk: Editorial-фотографія весіль і lifestyle у Малазі, Марбельї та світі.
+footerLocation:
+  es: Málaga · Marbella · Costa del Sol
+  en: Malaga · Marbella · Costa del Sol
+  uk: Малага · Марбелья · Коста-дель-Соль
+rating:
+  value: '5'
+  count: 47
+priceRange: €110–€560

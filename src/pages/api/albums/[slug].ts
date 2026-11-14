@@ -1,15 +1,18 @@
-// Un álbum publicado con todas sus fotos (lo usa el lightbox de la portada).
+// Un álbum publicado con todas sus fotos.
 import type { APIRoute } from 'astro';
 import { getAlbum } from '../../../lib/albums/store';
-import { localized } from '../../../lib/albums/types';
+import { localized, photoAlt } from '../../../lib/albums/types';
+import { isLang, DEFAULT_LANG } from '../../../i18n';
+import { json, CDN_SHORT_CACHE } from '../../../lib/http';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ params, url }) => {
-  const lang = url.searchParams.get('lang') ?? 'es';
+  const param = url.searchParams.get('lang');
+  const lang = isLang(param) ? param : DEFAULT_LANG;
   const album = await getAlbum(params.slug ?? '');
-  if (!album || !album.published || album.photos.length === 0) return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
+  if (!album || !album.published || album.photos.length === 0) return json({ error: 'Not found' }, 404);
   const l = localized(album, lang);
-  const photos = album.photos.map((p) => ({ src: p.src, thumb: p.thumb, w: p.w, h: p.h, alt: p.alt || l.title }));
-  return new Response(JSON.stringify({ slug: album.slug, title: l.title, category: album.category, location: l.location, date: l.date, photos }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' } });
+  const photos = album.photos.map((p, i) => ({ src: p.src, thumb: p.thumb, w: p.w, h: p.h, alt: photoAlt(album, lang, i) }));
+  return json({ slug: album.slug, title: l.title, category: album.category, location: l.location, date: l.date, photos }, 200, CDN_SHORT_CACHE);
 };

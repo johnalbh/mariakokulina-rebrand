@@ -1,112 +1,105 @@
 ---
-// Página de álbum (SSR: lee el almacén en cada visita, así lo publicado en /admin aparece al momento).
+// PÁGINA DE ÁLBUM (SSR: lee el almacén en cada visita, así lo publicado en /admin aparece al momento).
+// Rejilla de fotos en el orden del álbum; cualquier foto abre el visor compartido.
 import Layout from '../../../layouts/Layout.astro';
-import Header from '../../../components/Header.astro';
-import Footer from '../../../components/Footer.astro';
-import AlbumLightbox from '../../../components/AlbumLightbox.astro';
-import { ui, LANGS, type Lang } from '../../../i18n/ui';
+import Header from '../../../components/layout/Header.astro';
+import Footer from '../../../components/layout/Footer.astro';
+import AlbumLightbox from '../../../components/album/AlbumLightbox.astro';
+import AlbumCard from '../../../components/album/AlbumCard.astro';
+import Icon from '../../../components/ui/Icon.astro';
+import { isLang } from '../../../i18n';
+import { strings } from '../../../i18n/strings';
 import { getAlbum, publishedAlbums } from '../../../lib/albums/store';
-import { cover, localized } from '../../../lib/albums/types';
+import { cover, localized, photoAlt, photoSrcset } from '../../../lib/albums/types';
+import { pageUrl } from '../../../lib/seo/urls';
+import { breadcrumbs, imageGallery } from '../../../lib/seo/schema';
 
 export const prerender = false;
 
-const lang = Astro.params.lang as Lang;
-const slug = Astro.params.slug as string;
-if (!LANGS.includes(lang)) return new Response(null, { status: 404 });
-const album = await getAlbum(slug);
+const { lang, slug } = Astro.params;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const album = await getAlbum(slug ?? '');
 if (!album || !album.published || album.photos.length === 0) return new Response(null, { status: 404 });
 
-const d = ui[lang];
-const WA = '34600459242';
-const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(d.defaultMessage)}`;
-const L = (en: string, es: string, ru: string, uk: string) =>
-  lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
-const catLabels: Record<string, string> = {
-  wedding: L('Weddings', 'Bodas', 'Свадьбы', 'Весілля'),
-  couple: L('Couples', 'Parejas', 'Пары', 'Пари'),
-  family: L('Family', 'Familia', 'Семья', 'Сімʼя'),
-  portrait: L('Portraits', 'Retratos', 'Портреты', 'Портрети'),
-  commercial: L('Commercial', 'Comercial', 'Коммерческая съёмка', 'Комерційна зйомка'),
-};
-const c = cover(album)!;
-const loc = localized(album, lang); // título, lugar y fecha en el idioma de la página
-// El orden del álbum manda: la portada solo se usa en el cuadro del portafolio y en el og:image.
-const photos = album.photos;
+const s = strings(lang);
+const category = s.categories[album.category];
+const loc = localized(album, lang);
+const coverPhoto = cover(album)!;
+const photos = album.photos.map((p, i) => ({ ...p, alt: photoAlt(album, lang, i) }));
+const path = `portafolio/${album.slug}`;
 const title = `${loc.title} · Maria Kokulina`;
-const description = L(
-  `${loc.title}: ${album.photos.length} photos by Maria Kokulina, ${catLabels[album.category].toLowerCase()} in ${loc.location}.`,
-  `${loc.title}: ${album.photos.length} fotos de Maria Kokulina, ${catLabels[album.category].toLowerCase()} en ${loc.location}.`,
-  `${loc.title}: ${album.photos.length} фото Марии Кокулиной, ${catLabels[album.category].toLowerCase()}, ${loc.location}.`,
-  `${loc.title}: ${album.photos.length} фото Марії Кокуліної, ${catLabels[album.category].toLowerCase()}, ${loc.location}.`
-);
-// Otros álbumes para seguir viendo
-const more = (await publishedAlbums()).filter((a) => a.id !== album.id).slice(0, 3);
+const description = s.album.description(loc.title, photos.length, category.toLowerCase(), loc.location);
+const meta = [s.album.album, category, loc.location, loc.date, `${photos.length} ${s.album.photos}`].filter(Boolean).join(' · ');
+
+// Otros álbumes para seguir mirando
+const more = (await publishedAlbums()).filter((a) => a.id !== album.id).slice(0, 3).map((a) => {
+  const c = cover(a)!;
+  const l = localized(a, lang);
+  return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h };
+});
+
+const schema = [
+  imageGallery({ name: loc.title, description, url: pageUrl(lang, path), lang, photos }),
+  breadcrumbs(lang, [{ name: loc.title, path }]),
+];
+// Datos para el visor (src/scripts/album.ts)
+const lightbox = {
+  title: loc.title,
+  meta: [category, loc.location, loc.date].filter(Boolean).join(' · '),
+  photos: photos.map((p) => ({ src: p.src, thumb: p.thumb, alt: p.alt })),
+};
 ---
 
-<Layout lang={lang} title={title} description={description} waHref={waHref} path={`portafolio/${album.slug}`} ogImage={c.src} preloadImage={c.src}>
-
+<Layout
+  lang={lang}
+  title={title}
+  description={description}
+  path={path}
+  image={{ src: coverPhoto.src, width: coverPhoto.w, height: coverPhoto.h, alt: loc.title }}
+  schema={schema}
+  preload={{ src: photos[0].mid ?? photos[0].src, srcset: photoSrcset(photos[0]) }}
+>
   <Header lang={lang} compact />
 
   <main class="album">
     <div class="container album-head">
       <div class="album-head-text">
         <h1>{loc.title}</h1>
-        <p class="label">{L('Album', 'Álbum', 'Альбом', 'Альбом')} · {catLabels[album.category]} · {loc.location}{loc.date ? ` · ${loc.date}` : ''} · {album.photos.length} {L('photos', 'fotos', 'фото', 'фото')}</p>
+        <p class="label">{meta}</p>
       </div>
-      <a class="album-back" href={`/${lang}/#portfolio`}>← {L('All albums', 'Todos los álbumes', 'Все альбомы', 'Усі альбоми')}</a>
+      <a class="album-back" href={`/${lang}/#portfolio`}>← {s.album.all}</a>
     </div>
 
-    <!-- Cuadrícula ordenada de fotos: el usuario elige cuál abrir en el lightbox -->
     <div class="container album-gallery" id="albumGallery">
       {photos.map((p, i) => (
         <button type="button" class="album-photo" data-i={i} style={`--r:${(p.w / p.h).toFixed(4)}`} aria-label={`${i + 1} / ${photos.length}`}>
-          <img src={p.mid ?? p.src} srcset={[`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', ')} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" alt={p.alt || loc.title} loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" width={p.w} height={p.h}/>
+          <img src={p.mid ?? p.src} srcset={photoSrcset(p)} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" alt={p.alt} loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" width={p.w} height={p.h} />
           <span class="alb-num">{String(i + 1).padStart(2, '0')}</span>
-          {p.id === c.id && (
-            <span class="album-cover-badge">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 3L12 5l4.5 6L21 8l-1.5 10h-15L3 8z"/></svg>
-              {L('Cover', 'Portada', 'Обложка', 'Обкладинка')}
-            </span>
-          )}
+          {p.id === coverPhoto.id && <span class="album-cover-badge"><Icon name="cover" size={12} />{s.album.cover}</span>}
         </button>
       ))}
     </div>
 
     <div class="container album-foot">
-      <a class="btn btn-primary" href={`/${lang}/#inquire`}>{L('Check your date', 'Consulta tu fecha', 'Узнать дату', 'Дізнатись дату')}</a>
-      <a class="link-cta" href={`/${lang}/#portfolio`}>{L('More albums', 'Más álbumes', 'Ещё альбомы', 'Ще альбоми')} →</a>
+      <a class="btn btn-primary" href={`/${lang}/#inquire`}>{s.common.checkDate}</a>
+      <a class="link-cta" href={`/${lang}/#portfolio`}>{s.album.more} →</a>
     </div>
 
     {more.length > 0 && (
       <section class="container album-more">
-        <p class="label">{L('Keep looking', 'Sigue mirando', 'Смотрите ещё', 'Дивіться ще')}</p>
+        <p class="label">{s.album.keepLooking}</p>
         <div class="pf-grid pf-grid--inline">
-          {more.map((a) => { const mc = cover(a)!; const ml = localized(a, lang); return (
-            <a class="pf-item" href={`/${lang}/portafolio/${a.slug}`}>
-              <span class="pf-item-photo">
-                <img src={mc.thumb} srcset={[`${mc.thumb} 480w`, mc.mid ? `${mc.mid} 960w` : null, `${mc.src} 1600w`].filter(Boolean).join(', ')} sizes="(max-width: 640px) 45vw, 380px" alt={ml.title} loading="lazy" decoding="async" width={mc.w} height={mc.h}/>
-                <span class="pf-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>{L('Album', 'Álbum', 'Альбом', 'Альбом')} · {a.photos.length}</span>
-              </span>
-              <span class="pf-item-cap"><b>{ml.title}</b><span>{catLabels[a.category]} · {ml.location}</span></span>
-            </a>
-          ); })}
+          {more.map((tile) => <AlbumCard tile={tile} lang={lang} />)}
         </div>
       </section>
     )}
   </main>
 
   <AlbumLightbox lang={lang} />
-
   <Footer lang={lang} />
 
-  <script is:inline define:vars={{ PHOTOS: photos.map((p) => ({ src: p.src, thumb: p.thumb, w: p.w, h: p.h, alt: p.alt || album.title })), ALBUM: { title: loc.title, meta: [catLabels[album.category], loc.location, loc.date].filter(Boolean).join(' · ') } }}>
-    /* Galería: cada foto abre el lightbox compartido (miniaturas numeradas a la derecha) en esa foto */
-    document.getElementById('albumGallery').addEventListener('click', (e) => {
-      const b = e.target.closest('.album-photo'); if (!b || !window.AlbumLightbox) return;
-      window.AlbumLightbox.open({ title: ALBUM.title, meta: ALBUM.meta, url: null, photos: PHOTOS }, +b.dataset.i);
-    });
+  <script type="application/json" id="albumLightboxData" set:html={JSON.stringify(lightbox)} />
+  <script>
+    import '../../../scripts/album';
   </script>
-
-  <script is:inline src="/js/photo-guard.js"></script>
-
 </Layout>

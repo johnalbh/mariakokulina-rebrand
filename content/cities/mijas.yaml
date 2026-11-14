@@ -1,0 +1,54 @@
+name: Mijas
+order: 2
+inCity:
+  es: en Mijas
+  en: in Mijas
+  uk: у Міхасі
+photos:
+  - /src/assets/cms/cities/mijas/photos/0.jpg
+  - /src/assets/cms/cities/mijas/photos/1.jpg
+  - /src/assets/cms/cities/mijas/photos/2.jpg
+  - /src/assets/cms/cities/mijas/photos/3.jpg
+intro:
+  es: 'Mijas Pueblo es el pueblo blanco de las postales, pero yo busco sus rincones tranquilos: callejuelas floridas, miradores sobre el mar, la luz suave de montaña de la última tarde.'
+  en: 'Mijas Pueblo is the white village of postcards, but I look for its quiet corners: flowered side streets, viewpoints over the sea, soft mountain light in the late afternoon.'
+  uk: 'Міхас і є те саме біле селище з листівок. Але я шукаю його тихі куточки: квітучі провулки, оглядові майданчики над морем, мʼяке гірське світло пізнього вечора.'
+spots:
+  - name:
+      es: Callejuelas de Mijas Pueblo
+      en: Mijas Pueblo lanes
+      uk: Провулки Міхас-Пуебло
+    blurb:
+      es: Cal blanca y buganvillas en cada encuadre.
+      en: Whitewashed walls and bougainvillea in every frame.
+      uk: Білені стіни й бугенвілії в кожному кадрі.
+  - name:
+      es: Miradores al mar
+      en: Sea viewpoints
+      uk: Оглядові з видом на море
+    blurb:
+      es: Toda la Costa del Sol a tus pies al atardecer.
+      en: The whole Costa del Sol below you at sunset.
+      uk: Уся Коста-дель-Соль під вами на заході сонця.
+  - name:
+      es: Playa de La Cala
+      en: La Cala beach
+      uk: Пляж Ла-Кала
+    blurb:
+      es: Sesiones familiares relajadas lejos del bullicio.
+      en: Relaxed family sessions away from the crowds.
+      uk: Спокійні сімейні зйомки подалі від натовпу.
+home:
+  show: false
+  pre:
+    es: ''
+    en: ''
+    uk: ''
+  title:
+    es: ''
+    en: ''
+    uk: ''
+  text:
+    es: ''
+    en: ''
+    uk: ''

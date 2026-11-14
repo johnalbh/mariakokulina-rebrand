@@ -1,0 +1,26 @@
+/* ============================================================
+   María Kokulina — "Blanco editorial, aire y fotografía" (v3)
+   · Paleta y aire de la referencia (francescaresciniti.com): blanco puro,
+     gris cálido, filetes finos, un acento rosa polvo para detalles.
+   · Del sitio anterior: la tipografía (Cormorant Garamond + Manrope + Tenor
+     Sans en rótulos), la combinación a dos colores (carbón + bronce en la
+     palabra destacada y en las etiquetas) y el menú overlay lateral.
+   · Del sitio actual (wfolio): header alto, hero grande a sangre, galería en
+     rejilla de 3 columnas con nombre debajo y bandas oscuras.
+   Las fotos se muestran SIN filtros, velos, degradados ni zoom.
+   ============================================================ */
+
+
+/* Estilos de la web pública, en orden de cascada (no reordenar: las reglas
+   posteriores sobrescriben a las anteriores con la misma especificidad).
+   El panel /admin añade admin.css; /reservar y /bodas añaden booking.css. */
+@import './fonts.css';
+@import './tokens.css';      /* colores, tipografías, espaciado */
+@import './base.css';        /* reset, tipografía, primitivas, botones, WhatsApp flotante, CTA móvil */
+@import './header.css';      /* cabecera y menú lateral */
+@import './sections.css';    /* secciones de la home (hero, tira, sobre mí, portafolio, servicios, destinos, testimonios, proceso, FAQ, consulta, Instagram) */
+@import './footer.css';
+@import './pages.css';       /* páginas de ciudad y de bodas */
+@import './responsive.css';
+@import './album.css';       /* cuadros de álbum y página de álbum */
+@import './lightbox.css';    /* visor de fotos + protección de las imágenes */

@@ -1,248 +1,146 @@
 ---
+// BODAS. Textos y fotos: content/weddings.yaml (editable en /keystatic).
+// Tira de 6 fotos · presentación · colecciones (sin precios) + extras · destino · proceso ·
+// testimonios · FAQ · reserva (WeddingFlow).
 import Layout from '../../../layouts/Layout.astro';
-import Header from '../../../components/Header.astro';
-import Footer from '../../../components/Footer.astro';
+import Header from '../../../components/layout/Header.astro';
+import Footer from '../../../components/layout/Footer.astro';
+import PhotoStrip from '../../../components/sections/PhotoStrip.astro';
+import Testimonials from '../../../components/sections/Testimonials.astro';
+import FaqSection from '../../../components/sections/FaqSection.astro';
+import NumberedSteps from '../../../components/sections/NumberedSteps.astro';
+import SectionHead from '../../../components/ui/SectionHead.astro';
 import WeddingFlow from '../../../components/booking/WeddingFlow.tsx';
 import { WEDDING_SESSION } from '../../../lib/booking/sessionTypes';
 import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
-import { ui, LANGS, type Lang } from '../../../i18n/ui';
-import lqipMap from '../../../data/lqip.json';
+import { langPaths, type Lang } from '../../../i18n';
+import { strings } from '../../../i18n/strings';
+import { weddings as w, tr, rich, plain } from '../../../lib/cms';
+import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
+import { breadcrumbs, faqPage, photographyService } from '../../../lib/seo/schema';
 import '../../../styles/booking.css';
 
-const lq = (p: string) => (lqipMap as Record<string, string>)[p]
-  ? `background-image:url(${(lqipMap as Record<string, string>)[p]});background-size:cover;background-position:center`
-  : undefined;
-const pf = (file: string) => `/photos/portfolio/${file}`;
-const pfSet = (file: string) => `${pf(file.replace('.jpg', '-800.jpg'))} 800w, ${pf(file)} 1600w`;
-// Hero: 6 fotogramas de boda en color natural (sin velo ni texto encima)
-const heroFrames = ['w5.jpg', 'w1.jpg', 'w2.jpg', 'w6.jpg', 'w7.jpg', 'w3.jpg'];
-
-export function getStaticPaths() {
-  return LANGS.map((lang) => ({ params: { lang } }));
-}
+export const getStaticPaths = langPaths;
 
 const lang = Astro.params.lang as Lang;
-const d = ui[lang];
-const WA = '34600459242';
-const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(d.defaultMessage)}`;
-const L = (en: string, es: string, ru: string, uk: string) =>
-  lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
+const s = strings(lang);
+const t = (v: Parameters<typeof tr>[0]) => tr(v, lang);
 
-const titles = { es: 'Fotógrafa de bodas en la Costa del Sol | Maria Kokulina', en: 'Wedding photographer · Costa del Sol & worldwide | Maria Kokulina', ru: 'Свадебный фотограф · Коста-дель-Соль | Мария Кокулина', uk: 'Весільний фотограф · Коста-дель-Соль | Марія Кокуліна' };
-const descs = { es: 'Bodas y destino en Málaga, Marbella y el mundo. Colecciones, proceso y disponibilidad. Editorial, luz natural, en 4 idiomas.', en: 'Weddings & destination in Málaga, Marbella & worldwide. Collections, process & availability. Editorial, natural light, in 4 languages.', ru: 'Свадьбы и destination в Малаге, Марбелье и по миру. Коллекции, процесс и доступность.', uk: 'Весілля та destination у Малазі, Марбельї та світі. Колекції, процес і доступність.' };
+const heroFrames = (await Promise.all(w.heroImages.map((p) => cmsImage(p, [480, 800, 1200])))).filter((x): x is CmsImage => Boolean(x));
+// Colecciones: el precio queda en el contenido pero NO se muestra.
+const collections = w.collections.items.map((c) => ({ name: t(c.name), tagline: t(c.tagline), featured: c.featured, features: c.features.map(t) }));
+const addons = w.collections.addons.map((a) => ({ title: t(a.title), text: t(a.text) }));
+const steps = w.process.steps.map((x) => ({ title: t(x.title), body: t(x.body) }));
+const faqs = w.faq.items.map((f) => ({ q: t(f.q), a: t(f.a) }));
 
-const collections = [
-  { name: L('Ceremony', 'Ceremonia', 'Церемония', 'Церемонія'),
-    tagline: L('The essentials, beautifully', 'Lo esencial, con belleza', 'Главное, красиво', 'Головне, красиво'),
-    price: '€1.400', featured: false,
-    features: [
-      L('Up to 4 hours coverage', 'Hasta 4 horas de cobertura', 'До 4 часов съёмки', 'До 4 годин зйомки'),
-      L('1 photographer', '1 fotógrafa', '1 фотограф', '1 фотограф'),
-      L('150+ edited images', '150+ imágenes editadas', '150+ обработанных кадров', '150+ оброблених кадрів'),
-      L('Private online gallery', 'Galería online privada', 'Приватная онлайн-галерея', 'Приватна онлайн-галерея'),
-    ] },
-  { name: L('Full Day', 'Día Completo', 'Весь день', 'Весь день'),
-    tagline: L('Morning to last dance', 'De la mañana al último baile', 'С утра до последнего танца', 'З ранку до останнього танцю'),
-    price: '€2.400', featured: true,
-    features: [
-      L('Up to 10 hours coverage', 'Hasta 10 horas de cobertura', 'До 10 часов съёмки', 'До 10 годин зйомки'),
-      L('2 photographers', '2 fotógrafas', '2 фотографа', '2 фотографи'),
-      L('500+ edited images', '500+ imágenes editadas', '500+ обработанных кадров', '500+ оброблених кадрів'),
-      L('Engagement session included', 'Sesión de pareja incluida', 'Съёмка пары в подарок', 'Зйомка пари в подарунок'),
-      L('Private online gallery', 'Galería online privada', 'Приватная онлайн-галерея', 'Приватна онлайн-галерея'),
-    ] },
-  { name: L('Fine-Art', 'Fine-Art', 'Fine-Art', 'Fine-Art'),
-    tagline: L('The complete heirloom', 'El legado completo', 'Полное наследие', 'Повна спадщина'),
-    price: '€3.600', featured: false,
-    features: [
-      L('Two-day coverage', 'Cobertura de dos días', 'Съёмка два дня', 'Зйомка два дні'),
-      L('2 photographers', '2 fotógrafas', '2 фотографа', '2 фотографи'),
-      L('Fine-art album + prints', 'Álbum fine-art + impresiones', 'Fine-art альбом + печать', 'Fine-art альбом + друк'),
-      L('Highlight film', 'Vídeo resumen', 'Видео-хайлайт', 'Відео-хайлайт'),
-      L('Private online gallery', 'Galería online privada', 'Приватная онлайн-галерея', 'Приватна онлайн-галерея'),
-    ] },
+const title = plain(t(w.seo.title));
+const shareImage = await cmsShareImage(w.seo.image || w.heroImages[0]);
+const schema = [
+  faqPage(faqs),
+  photographyService({ name: title, serviceType: 'Wedding photography' }),
+  breadcrumbs(lang, [{ name: s.nav.weddings, path: 'bodas' }]),
 ];
-
-const addons = [
-  { t: L('Fine-art album', 'Álbum fine-art', 'Fine-art альбом', 'Fine-art альбом'), d: L('Italian, hand-bound', 'Italiano, encuadernado a mano', 'Итальянский, ручная сборка', 'Італійський, ручна збірка') },
-  { t: L('Second day', 'Segundo día', 'Второй день', 'Другий день'), d: L('Welcome dinner or brunch', 'Cena de bienvenida o brunch', 'Ужин или поздний завтрак', 'Вечеря або пізній сніданок') },
-  { t: L('Highlight film', 'Vídeo resumen', 'Видео', 'Відео'), d: L('Cinematic, 3–5 min', 'Cinematográfico, 3–5 min', 'Кинематографичное, 3–5 мин', 'Кінематографічне, 3–5 хв') },
-  { t: L('Pre-wedding session', 'Sesión pre-boda', 'Love story съёмка', 'Love story зйомка'), d: L('Engagement or "getting ready"', 'Pedida o "getting ready"', 'Помолвка или сборы', 'Заручини або збори') },
-];
-
-const steps = [
-  { t: L('Consultation', 'Consulta', 'Знакомство', 'Знайомство'), b: L('We talk, by video or WhatsApp, in your language, about your day and what matters to you.', 'Hablamos, por vídeo o WhatsApp, en tu idioma, sobre tu día y lo que te importa.', 'Общаемся, по видео или в WhatsApp, на вашем языке, о вашем дне.', 'Спілкуємось, відео або WhatsApp, вашою мовою, про ваш день.') },
-  { t: L('Booking', 'Reserva', 'Бронь', 'Бронювання'), b: L('A simple contract and deposit secure your date.', 'Un contrato sencillo y la señal aseguran tu fecha.', 'Простой договор и предоплата закрепляют дату.', 'Простий договір і передоплата закріплюють дату.') },
-  { t: L('Planning', 'Planificación', 'Планирование', 'Планування'), b: L('A relaxed timeline, locations and a shot list, so the day flows.', 'Un timeline tranquilo, localizaciones y lista de fotos.', 'Спокойный тайминг, локации и список кадров.', 'Спокійний таймінг, локації та список кадрів.') },
-  { t: L('The day', 'El día', 'День съёмки', 'День зйомки'), b: L('Iʼm there, calm and unobtrusive, catching the real moments.', 'Estoy ahí, tranquila y discreta, capturando los momentos reales.', 'Я рядом, спокойно и незаметно, ловлю настоящие моменты.', 'Я поруч, спокійно й непомітно, ловлю справжні моменти.') },
-  { t: L('Delivery', 'Entrega', 'Готовые фото', 'Готові фото'), b: L('A sneak peek in 48 h, the full gallery within 4–6 weeks.', 'Un adelanto en 48 h, la galería completa en 4–6 semanas.', 'Превью за 48 ч, полная галерея за 4–6 недель.', 'Превʼю за 48 год, повна галерея за 4–6 тижнів.') },
-];
-
-const testimonials = [
-  { quote: d.testi1, name: d.testi1Name, tag: d.testi1Tag },
-  { quote: d.testi2, name: d.testi2Name, tag: d.testi2Tag },
-  { quote: d.testi3, name: d.testi3Name, tag: d.testi3Tag },
-];
-
-const faqs = [
-  { q: L('Which language will you speak with us and our guests?', '¿En qué idioma hablarás con nosotros y los invitados?', 'На каком языке вы будете говорить с нами и гостями?', 'Якою мовою ви розмовлятимете з нами та гостями?'),
-    a: L('Yours. I work directly in English, Spanish, Russian and Ukrainian, planning, the wedding day and delivery, with no translator in between.', 'En el vuestro. Trabajo directamente en español, inglés, ruso y ucraniano, planificación, el día de la boda y la entrega, sin traductores.', 'На вашем. Работаю напрямую на русском, английском, испанском и украинском, планирование, день свадьбы и передача фото, без переводчиков.', 'Вашою. Працюю напряму українською, англійською, іспанською та російською, планування, день весілля та передача фото, без перекладачів.') },
-  { q: L('How far in advance should we book?', '¿Con cuánta antelación deberíamos reservar?', 'За сколько времени лучше бронировать?', 'За скільки часу краще бронювати?'),
-    a: L('Ideally 9-12 months ahead: Saturdays in May, June, September and October go first. If your date is closer, write to me anyway: sometimes a date is still free.', 'Lo ideal es 9-12 meses antes: los sábados de mayo, junio, septiembre y octubre son los primeros en reservarse. Si tu fecha está más cerca, escríbeme igualmente: a veces queda algún hueco.', 'Идеально за 9-12 месяцев: субботы мая, июня, сентября и октября разбирают первыми. Если ваша дата ближе, всё равно напишите: иногда даты ещё свободны.', 'Ідеально за 9-12 місяців: суботи травня, червня, вересня та жовтня розбирають першими. Якщо ваша дата ближче, все одно напишіть: іноді дати ще вільні.') },
-  { q: L('When do we get our photos?', '¿Cuándo recibimos las fotos?', 'Когда мы получим фото?', 'Коли ми отримаємо фото?'),
-    a: L('A sneak peek within 48 hours, and your full edited gallery in 4–6 weeks.', 'Un adelanto en 48 horas, y tu galería completa editada en 4–6 semanas.', 'Превью в течение 48 часов, полная галерея за 4–6 недель.', 'Превʼю протягом 48 годин, повна галерея за 4–6 тижнів.') },
-  { q: L('Do you travel? What about costs?', '¿Viajas? ¿Y los gastos?', 'Вы выезжаете? Какие расходы?', 'Ви виїжджаєте? Які витрати?'),
-    a: L('Yes: all of Andalucía (Cádiz and Tarifa included), Spain and worldwide. Travel within the Costa del Sol is included; Cádiz and further destinations add a small, transparent travel supplement agreed upfront. And for a truly special story I will fly anywhere in Europe or the world.', 'Sí: toda Andalucía (Cádiz y Tarifa incluidas), España y el mundo. El desplazamiento por la Costa del Sol está incluido; Cádiz y destinos más lejanos suman un pequeño suplemento de viaje transparente, acordado de antemano. Y si es una historia muy especial, vuelo a Europa o donde haga falta.', 'Да: вся Андалусия (включая Кадис и Тарифу), Испания и весь мир. Поездки по Коста-дель-Соль включены; Кадис и более дальние направления добавляют небольшую прозрачную доплату за дорогу, согласованную заранее. А ради особенной истории прилечу в любую точку Европы и мира.', 'Так: уся Андалусія (включно з Кадісом і Тарифою), Іспанія та світ. Поїздки по Коста-дель-Соль включені; Кадіс і дальші напрямки додають невелику прозору доплату за дорогу, узгоджену заздалегідь. А заради особливої історії прилечу в будь-яку точку Європи та світу.') },
-  { q: L('How do we book? Is there a deposit?', '¿Cómo se reserva? ¿Hay señal?', 'Как забронировать? Нужна предоплата?', 'Як забронювати? Чи потрібна передоплата?'),
-    a: L('A 30% deposit and a simple contract secure your date; the balance is due before the event.', 'Una señal del 30% y un contrato sencillo aseguran tu fecha; el resto antes del evento.', 'Предоплата 30% и простой договор закрепляют дату; остаток, до события.', 'Передоплата 30% і простий договір закріплюють дату; решта, до події.') },
-  { q: L('Who owns the photos? Can we print and share?', '¿De quién son las fotos? ¿Podemos imprimir y compartir?', 'Кому принадлежат фото? Можно печатать и публиковать?', 'Кому належать фото? Чи можна друкувати й ділитися?'),
-    a: L('You receive full personal usage rights, print, share and keep them forever. I retain the right to show selected images in my portfolio.', 'Recibes plenos derechos de uso personal, imprime, comparte y guárdalas para siempre. Conservo el derecho de mostrar imágenes seleccionadas en mi portafolio.', 'Вы получаете полные права на личное использование. За мной остаётся право показать отдельные кадры в портфолио.', 'Ви отримуєте повні права на особисте використання. За мною залишається право показати окремі кадри в портфоліо.') },
-  { q: L('What if it rains?', '¿Y si llueve?', 'А если дождь?', 'А якщо дощ?'),
-    a: L('Rain makes some of the most beautiful, emotional photos. We adapt with covered spots and a plan B.', 'La lluvia da algunas de las fotos más bonitas y emotivas. Nos adaptamos con lugares cubiertos y un plan B.', 'Дождь дарит одни из самых красивых кадров. Адаптируемся: укрытия и план Б.', 'Дощ дарує одні з найкрасивіших кадрів. Адаптуємось: укриття та план Б.') },
-  { q: L('Do you work with a second photographer?', '¿Trabajas con segundo fotógrafo?', 'Работаете со вторым фотографом?', 'Працюєте з другим фотографом?'),
-    a: L('Yes, a second photographer is included from the Full Day collection.', 'Sí, el segundo fotógrafo se incluye desde la colección Día Completo.', 'Да, второй фотограф включён начиная с коллекции «Весь день».', 'Так, другий фотограф включений із колекції «Весь день».') },
-];
-
-const faqSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 ---
 
-<Layout lang={lang} title={titles[lang]} description={descs[lang]} waHref={waHref} path="bodas" ogImage="/photos/albums/boda-eva-y-oliver/boda-eva-y-oliver-018.jpg" preloadImage="/photos/portfolio/w5-800.jpg" mobileCta="#reserve">
-
+<Layout
+  lang={lang}
+  title={title}
+  description={plain(t(w.seo.description))}
+  path="bodas"
+  image={shareImage && { ...shareImage, alt: title }}
+  schema={schema}
+  preload={heroFrames[0] && { src: heroFrames[0].src, srcset: heroFrames[0].srcset }}
+  mobileCta="#reserve"
+>
   <Header lang={lang} />
 
   <main>
-
-    <!-- HERO: tira de 6 fotogramas de boda, color natural, sin velo -->
-    <section class="hero-strip" id="hero" aria-label={L('Weddings', 'Bodas', 'Свадьбы', 'Весілля')}>
-      {heroFrames.map((f, i) => (
-        <div class="hero-frame">
-          <img src={pf(f)} srcset={pfSet(f)} sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw" alt={i === 0 ? 'Wedding photographer in Marbella & Costa del Sol · Maria Kokulina' : ''} width="1600" height="2000" fetchpriority={i === 0 ? 'high' : undefined} loading={i > 2 ? 'lazy' : undefined} decoding={i === 0 ? undefined : 'async'} style={lq(`portfolio/${f}`)}/>
-        </div>
-      ))}
-    </section>
+    <PhotoStrip
+      id="hero"
+      images={heroFrames}
+      label={s.weddings.heroLabel}
+      sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw"
+      firstAlt={title.replace(' | ', ' · ')}
+      eager={3}
+      priority
+    />
     <section class="hero-intro">
       <div class="container text-block reveal">
         <span class="text-block-mark" aria-hidden="true"></span>
-        <p class="label">{L('Weddings & Destination', 'Bodas y Destino', 'Свадьбы и Destination', 'Весілля та Destination')}</p>
-        <h1 set:html={L('Your <em>wedding</em>,<br>beautifully kept', 'Tu <em>boda</em>,<br>guardada con belleza', 'Ваша <em>свадьба</em>,<br>сохранённая красиво', 'Ваше <em>весілля</em>,<br>збережене красиво')}></h1>
-        <p class="hero-style">{L('Full-day editorial coverage on the Costa del Sol & worldwide, natural light, warm film tones, in four languages.', 'Cobertura editorial de día completo en la Costa del Sol y el mundo, luz natural, tonos film cálidos, en cuatro idiomas.', 'Editorial-съёмка весь день на Коста-дель-Соль и по миру, естественный свет, тёплые плёночные тона, на четырёх языках.', 'Editorial-зйомка весь день на Коста-дель-Соль і по світу, природне світло, теплі плівкові тони, чотирма мовами.')}</p>
+        <p class="label">{t(w.hero.label)}</p>
+        <h1 set:html={rich(t(w.hero.title))} />
+        {t(w.hero.text) && <p class="hero-style">{t(w.hero.text)}</p>}
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#reserve">{L('Check availability', 'Consultar disponibilidad', 'Узнать дату', 'Дізнатись дату')}</a>
-          <a class="link-cta" href="#collections">{L('View collections', 'Ver colecciones', 'Коллекции', 'Колекції')} →</a>
+          <a class="btn btn-primary" href="#reserve">{t(w.hero.ctaPrimary)}</a>
+          <a class="link-cta" href="#collections">{t(w.hero.ctaSecondary)} →</a>
         </div>
       </div>
     </section>
 
-    <!-- COLLECTIONS + ADD-ONS -->
+    <!-- Colecciones + extras -->
     <section class="section container" id="collections" aria-labelledby="collTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('01, Collections', '01, Colecciones', '01, Коллекции', '01, Колекції')}</p>
-        <h2 id="collTitle">{L('Clear collections, no surprises', 'Colecciones claras, sin sorpresas', 'Понятные коллекции, без сюрпризов', 'Зрозумілі колекції, без сюрпризів')}</h2>
-        <p>{L('Everything included is listed. Albums, extra hours and films are available as add-ons. Ask me for a quote for your date.', 'Todo lo incluido está a la vista. Álbumes, horas extra y vídeo como add-ons. Pídeme presupuesto para tu fecha.', 'Всё включённое на виду. Альбомы, доп. часы и видео доступны как опции. Запросите расчёт на вашу дату.', 'Усе включене на виду. Альбоми, дод. години та відео доступні як опції. Запитайте розрахунок на вашу дату.')}</p>
-      </div>
+      <SectionHead id="collTitle" label={t(w.collections.label)} title={t(w.collections.title)} subtitle={t(w.collections.text)} />
       <div class="collections-grid">
         {collections.map((c, i) => (
-          <article class={`coll-card reveal${c.featured ? ' coll-card--featured' : ''}`} style={`--i:${i}`}>
-            {c.featured && <span class="coll-badge">{L('Most chosen', 'Más elegida', 'Популярная', 'Популярна')}</span>}
+          <article class:list={['coll-card', 'reveal', { 'coll-card--featured': c.featured }]} style={`--i:${i}`}>
+            {c.featured && <span class="coll-badge">{t(w.collections.badge)}</span>}
             <h3 class="coll-name">{c.name}</h3>
             <p class="coll-tagline">{c.tagline}</p>
             <ul class="coll-features">{c.features.map((f) => <li>{f}</li>)}</ul>
-            <a class={`btn ${c.featured ? 'btn-primary' : 'btn-secondary'} btn-block`} href="#reserve">{L('Check availability', 'Consultar fecha', 'Узнать дату', 'Дізнатись дату')}</a>
+            <a class:list={['btn', 'btn-block', c.featured ? 'btn-primary' : 'btn-secondary']} href="#reserve">{t(w.collections.cta)}</a>
           </article>
         ))}
       </div>
       <div class="addons">
-        <p class="label" style="margin-bottom:1.4rem">{L('Add-ons', 'Add-ons', 'Дополнения', 'Доповнення')}</p>
+        <p class="label">{t(w.collections.addonsLabel)}</p>
         <div class="addons-grid">
-          {addons.map((a) => (<div class="addon"><b>{a.t}</b><span>{a.d}</span></div>))}
+          {addons.map((a) => (<div class="addon"><b>{a.title}</b><span>{a.text}</span></div>))}
         </div>
       </div>
     </section>
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- DESTINATION -->
+    <!-- Destino y viajes -->
     <section class="section destino" id="destino" aria-labelledby="destinoTitle">
       <div class="container destino-inner">
         <div class="destino-body reveal">
-          <p class="label">{L('02, Destination & travel', '02, Destino y viaje', '02, Destination и путешествия', '02, Destination та подорожі')}</p>
-          <h2 id="destinoTitle">{L('Iʼll meet you anywhere', 'Te acompaño donde sea', 'Приеду куда угодно', 'Приїду будь-куди')}</h2>
-          <p>{L('Based on the Costa del Sol, photographing weddings across Spain, Europe and worldwide. No translator, no distance, just someone who understands you.', 'Con base en la Costa del Sol, fotografío bodas por España, Europa y el mundo. Sin traductor, sin distancia, alguien que te entiende.', 'База на Коста-дель-Соль, снимаю свадьбы по Испании, Европе и всему миру. Без переводчика, без расстояний.', 'База на Коста-дель-Соль, знімаю весілля по Іспанії, Європі та світу. Без перекладача, без відстаней.')}</p>
-          <div class="destino-langs"><span class="destino-lang">English</span><span class="destino-lang">Español</span><span class="destino-lang">Русский</span><span class="destino-lang">Українська</span></div>
+          <p class="label">{t(w.destination.label)}</p>
+          <h2 id="destinoTitle" set:html={rich(t(w.destination.title))} />
+          {t(w.destination.text) && <p>{t(w.destination.text)}</p>}
+          <div class="destino-langs">
+            {['English', 'Español', 'Русский', 'Українська'].map((l) => <span class="destino-lang">{l}</span>)}
+          </div>
         </div>
         <div class="destino-list reveal-right">
-          <div class="destino-list-item"><b>{L('Four languages', 'Cuatro idiomas', 'Четыре языка', 'Чотири мови')}</b><span>{L('I work directly with you and your guests.', 'Trabajo directo contigo y tus invitados.', 'Работаю напрямую с вами и гостями.', 'Працюю напряму з вами та гостями.')}</span></div>
-          <div class="destino-list-item"><b>{L('Anywhere it matters', 'Donde importe', 'Везде, где важно', 'Будь-де, де важливо')}</b><span>{L('From Cádiz and Tarifa to the islands and all of Europe. And for a truly special story, anywhere in the world.', 'De Cádiz y Tarifa a las islas y toda Europa. Y si es una historia muy especial, el mundo entero.', 'От Кадиса и Тарифы до островов и всей Европы. А ради особенной истории и весь мир.', 'Від Кадіса й Тарифи до островів і всієї Європи. А заради особливої історії і весь світ.')}</span></div>
-          <div class="destino-list-item"><b>{L('Travel handled', 'Logística resuelta', 'Логистика на мне', 'Логістика на мені')}</b><span>{L('Flights and stays planned and quoted clearly upfront.', 'Vuelos y alojamiento planificados y presupuestados con claridad.', 'Перелёты и проживание спланированы и оценены заранее.', 'Переліт і проживання сплановані та оцінені заздалегідь.')}</span></div>
+          {w.destination.points.map((x) => (<div class="destino-list-item"><b>{t(x.title)}</b><span>{t(x.text)}</span></div>))}
         </div>
       </div>
     </section>
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- PROCESS -->
     <section class="section container" id="process" aria-labelledby="processTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('03, How it works', '03, Cómo funciona', '03, Как это работает', '03, Як це працює')}</p>
-        <h2 id="processTitle">{L('Calm, from hello to gallery', 'Tranquilo, del hola a la galería', 'Спокойно, от знакомства до галереи', 'Спокійно, від знайомства до галереї')}</h2>
-      </div>
-      <div class="process-grid">
-        {steps.map((s, i) => (<div class="process-step reveal" style={`--i:${i}`}><div class="process-step-num">{String(i + 1).padStart(2, '0')}</div><h3>{s.t}</h3><p>{s.b}</p></div>))}
-      </div>
+      <SectionHead id="processTitle" label={t(w.process.label)} title={t(w.process.title)} />
+      <NumberedSteps steps={steps} />
     </section>
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- TESTIMONIALS -->
-    <section class="section" aria-labelledby="testiTitle">
-      <div class="container">
-        <div class="section-head section-head--center reveal">
-          <p class="label">{L('Kind words', 'Palabras', 'Отзывы', 'Відгуки')}</p>
-          <h2 id="testiTitle">{d.testimonialsTitle}</h2>
-        </div>
-        <div class="testi-grid">
-          {testimonials.map((t, i) => (
-            <figure class="testi-card reveal" style={`--i:${i}`}>
-              <blockquote class="testi-quote">{t.quote}</blockquote>
-              <figcaption class="testi-foot"><span class="testi-name">{t.name}</span><span class="testi-tag">{t.tag}</span></figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Testimonials lang={lang} centered />
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- FAQ -->
-    <section class="section container faq" id="faq" aria-labelledby="faqTitle">
-      <div class="section-head section-head--center reveal">
-        <p class="label">{L('Good to know', 'Bueno saber', 'Полезно знать', 'Корисно знати')}</p>
-        <h2 id="faqTitle">{d.faqTitle}</h2>
-      </div>
-      <div class="faq-list reveal">
-        {faqs.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
-      </div>
-      <script type="application/ld+json" set:html={faqSchema} />
-    </section>
+    <FaqSection label={t(w.faq.label)} title={t(w.faq.title)} items={faqs} centered />
 
-    <!-- RESERVE (WeddingFlow) -->
+    <!-- Reserva tu fecha -->
     <section class="section availability" id="reserve" aria-labelledby="reserveTitle">
-      <div class="section-head section-head--center reveal">
-        <p class="label">{L('04, Letʼs begin', '04, Empecemos', '04, Начнём', '04, Почнімо')}</p>
-        <h2 id="reserveTitle">{L('Reserve your date', 'Reserva tu fecha', 'Забронируйте дату', 'Забронюйте дату')}</h2>
-        <p class="avail-scarcity">{L(
-          'I take on a limited number of weddings each year, so every couple gets the time they deserve.',
-          'Acepto un número limitado de bodas al año, para dedicarle a cada una el tiempo que merece.',
-          'Я беру ограниченное число свадеб в год, чтобы каждой паре досталось столько внимания, сколько она заслуживает.',
-          'Я беру обмежену кількість весіль на рік, щоб кожна пара отримала стільки уваги, скільки заслуговує.'
-        )}</p>
-      </div>
+      <SectionHead id="reserveTitle" label={t(w.reserve.label)} title={t(w.reserve.title)} centered>
+        {t(w.reserve.scarcity) && <p class="avail-scarcity">{t(w.reserve.scarcity)}</p>}
+      </SectionHead>
       <WeddingFlow client:load lang={lang} calLink={CONNECTION_CALL_LINK} session={WEDDING_SESSION} />
     </section>
-
   </main>
 
   <Footer lang={lang} />
-
-
 </Layout>

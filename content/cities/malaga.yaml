@@ -1,0 +1,55 @@
+name: Málaga
+order: 0
+inCity:
+  es: en Málaga
+  en: in Málaga
+  uk: у Малазі
+photos:
+  - /src/assets/cms/cities/malaga/photos/0.jpg
+  - /src/assets/cms/cities/malaga/photos/1.jpg
+  - /src/assets/cms/cities/malaga/photos/2.jpg
+  - /src/assets/cms/cities/malaga/photos/3.jpg
+intro:
+  es: 'Málaga es mi casa. Sé exactamente dónde cae su luz a cada hora: el casco antiguo color miel al atardecer, las playas tranquilas al amanecer, los jardines en primavera. Una sesión aquí se siente como un paseo por la ciudad, no como un posado.'
+  en: 'Málaga is home. I know exactly where its light falls at every hour: the honey-coloured old town at sunset, the quiet beaches at sunrise, the gardens in spring. Sessions here feel like a walk through the city, not a photoshoot.'
+  uk: 'Малага давно стала мені домом. Я точно знаю, де тут падає світло щогодини: медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні. Зйомка тут, як прогулянка містом, а не позування.'
+spots:
+  - name:
+      es: Centro histórico y Alcazaba
+      en: Historic centre & Alcazaba
+      uk: Старе місто та Алькасаба
+    blurb:
+      es: Piedra cálida, calles estrechas y luz dorada de tarde.
+      en: Warm stone, narrow streets and golden evening light.
+      uk: Теплий камінь, вузькі вулиці й золоте вечірнє світло.
+  - name:
+      es: La Malagueta y Pedregalejo
+      en: La Malagueta & Pedregalejo
+      uk: Ла-Малагета і Педрегалехо
+    blurb:
+      es: Playas urbanas, chiringuitos y sesiones familiares descalzos.
+      en: City beaches, chiringuitos and barefoot family sessions.
+      uk: Міські пляжі, чирінгіто та сімейні зйомки босоніж.
+  - name:
+      es: Jardín Botánico La Concepción
+      en: La Concepción botanical garden
+      uk: Ботанічний сад Ла-Консепсьйон
+    blurb:
+      es: Un fondo exuberante y romántico a minutos del centro.
+      en: A lush, romantic backdrop minutes from the centre.
+      uk: Пишний романтичний фон за хвилини від центру.
+home:
+  show: true
+  image: /src/assets/cms/cities/malaga/home/image.jpg
+  pre:
+    es: Donde vivo
+    en: Where I live
+    uk: Де я живу
+  title:
+    es: Málaga, mi casa
+    en: Málaga, my home
+    uk: Малага, мій дім
+  text:
+    es: El casco antiguo color miel al atardecer, las playas tranquilas al amanecer, los jardines en primavera. Sé exactamente dónde cae la luz a cada hora.
+    en: The honey-coloured old town at sunset, quiet beaches at sunrise, gardens in spring. I know exactly where the light falls at every hour.
+    uk: Медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні. Я точно знаю, де падає світло щогодини.

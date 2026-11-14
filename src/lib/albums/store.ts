@@ -105,7 +105,7 @@ export async function storePhoto(albumSlug: string, id: string, large: Buffer, t
 
 export async function removePhotoFiles(photo: AlbumPhoto): Promise<void> {
   if (supabaseAdmin) {
-    const paths = [photo.src, photo.thumb, photo.mid].filter(Boolean).map((u) => u.split(`/${BUCKET}/`)[1]).filter(Boolean);
+    const paths = [photo.src, photo.thumb, photo.mid].filter((u): u is string => Boolean(u)).map((u) => u.split(`/${BUCKET}/`)[1]).filter(Boolean);
     if (paths.length) await supabaseAdmin.storage.from(BUCKET).remove(paths);
     return;
   }

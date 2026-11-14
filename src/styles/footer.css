@@ -1,0 +1,18 @@
+/* ============================================================
+   FOOTER — banda oscura, centrado
+   ============================================================ */
+.footer { background: var(--contrast); color: rgba(255,255,255,0.5); text-align: center; padding-block: clamp(3.5rem, 7vw, 5.5rem) 1.8rem; }
+.footer-top { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding-bottom: 2.4rem; }
+.footer-brand { font-family: var(--serif); font-size: 1.15rem; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: #fff; padding-left: 0.3em; }
+/* La única cursiva del sitio */
+.footer-sub { font-family: var(--serif); font-style: italic; font-size: 1.2rem; line-height: 1.5; color: rgba(255,255,255,0.72); max-width: 44ch; margin: 0; }
+.footer-nav, .footer-cities { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 1.6rem; }
+.footer-nav a { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.72); transition: color 0.3s var(--ease); }
+.footer-cities a { font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.42); transition: color 0.3s var(--ease); }
+.footer-nav a:hover, .footer-cities a:hover { color: #fff; }
+.footer-cities { margin-top: 0.4rem; }
+.footer-social { display: flex; justify-content: center; gap: 1.4rem; margin-top: 0.6rem; }
+.footer-social a { color: var(--rose); transition: color 0.3s var(--ease); }
+.footer-social a:hover { color: #fff; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; padding-top: 1.6rem; border-top: 1px solid rgba(255,255,255,0.12); }
+.footer-meta { font-size: 0.7rem; letter-spacing: 0.06em; color: rgba(255,255,255,0.42); }

@@ -1,0 +1,54 @@
+name: Nerja
+order: 4
+inCity:
+  es: en Nerja
+  en: in Nerja
+  uk: у Нерсі
+photos:
+  - /src/assets/cms/cities/nerja/photos/0.jpg
+  - /src/assets/cms/cities/nerja/photos/1.jpg
+  - /src/assets/cms/cities/nerja/photos/2.jpg
+  - /src/assets/cms/cities/nerja/photos/3.jpg
+intro:
+  es: Nerja es la costa más dramática de la Costa del Sol, acantilados, calas escondidas y el Balcón de Europa sobre el mar. Mi lugar favorito para elopements y sesiones de pareja al amanecer.
+  en: Nerja is the most dramatic coastline of the Costa del Sol, cliffs, hidden coves and the Balcón de Europa above the sea. My favourite place for elopements and sunrise couple sessions.
+  uk: 'Нерха славиться найдраматичнішим узбережжям Коста-дель-Соль: скелі, приховані бухти й Балкон Європи над морем. Моє улюблене місце для елопментів і парних зйомок на світанку.'
+spots:
+  - name:
+      es: Balcón de Europa
+      en: Balcón de Europa
+      uk: Балкон Європи
+    blurb:
+      es: El mirador clásico, mejor justo después del amanecer.
+      en: The classic viewpoint, best just after sunrise.
+      uk: Класичний оглядовий майданчик, найкраще одразу після світанку.
+  - name:
+      es: Calas y acantilados de Maro
+      en: Maro coves & cliffs
+      uk: Бухти та скелі Маро
+    blurb:
+      es: Agua turquesa y naturaleza salvaje para elopements.
+      en: Turquoise water and wild nature for elopements.
+      uk: Бірюзова вода й дика природа для елопментів.
+  - name:
+      es: Casco antiguo al atardecer
+      en: Old town at dusk
+      uk: Старе місто в сутінках
+    blurb:
+      es: Calles blancas con brillo cálido tras la puesta de sol.
+      en: White streets glowing warm after the sun goes down.
+      uk: Білі вулиці, теплі після заходу сонця.
+home:
+  show: false
+  pre:
+    es: ''
+    en: ''
+    uk: ''
+  title:
+    es: ''
+    en: ''
+    uk: ''
+  text:
+    es: ''
+    en: ''
+    uk: ''

@@ -1,0 +1,25 @@
+---
+// <img> responsive para una foto del CMS (ver cmsImage() en src/lib/cms/image.ts).
+import type { CmsImage } from '../../lib/cms/image';
+interface Props {
+  image: CmsImage;
+  alt: string;
+  sizes: string;
+  /** La foto principal de la página (LCP): se pide la primera y sin lazy-load. */
+  priority?: boolean;
+  lazy?: boolean;
+}
+const { image, alt, sizes, priority = false, lazy = !priority } = Astro.props;
+---
+<img
+  src={image.src}
+  srcset={image.srcset}
+  sizes={sizes}
+  alt={alt}
+  width={image.width}
+  height={image.height}
+  loading={lazy ? 'lazy' : undefined}
+  fetchpriority={priority ? 'high' : undefined}
+  decoding={priority ? undefined : 'async'}
+  style={image.lq}
+/>

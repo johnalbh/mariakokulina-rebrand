@@ -1,0 +1,500 @@
+seo:
+  title:
+    es: Fotógrafa de Bodas y Viajes en Málaga | Maria Kokulina
+    en: Wedding & Vacation Photographer in Málaga | Maria Kokulina
+    uk: Весільний фотограф у Малазі та Марбельї | Марія Кокуліна
+  description:
+    es: >-
+      Fotógrafa premium en Málaga, Marbella y Costa del Sol: bodas, parejas y
+      sesiones para viajeros. Vista previa de tus fotos en 48h · ES · EN · RU ·
+      UA.
+    en: >-
+      Premium wedding, couple and vacation photographer in Málaga, Marbella and
+      Costa del Sol. Sneak peek of your photos in 48h · EN · ES · RU · UA.
+    uk: >-
+      Преміальний фотограф у Малазі, Марбельї та на Коста-дель-Соль: весілля,
+      пари та фотосесії для мандрівників. Прев'ю за 48 год · UA · EN · ES · RU.
+hero:
+  image: /src/assets/cms/home/hero/image.jpg
+  imageMobile: /src/assets/cms/home/hero/imageMobile.jpg
+  alt:
+    es: Maria Kokulina, retrato junto al mar con luz natural, Costa del Sol
+    en: Maria Kokulina, seaside portrait in natural light, Costa del Sol
+    uk: Марія Кокуліна, портрет біля моря в природному світлі, Коста-дель-Соль
+  label:
+    es: Fotógrafa de bodas y familias · Málaga · Marbella
+    en: Wedding & family photographer · Málaga · Marbella
+    uk: Весільний і сімейний фотограф · Málaga · Marbella
+  title:
+    es: |-
+      En el *idioma*
+      de tus emociones
+    en: |-
+      In the *language*
+      of your emotions
+    uk: |-
+      Мовою *ваших*
+      емоцій
+  ctaPrimary:
+    es: Consulta tu fecha
+    en: Check your date
+    uk: Дізнатись дату
+  ctaSecondary:
+    es: Ver portafolio
+    en: View portfolio
+    uk: Портфоліо
+strip:
+  - image: /src/assets/cms/home/strip/0/image.jpg
+  - image: /src/assets/cms/home/strip/1/image.jpg
+  - image: /src/assets/cms/home/strip/2/image.jpg
+  - image: /src/assets/cms/home/strip/3/image.jpg
+  - image: /src/assets/cms/home/strip/4/image.jpg
+  - image: /src/assets/cms/home/strip/5/image.jpg
+intro:
+  label:
+    es: Fotógrafa de bodas y familias · Málaga · Marbella · Costa del Sol
+    en: Wedding & family photographer · Málaga · Marbella · Costa del Sol
+    uk: Весільний і сімейний фотограф · Málaga · Marbella · Costa del Sol
+  text:
+    es: >-
+      Fotografía editorial en luz natural, en la Costa del Sol y el mundo, en
+      español, inglés, ruso y ucraniano.
+    en: >-
+      Editorial photography in natural light, on the Costa del Sol and
+      worldwide, in English, Spanish, Russian & Ukrainian.
+    uk: >-
+      Editorial-фотографія у природному світлі, на Коста-дель-Соль і по світу,
+      українською, англійською, іспанською та російською.
+  highlights:
+    - es: 15+ años
+      en: 15+ years
+      uk: 15+ років
+    - es: EN ES RU UA
+      en: EN ES RU UA
+      uk: EN ES RU UA
+    - es: Adelanto en 48 h
+      en: Preview in 48 h
+      uk: Превʼю за 48 год
+    - es: Respuesta en horas
+      en: Replies within hours
+      uk: Відповідь протягом годин
+about:
+  photo: /src/assets/cms/home/about/photo.jpg
+  label:
+    es: Hola, soy Maria
+    en: Hi, Iʼm Maria
+    uk: Привіт, я Марія
+  title:
+    es: Conoce a Maria
+    en: Meet Maria
+    uk: Знайомтеся, Марія
+  body:
+    es: >-
+      Nací en Ucrania y llevo más de 15 años capturando los momentos más
+      preciados de la vida. En marzo de 2022 emprendí el viaje a España,
+      encontrando mi hogar en la calidez de Málaga, y descubriendo un mundo
+      nuevo de luz, color e historias que contar.
+
+
+      Fotografiar conmigo es una aventura y un tiempo feliz con tus seres
+      queridos, sin posados, sin rigidez. Solo emociones reales, conexiones
+      auténticas e imágenes que atesorarás para siempre.
+    en: >-
+      Born in Ukraine, I have been capturing life's most precious moments for
+      over 15 years. In March 2022 I made the journey to Spain, finding my home
+      in the warmth of Malaga, and discovering a whole new world of light,
+      colour and stories to tell.
+
+
+      Shooting with me is an adventure and joyful time with your loved ones, no
+      posing, no stiffness. Just real emotions, real connections, and images you
+      will treasure for ever.
+    uk: >-
+      Я народилася в Україні і вже понад 15 років фотографую найважливіші
+      моменти життя. У березні 2022 року я переїхала до Іспанії, знайшовши свій
+      новий дім у сонячній Малазі, і відкрила для себе новий світ світла,
+      кольору та історій.
+
+
+      Зйомка зі мною схожа на пригоду і щасливий час з тими, кого ви любите. Без
+      позування, без напруги. Тільки справжні емоції і знімки, які ви будете
+      зберігати вічно.
+  credentials:
+    es: Trabajo comercial para Freepik · Amazon · Etsy
+    en: Commercial work for Freepik · Amazon · Etsy
+    uk: Комерційні зйомки для Freepik · Amazon · Etsy
+  cta:
+    es: Hablemos de tu día
+    en: Letʼs talk about your day
+    uk: Поговоримо про ваш день
+portfolio:
+  label:
+    es: Portafolio
+    en: Portfolio
+    uk: Портфоліо
+  title:
+    es: Momentos reales, *luz natural*
+    en: Real moments, *natural light*
+    uk: Справжні моменти, *природне світло*
+services:
+  label:
+    es: Servicios
+    en: Services
+    uk: Послуги
+  title:
+    es: Elige tu *historia*
+    en: Choose your *story*
+    uk: Оберіть свою *історію*
+  subtitle:
+    es: >-
+      Precios de partida claros, todo acordado de antemano, y siempre en tu
+      idioma.
+    en: >-
+      Clear starting prices, everything agreed upfront, and always in your
+      language.
+    uk: Зрозумілі стартові ціни, все узгоджено заздалегідь, і завжди вашою мовою.
+  items:
+    - image: /src/assets/cms/home/services/items/0/image.jpg
+      title:
+        es: Bodas
+        en: Weddings
+        uk: Весілля
+      style:
+        es: Editorial · día completo
+        en: Editorial · full day
+        uk: Editorial · весь день
+      body:
+        es: >-
+          Cobertura de día completo en la Costa del Sol y el mundo, tranquila,
+          discreta, en tu idioma.
+        en: >-
+          Full-day coverage on the Costa del Sol and worldwide, calm,
+          unobtrusive, in your language.
+        uk: >-
+          Зйомка весь день на Коста-дель-Соль і по світу, спокійно, непомітно,
+          вашою мовою.
+      link: bodas
+      cta:
+        es: Colecciones
+        en: Collections
+        uk: Колекції
+    - image: /src/assets/cms/home/services/items/1/image.jpg
+      title:
+        es: Parejas
+        en: Couples
+        uk: Пари
+      style:
+        es: Golden hour · Mediterráneo
+        en: Golden hour · Mediterranean
+        uk: Golden hour · Середземноморʼя
+      body:
+        es: >-
+          Pedidas, propuestas y aniversarios al atardecer, una dirección que se
+          siente como un paseo, no una sesión.
+        en: >-
+          Engagements, proposals and anniversaries at sunset, direction that
+          feels like a walk, not a shoot.
+        uk: >-
+          Заручини, освідчення та річниці на заході сонця: зйомка, схожа на
+          прогулянку.
+      from: €110
+      link: reservar
+      cta:
+        es: Reservar online
+        en: Book online
+        uk: Забронювати
+    - image: /src/assets/cms/home/services/items/2/image.jpg
+      title:
+        es: Familia
+        en: Family
+        uk: Сімʼя
+      style:
+        es: Momentos reales · luz natural
+        en: Real moments · natural light
+        uk: Справжні моменти · денне світло
+      body:
+        es: >-
+          Una hora de juego y conexión en la playa o el casco antiguo, antes de
+          que este capítulo termine.
+        en: >-
+          An hour of play and connection on the beach or in the old town, before
+          this chapter ends.
+        uk: >-
+          Година гри та близькості на пляжі чи в старому місті, поки цей розділ
+          не скінчився.
+      from: €200
+      link: reservar
+      cta:
+        es: Reservar online
+        en: Book online
+        uk: Забронювати
+    - image: /src/assets/cms/home/services/items/3/image.jpg
+      title:
+        es: Retrato y marca
+        en: Portrait & brand
+        uk: Портрет і бренд
+      style:
+        es: Editorial · atemporal
+        en: Editorial · timeless
+        uk: Editorial · поза часом
+      body:
+        es: >-
+          Retratos individuales e imagen de marca personal que hablan antes que
+          tú.
+        en: >-
+          Individual portraits and personal-brand imagery that speak before you
+          do.
+        uk: >-
+          Індивідуальні портрети та імідж особистого бренду, які говорять за
+          вас.
+      from: €150
+      link: reservar
+      cta:
+        es: Reservar online
+        en: Book online
+        uk: Забронювати
+    - image: /src/assets/cms/home/services/items/4/image.jpg
+      title:
+        es: Sesiones comerciales
+        en: Commercial shootings
+        uk: Комерційна зйомка
+      style:
+        es: Marcas · producto · lifestyle
+        en: Brands · product · lifestyle
+        uk: Бренди · продукт · lifestyle
+      body:
+        es: >-
+          Contenido visual para marcas y negocios: producto, lifestyle y
+          e-commerce, con experiencia para Freepik, Amazon y Etsy.
+        en: >-
+          Visual content for brands and businesses: product, lifestyle and
+          e-commerce, with experience for Freepik, Amazon and Etsy.
+        uk: >-
+          Візуальний контент для брендів і бізнесу: продукт, lifestyle та
+          e-commerce; досвід роботи з Freepik, Amazon та Etsy.
+      link: inquire
+      cta:
+        es: Pedir presupuesto
+        en: Ask for a quote
+        uk: Запитати розрахунок
+destinations:
+  label:
+    es: Destinos
+    en: Destinations
+    uk: Напрямки
+  title:
+    es: Dónde fotografío
+    en: Where I photograph
+    uk: Де я знімаю
+process:
+  label:
+    es: Cómo funciona
+    en: How it works
+    uk: Як це працює
+  title:
+    es: Tu camino
+    en: Your Journey
+    uk: Як це працює
+  subtitle:
+    es: Del primer mensaje a la galería final en 3 sencillos pasos.
+    en: From first message to final gallery in 3 simple steps.
+    uk: Від першого повідомлення до готової галереї, три прості кроки.
+  steps:
+    - title:
+        es: Reserva en 60 segundos
+        en: Book in 60 Seconds
+        uk: Бронювання за 60 секунд
+      body:
+        es: >-
+          Envía un WhatsApp, elige tu paquete y ubicación. Asegura tu fecha con
+          un pequeño depósito.
+        en: >-
+          Send a WhatsApp, choose your package and location. Secure your date
+          with a small deposit.
+        uk: >-
+          Напишіть у WhatsApp, оберіть пакет і локацію. Підтвердіть дату
+          невеликим депозитом.
+    - title:
+        es: Tu sesión
+        en: Your Session
+        uk: Ваша зйомка
+      body:
+        es: >-
+          Relájate y sé tú mismo. Maria guía el ambiente, el momento y la
+          ubicación para capturar emociones reales.
+        en: >-
+          Relax and be yourself. Maria guides the mood, timing and location to
+          capture real emotions.
+        uk: >-
+          Розслабтесь і будьте собою. Марія веде атмосферу, час і місце для
+          справжніх емоцій.
+    - title:
+        es: Recibe tu galería
+        en: Receive Your Gallery
+        uk: Отримайте галерею
+      body:
+        es: >-
+          Vista previa en 48 horas. Galería editada completa en 3–10 días,
+          entregada en una galería privada online.
+        en: >-
+          Preview in 48 hours. Full edited gallery in 3–10 days, delivered to a
+          private online gallery.
+        uk: >-
+          Прев'ю через 48 годин. Повна галерея через 3–10 днів у приватній
+          онлайн-галереї.
+faq:
+  label:
+    es: Bueno saber
+    en: Good to know
+    uk: Корисно знати
+  title:
+    es: Preguntas frecuentes
+    en: Frequently Asked Questions
+    uk: Поширені запитання
+  items:
+    - q:
+        es: ¿En qué idioma hablarás con nosotros?
+        en: Which language will you speak with us?
+        uk: Якою мовою ви з нами розмовлятимете?
+      a:
+        es: >-
+          En el tuyo. Toda la experiencia, primer mensaje, dirección de la
+          sesión y entrega, es en español, inglés, ruso o ucraniano, sin
+          traductores de por medio.
+        en: >-
+          Yours. The whole experience, first message, session direction and
+          delivery, happens in English, Spanish, Russian or Ukrainian, with no
+          translator in between.
+        uk: >-
+          Вашою. Весь процес, від першого повідомлення до зйомки та передачі
+          фото, українською, англійською, іспанською чи російською, без
+          перекладачів.
+    - q:
+        es: ¿Con cuánta antelación deberíamos reservar?
+        en: How far in advance should we book?
+        uk: За скільки часу краще бронювати?
+      a:
+        es: >-
+          Para bodas, lo ideal es 9-12 meses antes: los sábados de temporada
+          alta (mayo, junio, septiembre y octubre) son los primeros en
+          reservarse. Para sesiones, con 2-4 semanas suele bastar.
+        en: >-
+          For weddings, 9-12 months ahead is ideal: high-season Saturdays (May,
+          June, September and October) go first. For sessions, 2-4 weeks is
+          usually enough.
+        uk: >-
+          Для весіль ідеально за 9-12 місяців: суботи високого сезону (травень,
+          червень, вересень, жовтень) розбирають першими. Для фотосесій зазвичай
+          достатньо 2-4 тижнів.
+    - q:
+        es: ¿Cómo reservo una fecha?
+        en: How do I reserve a date?
+        uk: Як забронювати дату?
+      a:
+        es: >-
+          Envía un mensaje de WhatsApp, confirma el paquete y la ubicación, y
+          asegura con un pequeño depósito.
+        en: >-
+          Send a WhatsApp message, confirm package and location, and secure with
+          a small deposit.
+        uk: >-
+          Напишіть у WhatsApp, підтвердіть пакет і локацію та внесіть невеликий
+          депозит.
+    - q:
+        es: ¿En cuánto tiempo recibo mis fotos?
+        en: How fast do I get my photos?
+        uk: Коли отримаю фото?
+      a:
+        es: >-
+          Vista previa en 48 horas. Galería completa en 3–10 días (bodas hasta
+          30 días).
+        en: >-
+          Preview in 48 hours. Full gallery in 3–10 days (weddings up to 30
+          days).
+        uk: Прев'ю за 48 годин. Повна галерея за 3–10 днів (весілля до 30 днів).
+    - q:
+        es: ¿Puedes ayudar con outfits y ubicación?
+        en: Can you help with outfit and location?
+        uk: Допомагаєте з образами та локацією?
+      a:
+        es: >-
+          Sí, recibirás una guía de preparación con consejos de vestuario y
+          opciones de ubicación personalizadas.
+        en: >-
+          Yes, you receive a prep guide with outfit tips and personalized
+          location options.
+        uk: Так, ви отримаєте гайд по образах та персональні рекомендації локацій.
+    - q:
+        es: ¿Trabajas fuera de Málaga y Marbella?
+        en: Do you shoot outside Malaga and Marbella?
+        uk: Знімаєте за межами Малаги та Марбельї?
+      a:
+        es: >-
+          Sí: toda la Costa del Sol (Mijas, Benalmádena, Nerja) y también Cádiz
+          y Tarifa con un pequeño suplemento de viaje acordado antes. Y si es
+          una historia muy especial, viajo a Europa o donde haga falta.
+        en: >-
+          Yes: all of the Costa del Sol (Mijas, Benalmádena, Nerja) and Cádiz
+          with Tarifa, with a small travel supplement agreed upfront. And for a
+          truly special story I travel anywhere in Europe or the world.
+        uk: >-
+          Так: увесь Коста-дель-Соль (Міхас, Бенальмадена, Нерха) і Кадіс із
+          Тарифою з невеликою доплатою за дорогу, узгодженою заздалегідь. А
+          заради особливої історії прилечу в будь-яку точку Європи та світу.
+    - q:
+        es: ¿Qué pasa si llueve?
+        en: What if it rains?
+        uk: Що буде, якщо дощ?
+      a:
+        es: >-
+          Reprogramamos sin coste adicional. España tiene más de 300 días
+          soleados al año, pero tu sesión siempre está protegida.
+        en: >-
+          We reschedule at no cost. Spain has 300+ sunny days a year, but your
+          session is always protected.
+        uk: >-
+          Переносимо без доплат. В Іспанії 300+ сонячних днів, але ваша зйомка
+          завжди захищена.
+inquire:
+  label:
+    es: Empecemos
+    en: Letʼs begin
+    uk: Почнімо
+  title:
+    es: Consulta tu *fecha*
+    en: Check your *date*
+    uk: Дізнайся *дату*
+  scarcity:
+    es: >-
+      Acepto un número limitado de bodas al año, para dedicarle a cada una el
+      tiempo que merece.
+    en: >-
+      I take on a limited number of weddings each year, so every couple gets the
+      time they deserve.
+    uk: >-
+      Я беру обмежену кількість весіль на рік, щоб кожна пара отримала стільки
+      уваги, скільки заслуговує.
+  sub:
+    es: >-
+      Cuéntame un poco sobre tu día y te respondo personalmente, normalmente en
+      unas horas.
+    en: >-
+      Tell me a little about your day and Iʼll reply personally, usually within
+      a few hours.
+    uk: Розкажіть трохи про ваш день, відповім особисто, зазвичай за кілька годин.
+  trust:
+    es: Sin compromiso · respondo cada mensaje personalmente
+    en: No obligation · I reply to every message personally
+    uk: Без зобовʼязань · відповідаю на кожне повідомлення особисто
+instagram:
+  label:
+    es: Sígueme en Instagram
+    en: Follow me on Instagram
+    uk: Я в Instagram
+  photos:
+    - /src/assets/cms/home/instagram/photos/0.jpg
+    - /src/assets/cms/home/instagram/photos/1.jpg
+    - /src/assets/cms/home/instagram/photos/2.jpg
+    - /src/assets/cms/home/instagram/photos/3.jpg
+    - /src/assets/cms/home/instagram/photos/4.jpg
+    - /src/assets/cms/home/instagram/photos/5.jpg

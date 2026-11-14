@@ -3,11 +3,10 @@ import { getSessionBySlug } from '../../lib/booking/sessionTypes';
 import { saveBooking } from '../../lib/booking/supabase';
 import { createDepositCheckout } from '../../lib/booking/stripe';
 import type { CheckoutRequest } from '../../lib/booking/types';
+import { json, publicOrigin } from '../../lib/http';
+import { isLang } from '../../i18n';
 
 export const prerender = false;
-
-const json = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 
 export const POST: APIRoute = async ({ request }) => {
   try {
@@ -21,17 +20,11 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     const bookingId = await saveBooking({ session, client, answers: body.answers ?? {} });
-    // On Vercel, request.url has an internal host — derive the public origin from headers.
-    const fwdHost = request.headers.get('x-forwarded-host');
-    const fwdProto = request.headers.get('x-forwarded-proto') ?? 'https';
-    const origin =
-      request.headers.get('origin') ||
-      (fwdHost ? `${fwdProto}://${fwdHost}` : new URL(request.url).origin);
     const url = await createDepositCheckout({
       session,
-      lang: body.lang ?? 'es',
+      lang: isLang(body.lang) ? body.lang : 'es',
       bookingId,
-      origin,
+      origin: publicOrigin(request),
       customerEmail: client.email,
       channel: client.channel ?? 'whatsapp',
     });

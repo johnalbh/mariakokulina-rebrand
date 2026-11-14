@@ -4,9 +4,9 @@ import sharp from 'sharp';
 import { verify, bearer } from '../../../lib/albums/auth';
 import { storePhoto, canWrite } from '../../../lib/albums/store';
 import { slugify } from '../../../lib/albums/types';
+import { json } from '../../../lib/http';
 
 export const prerender = false;
-const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 
 export const POST: APIRoute = async ({ request }) => {
   if (!verify(bearer(request))) return json({ error: 'No autorizado' }, 401);

@@ -1,0 +1,49 @@
+label:
+  es: Palabras
+  en: Kind words
+  uk: Відгуки
+title:
+  es: Lo que sienten los clientes
+  en: What Clients Feel
+  uk: Що відчувають клієнти
+rating:
+  es: 5.0 · 47 reseñas · Fearless Photographers · ISPWP
+  en: 5.0 · 47 reviews · Fearless Photographers · ISPWP
+  uk: 5.0 · 47 відгуків · Fearless Photographers · ISPWP
+items:
+  - quote:
+      es: '"No fue una sesión de fotos. Fue la mejor tarde familiar en Marbella."'
+      en: '"It didn''t feel like a photoshoot. It felt like the best family evening in Marbella."'
+      uk: «Це була не фотосесія. Це був найкращий сімейний вечір у Марбельї.»
+    name:
+      es: Anna K.
+      en: Anna K.
+      uk: Анна К.
+    tag:
+      es: Familia · Marbella
+      en: Family · Marbella
+      uk: Сім'я · Марбелья
+  - quote:
+      es: '"Reservamos desde el extranjero y todo fue perfecto en ruso e inglés."'
+      en: '"We booked from abroad and everything was smooth in Russian and English."'
+      uk: «Ми бронювали з іншої країни, все було дуже зручно українською та англійською.»
+    name:
+      es: Olga y Dmitri
+      en: Olga & Dmitri
+      uk: Ольга та Дмитро
+    tag:
+      es: Pareja · Málaga
+      en: Couple · Malaga
+      uk: Пара · Малага
+  - quote:
+      es: '"Las fotos tienen un look editorial pero siguen siendo completamente naturales."'
+      en: '"The photos look editorial but still completely natural."'
+      uk: «Фото виглядають як editorial, але залишаються живими та справжніми.»
+    name:
+      es: James W.
+      en: James W.
+      uk: James W.
+    tag:
+      es: Marca · Marbella
+      en: Brand · Marbella
+      uk: Бренд · Марбелья

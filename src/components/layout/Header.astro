@@ -1,0 +1,71 @@
+---
+// Cabecera: MENÚ · marca centrada (corazón → MARIA KOKULINA → línea de fotografía) · Consultar + idiomas.
+// Altura constante; en páginas interiores (compact) la marca va en una línea. Abre el menú lateral oscuro.
+import LangSwitch from './LangSwitch.astro';
+import HeartMark from '../ui/HeartMark.astro';
+import Icon from '../ui/Icon.astro';
+import { strings } from '../../i18n/strings';
+import { settings, waDefault } from '../../lib/cms';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang; compact?: boolean; }
+const { lang, compact = false } = Astro.props;
+const s = strings(lang);
+const home = `/${lang}/`;
+const waHref = waDefault(lang);
+---
+<header class:list={['site-header', { 'site-header--compact': compact }]} id="siteHeader">
+  <div class="container header-top">
+    <button class="menu-trigger" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menuOverlay">
+      <span class="menu-trigger-lines" aria-hidden="true"><span></span><span></span></span>
+      <span class="menu-trigger-label">{s.nav.menu}</span>
+    </button>
+    <a class="brand" href={home} aria-label="Maria Kokulina, home">
+      <HeartMark variant="brand" />
+      <span class="brand-name">Maria Kokulina</span>
+      <span class="brand-tag">{s.brand.tagline}</span>
+    </a>
+    <div class="header-right">
+      <a class="header-inquire" href={`${home}#inquire`}>{s.nav.inquire}</a>
+      <LangSwitch lang={lang} />
+    </div>
+  </div>
+</header>
+
+<div class="menu-overlay" id="menuOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="menu-overlay-scrim" id="menuScrim"></div>
+  <div class="menu-panel">
+    <button class="menu-close" id="menuClose" aria-label="Close menu">
+      <Icon name="close" />
+      {s.nav.close}
+    </button>
+    <nav class="menu-nav" aria-label="Overlay navigation">
+      <a class="menu-nav-primary" href={home}>{s.nav.home}</a>
+      <a class="menu-nav-primary" href={`${home}#portfolio`}>{s.nav.portfolio}</a>
+      <a class="menu-nav-primary" href={`/${lang}/bodas`}>{s.nav.weddings}</a>
+      <div class="menu-nav-sub">
+        <a href={`/${lang}/reservar`}>{s.nav.sessions}</a>
+        <a href={`/${lang}/bodas#destino`}>{s.nav.destination}</a>
+        <a href={`/${lang}/bodas#process`}>{s.nav.process}</a>
+      </div>
+      <a class="menu-nav-primary" href={`${home}#about`}>{s.nav.about}</a>
+      <a class="menu-nav-primary" href={`${home}#inquire`}>{s.nav.inquire}</a>
+      <div class="menu-nav-sub">
+        <a href={`${home}#faq`}>{s.nav.faq}</a>
+        <a href={waHref} target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </nav>
+    <div class="menu-brandblock">
+      <span class="menu-brandblock-mark">Maria Kokulina</span>
+      <p class="menu-brandblock-text">{s.menu.blurb}</p>
+      <div class="menu-social">
+        <a href={settings.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+        <a href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a>
+      </div>
+      <LangSwitch lang={lang} class="lang-switch--menu" />
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../../scripts/menu';
+</script>

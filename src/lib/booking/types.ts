@@ -1,5 +1,6 @@
 // Booking system — types (Phase 1 subset of SPEC §5)
-export type Lang = 'es' | 'en' | 'ru' | 'uk';
+import type { Lang } from '../../i18n';
+export type { Lang };
 export type Category = 'transactional' | 'consultative';
 
 export interface SessionType {

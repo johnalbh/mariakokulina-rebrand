@@ -45,3 +45,13 @@
 .bk2-cta-ghost:hover { background: var(--ivory-2); }
 .bk2-cta-ghost span { color: var(--warm-mid); opacity: 1; }
 .bk2-or { text-align: center; color: var(--warm-soft); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; margin: 0.9rem 0; }
+
+/* Páginas /reservar y /reservar/gracias (antes con estilos en línea) */
+.bk-page { min-height: 90vh; background: var(--ivory); }
+.bk-page-brand { display: block; text-align: center; padding: 1.4rem 0; }
+.thanks { min-height: 88vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem 1.1rem 4rem; background: var(--ivory); }
+.thanks-inner { max-width: 460px; }
+.thanks-check { width: 68px; height: 68px; margin: 0 auto 1.2rem; border-radius: 50%; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.thanks h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 7vw, 2.6rem); color: var(--ink); margin: 0 0 0.8rem; }
+.thanks-body { color: var(--warm-mid); margin: 0 0 0.4rem; line-height: 1.6; }
+.thanks-home { margin-top: 1.6rem; }

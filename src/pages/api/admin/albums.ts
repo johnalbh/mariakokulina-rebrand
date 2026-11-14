@@ -3,9 +3,9 @@ import type { APIRoute } from 'astro';
 import { verify, bearer } from '../../../lib/albums/auth';
 import { listAlbums, saveAlbum, deleteAlbum, removePhotoFiles, canWrite } from '../../../lib/albums/store';
 import { CATEGORIES, slugify, type Album } from '../../../lib/albums/types';
+import { json } from '../../../lib/http';
 
 export const prerender = false;
-const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 const denied = () => json({ error: 'No autorizado' }, 401);
 
 export const GET: APIRoute = async ({ request }) => {

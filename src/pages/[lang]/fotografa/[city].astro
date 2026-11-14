@@ -1,319 +1,125 @@
 ---
+// PÁGINAS DE CIUDAD (SEO local): una por archivo de content/cities/*.yaml (/keystatic → Ciudades).
+// Las búsquedas «fotógrafo en <ciudad>» son donde está la intención de compra.
 import Layout from '../../../layouts/Layout.astro';
-import Header from '../../../components/Header.astro';
-import Footer from '../../../components/Footer.astro';
-import { ui, LANGS, type Lang } from '../../../i18n/ui';
-import lqipMap from '../../../data/lqip.json';
-
-// SEO local: una página por ciudad, las búsquedas "fotógrafo en <ciudad>" son
-// donde está la intención de compra; el home multiidioma solo no las gana.
-export const CITY_SLUGS = ['malaga', 'marbella', 'mijas', 'benalmadena', 'nerja', 'ronda', 'cadiz'] as const;
+import Header from '../../../components/layout/Header.astro';
+import Footer from '../../../components/layout/Footer.astro';
+import PhotoStrip from '../../../components/sections/PhotoStrip.astro';
+import NumberedSteps from '../../../components/sections/NumberedSteps.astro';
+import SectionHead from '../../../components/ui/SectionHead.astro';
+import { LANGS, type Lang } from '../../../i18n';
+import { strings } from '../../../i18n/strings';
+import { cities, getCity, testimonials, tr, rich, waLink, type City } from '../../../lib/cms';
+import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
+import { breadcrumbs, photographyService } from '../../../lib/seo/schema';
 
 export function getStaticPaths() {
-  return LANGS.flatMap((lang) => CITY_SLUGS.map((city) => ({ params: { lang, city } })));
+  return LANGS.flatMap((lang) => cities.map((c) => ({ params: { lang, city: c.slug } })));
 }
 
 const lang = Astro.params.lang as Lang;
-const citySlug = Astro.params.city as (typeof CITY_SLUGS)[number];
-const d = ui[lang];
-const WA = '34600459242';
-const L = (en: string, es: string, ru: string, uk: string) =>
-  lang === 'en' ? en : lang === 'es' ? es : lang === 'ru' ? ru : uk;
+const city = getCity(Astro.params.city!) as City;
+const s = strings(lang);
+const t = (v: Parameters<typeof tr>[0]) => tr(v, lang);
+const inCity = t(city.inCity);
+const path = `fotografa/${city.slug}`;
 
-type Spot = { name: string; blurb: string };
-type City = { name: string; inCity: string; photo: string; heroPos: string; intro: string; spots: Spot[] };
-
-const CITIES: Record<string, City> = {
-  malaga: {
-    name: 'Málaga', photo: 'family1.jpg', heroPos: 'center 35%',
-    inCity: L('in Málaga', 'en Málaga', 'в Малаге', 'у Малазі'),
-    intro: L(
-      'Málaga is home. I know exactly where its light falls at every hour: the honey-coloured old town at sunset, the quiet beaches at sunrise, the gardens in spring. Sessions here feel like a walk through the city, not a photoshoot.',
-      'Málaga es mi casa. Sé exactamente dónde cae su luz a cada hora: el casco antiguo color miel al atardecer, las playas tranquilas al amanecer, los jardines en primavera. Una sesión aquí se siente como un paseo por la ciudad, no como un posado.',
-      'Малага давно стала мне домом. Я точно знаю, где здесь падает свет в каждый час: медовый старый город на закате, тихие пляжи на рассвете, сады весной. Съёмка здесь, как прогулка по городу, а не позирование.',
-      'Малага давно стала мені домом. Я точно знаю, де тут падає світло щогодини: медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні. Зйомка тут, як прогулянка містом, а не позування.'
-    ),
-    spots: [
-      { name: L('Historic centre & Alcazaba', 'Centro histórico y Alcazaba', 'Старый город и Алькасаба', 'Старе місто та Алькасаба'),
-        blurb: L('Warm stone, narrow streets and golden evening light.', 'Piedra cálida, calles estrechas y luz dorada de tarde.', 'Тёплый камень, узкие улицы и золотой вечерний свет.', 'Теплий камінь, вузькі вулиці й золоте вечірнє світло.') },
-      { name: L('La Malagueta & Pedregalejo', 'La Malagueta y Pedregalejo', 'Ла-Малагета и Педрегалехо', 'Ла-Малагета і Педрегалехо'),
-        blurb: L('City beaches, chiringuitos and barefoot family sessions.', 'Playas urbanas, chiringuitos y sesiones familiares descalzos.', 'Городские пляжи, чирингито и семейные съёмки босиком.', 'Міські пляжі, чирінгіто та сімейні зйомки босоніж.') },
-      { name: L('La Concepción botanical garden', 'Jardín Botánico La Concepción', 'Ботанический сад Ла-Консепсьон', 'Ботанічний сад Ла-Консепсьйон'),
-        blurb: L('A lush, romantic backdrop minutes from the centre.', 'Un fondo exuberante y romántico a minutos del centro.', 'Пышный романтичный фон в минутах от центра.', 'Пишний романтичний фон за хвилини від центру.') },
-    ],
-  },
-  marbella: {
-    name: 'Marbella', photo: 'couple1.jpg', heroPos: 'center 40%',
-    inCity: L('in Marbella', 'en Marbella', 'в Марбелье', 'у Марбельї'),
-    intro: L(
-      'Marbella is where most of my weddings happen, from the orange-tree squares of the old town to the villas of the Golden Mile. I photograph it in soft, warm film tones, far from the postcard clichés.',
-      'Marbella es donde suceden la mayoría de mis bodas, de las plazas con naranjos del casco antiguo a las villas de la Milla de Oro. La fotografío en tonos film suaves y cálidos, lejos del cliché de postal.',
-      'В Марбелье проходит большинство моих свадеб: от апельсиновых площадей старого города до вилл Золотой мили. Я снимаю её в мягких тёплых плёночных тонах, вдали от открыточных клише.',
-      'У Марбельї відбувається більшість моїх весіль: від апельсинових площ старого міста до вілл Золотої милі. Я знімаю її в мʼяких теплих плівкових тонах, далеко від листівкових кліше.'
-    ),
-    spots: [
-      { name: L('Old town & Plaza de los Naranjos', 'Casco antiguo y Plaza de los Naranjos', 'Старый город и Пласа-де-лос-Наранхос', 'Старе місто та Пласа-де-лос-Наранхос'),
-        blurb: L('White walls, bougainvillea and intimate couple portraits.', 'Paredes blancas, buganvillas y retratos íntimos de pareja.', 'Белые стены, бугенвиллии и камерные парные портреты.', 'Білі стіни, бугенвілії та камерні парні портрети.') },
-      { name: L('Golden Mile & beach clubs', 'Milla de Oro y beach clubs', 'Золотая миля и пляжные клубы', 'Золота миля та пляжні клуби'),
-        blurb: L('Editorial elegance for weddings and brand imagery.', 'Elegancia editorial para bodas e imagen de marca.', 'Editorial-элегантность для свадеб и личного бренда.', 'Editorial-елегантність для весіль і особистого бренду.') },
-      { name: L('Artola dunes, Cabopino', 'Dunas de Artola, Cabopino', 'Дюны Артола, Кабопино', 'Дюни Артола, Кабопіно'),
-        blurb: L('Wild dunes and golden-hour light for families and couples.', 'Dunas salvajes y golden hour para familias y parejas.', 'Дикие дюны и golden hour для семей и пар.', 'Дикі дюни та golden hour для сімей і пар.') },
-    ],
-  },
-  mijas: {
-    name: 'Mijas', photo: 'w6.jpg', heroPos: 'center 35%',
-    inCity: L('in Mijas', 'en Mijas', 'в Михасе', 'у Міхасі'),
-    intro: L(
-      'Mijas Pueblo is the white village of postcards, but I look for its quiet corners: flowered side streets, viewpoints over the sea, soft mountain light in the late afternoon.',
-      'Mijas Pueblo es el pueblo blanco de las postales, pero yo busco sus rincones tranquilos: callejuelas floridas, miradores sobre el mar, la luz suave de montaña de la última tarde.',
-      'Михас и есть та самая белая деревня с открыток. Но я ищу её тихие уголки: цветущие переулки, смотровые над морем, мягкий горный свет позднего вечера.',
-      'Міхас і є те саме біле селище з листівок. Але я шукаю його тихі куточки: квітучі провулки, оглядові майданчики над морем, мʼяке гірське світло пізнього вечора.'
-    ),
-    spots: [
-      { name: L('Mijas Pueblo lanes', 'Callejuelas de Mijas Pueblo', 'Переулки Михас-Пуэбло', 'Провулки Міхас-Пуебло'),
-        blurb: L('Whitewashed walls and bougainvillea in every frame.', 'Cal blanca y buganvillas en cada encuadre.', 'Белёные стены и бугенвиллии в каждом кадре.', 'Білені стіни й бугенвілії в кожному кадрі.') },
-      { name: L('Sea viewpoints', 'Miradores al mar', 'Смотровые с видом на море', 'Оглядові з видом на море'),
-        blurb: L('The whole Costa del Sol below you at sunset.', 'Toda la Costa del Sol a tus pies al atardecer.', 'Вся Коста-дель-Соль под вами на закате.', 'Уся Коста-дель-Соль під вами на заході сонця.') },
-      { name: L('La Cala beach', 'Playa de La Cala', 'Пляж Ла-Кала', 'Пляж Ла-Кала'),
-        blurb: L('Relaxed family sessions away from the crowds.', 'Sesiones familiares relajadas lejos del bullicio.', 'Спокойные семейные съёмки вдали от толпы.', 'Спокійні сімейні зйомки подалі від натовпу.') },
-    ],
-  },
-  benalmadena: {
-    name: 'Benalmádena', photo: 'w3.jpg', heroPos: 'center 40%',
-    inCity: L('in Benalmádena', 'en Benalmádena', 'в Бенальмадене', 'у Бенальмадені'),
-    intro: L(
-      'Benalmádena mixes marina glamour with an old white village on the hill. Perfect for vacation sessions: sea, palm trees and Andalusian streets within fifteen minutes of each other.',
-      'Benalmádena mezcla el glamour del puerto con un pueblo blanco en la colina. Perfecta para sesiones de vacaciones: mar, palmeras y calles andaluzas a quince minutos unas de otras.',
-      'Бенальмадена сочетает глянец марины и старую белую деревню на холме. Идеальна для отпускных съёмок: море, пальмы и андалусские улочки в пятнадцати минутах друг от друга.',
-      'Бенальмадена поєднує глянець марини та старе біле селище на пагорбі. Ідеальна для відпусткових зйомок: море, пальми й андалуські вулички за пʼятнадцять хвилин одне від одного.'
-    ),
-    spots: [
-      { name: L('Puerto Marina', 'Puerto Marina', 'Пуэрто-Марина', 'Пуерто-Марина'),
-        blurb: L('Boats, water reflections and evening walks.', 'Barcos, reflejos en el agua y paseos al atardecer.', 'Яхты, отражения в воде и вечерние прогулки.', 'Яхти, віддзеркалення у воді та вечірні прогулянки.') },
-      { name: L('Benalmádena Pueblo', 'Benalmádena Pueblo', 'Бенальмадена-Пуэбло', 'Бенальмадена-Пуебло'),
-        blurb: L('Flower pots, fountains and quiet Andalusian charm.', 'Macetas, fuentes y encanto andaluz tranquilo.', 'Цветочные горшки, фонтаны и тихое андалусское очарование.', 'Квіткові горщики, фонтани й тихий андалуський шарм.') },
-      { name: L('Bil-Bil castle beach', 'Playa del castillo Bil-Bil', 'Пляж у замка Биль-Биль', 'Пляж біля замку Біль-Біль'),
-        blurb: L('A Moorish-style landmark right on the sand.', 'Un castillo de aire árabe a pie de arena.', 'Замок в мавританском стиле прямо на песке.', 'Замок у мавританському стилі просто на піску.') },
-    ],
-  },
-  nerja: {
-    name: 'Nerja', photo: 'w7.jpg', heroPos: 'center 38%',
-    inCity: L('in Nerja', 'en Nerja', 'в Нерхе', 'у Нерсі'),
-    intro: L(
-      'Nerja is the most dramatic coastline of the Costa del Sol, cliffs, hidden coves and the Balcón de Europa above the sea. My favourite place for elopements and sunrise couple sessions.',
-      'Nerja es la costa más dramática de la Costa del Sol, acantilados, calas escondidas y el Balcón de Europa sobre el mar. Mi lugar favorito para elopements y sesiones de pareja al amanecer.',
-      'Нерха славится самым драматичным побережьем Коста-дель-Соль: скалы, скрытые бухты и Балкон Европы над морем. Моё любимое место для элопментов и парных съёмок на рассвете.',
-      'Нерха славиться найдраматичнішим узбережжям Коста-дель-Соль: скелі, приховані бухти й Балкон Європи над морем. Моє улюблене місце для елопментів і парних зйомок на світанку.'
-    ),
-    spots: [
-      { name: L('Balcón de Europa', 'Balcón de Europa', 'Балкон Европы', 'Балкон Європи'),
-        blurb: L('The classic viewpoint, best just after sunrise.', 'El mirador clásico, mejor justo después del amanecer.', 'Классическая смотровая, лучше всего сразу после рассвета.', 'Класичний оглядовий майданчик, найкраще одразу після світанку.') },
-      { name: L('Maro coves & cliffs', 'Calas y acantilados de Maro', 'Бухты и скалы Маро', 'Бухти та скелі Маро'),
-        blurb: L('Turquoise water and wild nature for elopements.', 'Agua turquesa y naturaleza salvaje para elopements.', 'Бирюзовая вода и дикая природа для элопментов.', 'Бірюзова вода й дика природа для елопментів.') },
-      { name: L('Old town at dusk', 'Casco antiguo al atardecer', 'Старый город в сумерках', 'Старе місто в сутінках'),
-        blurb: L('White streets glowing warm after the sun goes down.', 'Calles blancas con brillo cálido tras la puesta de sol.', 'Белые улицы, тёплые после захода солнца.', 'Білі вулиці, теплі після заходу сонця.') },
-    ],
-  },
-  ronda: {
-    name: 'Ronda', photo: 'w1.jpg', heroPos: 'center 30%',
-    inCity: L('in Ronda', 'en Ronda', 'в Ронде', 'у Ронді'),
-    intro: L(
-      'Ronda is pure destination-wedding romance: a city on a cliff, the Puente Nuevo at first light, vineyards and haciendas all around. Worth the trip from the coast, I plan the timing so the light does the rest.',
-      'Ronda es puro romance de boda de destino: una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Merece el viaje desde la costa, yo planifico el timing para que la luz haga el resto.',
-      'Ронда воплощает романтику destination-свадьбы: город над обрывом, мост Пуэнте-Нуэво в первом свете, виноградники и асьенды вокруг. Стоит поездки с побережья, я планирую тайминг, а свет делает остальное.',
-      'Ронда втілює романтику destination-весілля: місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Варте поїздки з узбережжя, я планую таймінг, а світло робить решту.'
-    ),
-    spots: [
-      { name: L('Puente Nuevo & the Tajo gorge', 'Puente Nuevo y el Tajo', 'Пуэнте-Нуэво и ущелье Тахо', 'Пуенте-Нуево та ущелина Тахо'),
-        blurb: L('One of the most dramatic backdrops in Spain.', 'Uno de los fondos más dramáticos de España.', 'Один из самых драматичных фонов Испании.', 'Один із найдраматичніших фонів Іспанії.') },
-      { name: L('Old town & palacios', 'Casco histórico y palacios', 'Старый город и дворцы', 'Старе місто й палаци'),
-        blurb: L('Stone, iron balconies and timeless portraits.', 'Piedra, balcones de forja y retratos atemporales.', 'Камень, кованые балконы и вневременные портреты.', 'Камінь, ковані балкони й позачасові портрети.') },
-      { name: L('Vineyards & countryside', 'Viñedos y campiña', 'Виноградники и окрестности', 'Виноградники та околиці'),
-        blurb: L('Golden fields for pre-wedding and couple sessions.', 'Campos dorados para preboda y sesiones de pareja.', 'Золотые поля для предсвадебных и парных съёмок.', 'Золоті поля для передвесільних і парних зйомок.') },
-    ],
-  },
-  cadiz: {
-    name: 'Cádiz', photo: 'w2.jpg', heroPos: 'center 40%',
-    inCity: L('in Cádiz', 'en Cádiz', 'в Кадисе', 'у Кадісі'),
-    intro: L(
-      'The Atlantic light of Cádiz is unlike anywhere else: white villages, endless beaches and golden dust in the air. From Vejer to Tarifa, it is worth every kilometre of the road from Málaga.',
-      'La luz atlántica de Cádiz no se parece a ninguna otra: pueblos blancos, playas infinitas y un polvo dorado en el aire. De Vejer a Tarifa, merece cada kilómetro de viaje desde Málaga.',
-      'Атлантический свет Кадиса ни на что не похож: белые деревни, бесконечные пляжи и золотая дымка в воздухе. От Вехера до Тарифы он стоит каждого километра дороги из Малаги.',
-      'Атлантичне світло Кадіса ні на що не схоже: білі села, нескінченні пляжі та золотий серпанок у повітрі. Від Вехера до Тарифи воно варте кожного кілометра дороги з Малаги.'
-    ),
-    spots: [
-      { name: 'Vejer de la Frontera',
-        blurb: L('One of Spainʼs most beautiful white villages: patios, rooftops and winding lanes.', 'Uno de los pueblos blancos más bonitos de España: patios, azoteas y callejuelas.', 'Одна из самых красивых белых деревень Испании: патио, крыши и переулки.', 'Одне з найкрасивіших білих сіл Іспанії: патіо, дахи та провулки.') },
-      { name: L('Tarifa & Bolonia beach', 'Tarifa y playa de Bolonia', 'Тарифа и пляж Болония', 'Тарифа та пляж Болонія'),
-        blurb: L('Wild Atlantic dunes where Europe meets Africa: pure boho-wedding light.', 'Dunas atlánticas salvajes donde Europa mira a África: pura luz boho.', 'Дикие атлантические дюны, где Европа встречает Африку: чистый boho-свет.', 'Дикі атлантичні дюни, де Європа зустрічає Африку: чисте boho-світло.') },
-      { name: 'Zahara de los Atunes',
-        blurb: L('Endless golden sand and unhurried sunsets.', 'Arena dorada infinita y atardeceres sin prisa.', 'Бесконечный золотой песок и неторопливые закаты.', 'Нескінченний золотий пісок і неквапливі заходи сонця.') },
-    ],
-  },
-};
-
-const city = CITIES[citySlug];
-const path = `fotografa/${citySlug}`;
-const lq = (p: string) => (lqipMap as Record<string, string>)[p]
-  ? `background-image:url(${(lqipMap as Record<string, string>)[p]});background-size:cover;background-position:center`
-  : undefined;
-const pf = (file: string) => `/photos/portfolio/${file}`;
-const pfSet = (file: string) => `${pf(file.replace('.jpg', '-800.jpg'))} 800w, ${pf(file)} 1600w`;
-// Hero: 4 fotogramas (la foto de la ciudad + 3 más), color natural, sin velo
-const heroFrames = [city.photo, ...['couple1.jpg', 'family2.jpg', 'w5.jpg', 'w2.jpg', 'portrait1.jpg'].filter((f) => f !== city.photo).slice(0, 3)];
-
-const title = L(
-  `Wedding & family photographer ${city.inCity} | Maria Kokulina`,
-  `Fotógrafa de bodas y familias ${city.inCity} | Maria Kokulina`,
-  `Свадебный и семейный фотограф ${city.inCity} | Мария Кокулина`,
-  `Весільний і сімейний фотограф ${city.inCity} | Марія Кокуліна`
-);
-const description = L(
-  `Editorial photography ${city.inCity}: weddings, couples and families in natural light. In English, Spanish, Russian & Ukrainian. Check your date.`,
-  `Fotografía editorial ${city.inCity}: bodas, parejas y familias en luz natural. En español, inglés, ruso y ucraniano. Consulta tu fecha.`,
-  `Editorial-фотография ${city.inCity}: свадьбы, пары и семьи в естественном свете. На русском, английском, испанском и украинском.`,
-  `Editorial-фотографія ${city.inCity}: весілля, пари та сімʼї у природному світлі. Українською, англійською, іспанською та російською.`
-);
-
-const waMsg = L(
-  `Hi Maria! I'm looking for a photographer ${city.inCity}. Is my date available?`,
-  `¡Hola Maria! Busco fotógrafa ${city.inCity}. ¿Tienes disponibilidad?`,
-  `Здравствуйте, Мария! Ищу фотографа ${city.inCity}. Есть ли у вас свободные даты?`,
-  `Вітаю, Маріє! Шукаю фотографа ${city.inCity}. Чи є у вас вільні дати?`
-);
-const waHref = `https://wa.me/${WA}?text=${encodeURIComponent(waMsg)}`;
-
-const schema = JSON.stringify([
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name: title,
-    serviceType: 'Photography',
-    areaServed: { '@type': 'City', name: city.name },
-    provider: { '@id': 'https://mariakokulina.com/#business' },
-    availableLanguage: ['es', 'en', 'uk'],
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Maria Kokulina', item: `https://mariakokulina.com/${lang}/` },
-      { '@type': 'ListItem', position: 2, name: city.name, item: `https://mariakokulina.com/${lang}/${path}/` },
-    ],
-  },
-]);
+const heroFrames = (await Promise.all(city.photos.map((p) => cmsImage(p, [480, 800, 1200])))).filter((x): x is CmsImage => Boolean(x));
+const spots = city.spots.map((x) => ({ title: t(x.name), body: t(x.blurb) }));
+const quote = testimonials.items[0];
+const waHref = waLink(s.city.waMessage(inCity));
+const title = s.city.title(inCity);
+const shareImage = await cmsShareImage(city.photos[0]);
+const schema = [
+  photographyService({ name: title, area: city.name }),
+  breadcrumbs(lang, [{ name: city.name, path }]),
+];
 ---
 
-<Layout lang={lang} title={title} description={description} waHref={waHref} path={path} ogImage={`/photos/portfolio/${city.photo}`} preloadImage={`/photos/portfolio/${city.photo.replace('.jpg', '-800.jpg')}`} mobileCta="#cta">
-
+<Layout
+  lang={lang}
+  title={title}
+  description={s.city.description(inCity)}
+  path={path}
+  image={shareImage && { ...shareImage, alt: title }}
+  schema={schema}
+  waHref={waHref}
+  preload={heroFrames[0] && { src: heroFrames[0].src, srcset: heroFrames[0].srcset }}
+  mobileCta="#cta"
+>
   <Header lang={lang} />
 
   <main>
-
-    <!-- HERO: tira de 4 fotogramas, color natural, sin velo -->
-    <section class="hero-strip hero-strip--4" style="--cols:4" aria-label={`Maria Kokulina · ${city.name}`}>
-      {heroFrames.map((f, i) => (
-        <div class="hero-frame">
-          <img src={pf(f)} srcset={pfSet(f)} sizes="(max-width: 640px) 78vw, (max-width: 1024px) 50vw, 25vw" alt={i === 0 ? `${L('Photographer', 'Fotógrafa', 'Фотограф', 'Фотограф')} ${city.inCity} · Maria Kokulina` : ''} width="1600" height="2000" fetchpriority={i === 0 ? 'high' : undefined} loading={i > 1 ? 'lazy' : undefined} decoding={i === 0 ? undefined : 'async'} style={lq(`portfolio/${f}`)}/>
-        </div>
-      ))}
-    </section>
+    <PhotoStrip
+      images={heroFrames}
+      label={`Maria Kokulina · ${city.name}`}
+      sizes={`(max-width: 640px) 78vw, (max-width: 1024px) 50vw, ${Math.round(100 / Math.max(1, heroFrames.length))}vw`}
+      firstAlt={`${s.city.photographer} ${inCity} · Maria Kokulina`}
+      priority
+    />
     <section class="hero-intro">
       <div class="container text-block reveal">
         <span class="text-block-mark" aria-hidden="true"></span>
         <p class="label">Maria Kokulina · Costa del Sol</p>
-        <h1 set:html={L(
-          `Wedding &amp; family<br>photographer <em>${city.inCity}</em>`,
-          `Fotógrafa de bodas<br>y familias <em>${city.inCity}</em>`,
-          `Свадебный и семейный<br>фотограф <em>${city.inCity}</em>`,
-          `Весільний і сімейний<br>фотограф <em>${city.inCity}</em>`
-        )}></h1>
+        <h1 set:html={rich(s.city.heading(inCity))} />
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#cta">{L('Check your date', 'Consulta tu fecha', 'Узнать дату', 'Дізнатись дату')}</a>
-          <a class="link-cta" href={`/${lang}/#portfolio`}>{L('View portfolio', 'Ver portafolio', 'Портфолио', 'Портфоліо')} →</a>
+          <a class="btn btn-primary" href="#cta">{s.common.checkDate}</a>
+          <a class="link-cta" href={`/${lang}/#portfolio`}>{s.common.viewPortfolio} →</a>
         </div>
       </div>
     </section>
 
-    <!-- INTRO -->
     <section class="statement">
-      <p class="reveal">{city.intro}</p>
+      <p class="reveal">{t(city.intro)}</p>
     </section>
 
-    <!-- SPOTS -->
+    <!-- Rincones favoritos -->
     <section class="section container" aria-labelledby="spotsTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('Locations', 'Localizaciones', 'Локации', 'Локації')}</p>
-        <h2 id="spotsTitle">{L(
-          `My favourite corners ${city.inCity}`,
-          `Mis rincones favoritos ${city.inCity}`,
-          `Мои любимые места ${city.inCity}`,
-          `Мої улюблені місця ${city.inCity}`
-        )}</h2>
-      </div>
-      <div class="process-grid">
-        {city.spots.map((s, i) => (
-          <div class="process-step reveal" style={`--i:${i}`}>
-            <div class="process-step-num">{String(i + 1).padStart(2, '0')}</div>
-            <h3>{s.name}</h3>
-            <p>{s.blurb}</p>
-          </div>
-        ))}
-      </div>
+      <SectionHead id="spotsTitle" label={s.city.locations} title={s.city.spotsTitle(inCity)} />
+      <NumberedSteps steps={spots} />
     </section>
 
-    <!-- QUOTE -->
-    <section class="proof" aria-label={L('Testimonial', 'Testimonio', 'Отзыв', 'Відгук')}>
-      <figure class="proof-quote container--narrow reveal">
-        <blockquote>{d.testi1}</blockquote>
-        <figcaption>{d.testi1Name} · {d.testi1Tag}</figcaption>
-      </figure>
-    </section>
+    {quote && (
+      <section class="proof" aria-label={s.city.testimonial}>
+        <figure class="proof-quote container--narrow reveal">
+          <blockquote>{t(quote.quote)}</blockquote>
+          <figcaption>{t(quote.name)} · {t(quote.tag)}</figcaption>
+        </figure>
+      </section>
+    )}
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <!-- SERVICES LINKS -->
+    <!-- Qué podemos hacer juntos -->
     <section class="section container" aria-labelledby="cityScvTitle">
-      <div class="section-head reveal">
-        <p class="label">{L('Experiences', 'Experiencias', 'Форматы', 'Формати')}</p>
-        <h2 id="cityScvTitle">{L('What we can create together', 'Lo que podemos crear juntos', 'Что мы можем создать вместе', 'Що ми можемо створити разом')}</h2>
-      </div>
+      <SectionHead id="cityScvTitle" label={s.city.experiences} title={s.city.createTogether} />
       <div class="city-links reveal">
         <a class="city-link" href={`/${lang}/bodas`}>
-          <b>{L('Weddings', 'Bodas', 'Свадьбы', 'Весілля')} {city.inCity}</b>
-          <span>{L('Full-day collections, in your language', 'Colecciones de día completo, en tu idioma', 'Коллекции на весь день, на вашем языке', 'Колекції на весь день, вашою мовою')}</span>
-          <span class="city-link-cta">{L('View collections', 'Ver colecciones', 'Коллекции', 'Колекції')}</span>
+          <b>{s.nav.weddings} {inCity}</b>
+          <span>{s.city.weddingsSub}</span>
+          <span class="city-link-cta">{s.common.viewCollections}</span>
         </a>
         <a class="city-link" href={`/${lang}/reservar`}>
-          <b>{L('Couple, family & portrait sessions', 'Sesiones de pareja, familia y retrato', 'Парные, семейные и портретные съёмки', 'Парні, сімейні та портретні зйомки')}</b>
-          <span>{L('From €110, book online in two minutes', 'Desde €110, reserva online en dos minutos', 'От €110, онлайн-бронь за две минуты', 'Від €110, онлайн-бронь за дві хвилини')}</span>
-          <span class="city-link-cta">{L('Book online', 'Reservar online', 'Забронировать', 'Забронювати')}</span>
+          <b>{s.city.sessions}</b>
+          <span>{s.city.sessionsSub}</span>
+          <span class="city-link-cta">{s.common.bookOnline}</span>
         </a>
       </div>
     </section>
 
-    <!-- CTA -->
+    <!-- Llamada final -->
     <section class="section availability band-dark" id="cta" aria-labelledby="cityCtaTitle">
       <div class="container avail-inner">
-        <p class="label">{L('Letʼs begin', 'Empecemos', 'Начнём', 'Почнімо')}</p>
-        <h2 id="cityCtaTitle" set:html={L(
-          `Your story, <em>${city.inCity}</em>`,
-          `Tu historia, <em>${city.inCity}</em>`,
-          `Ваша история, <em>${city.inCity}</em>`,
-          `Ваша історія, <em>${city.inCity}</em>`
-        )}></h2>
-        <p class="avail-sub">{L('Tell me your date and Iʼll reply personally, usually within a few hours.', 'Dime tu fecha y te respondo personalmente, normalmente en unas horas.', 'Напишите вашу дату, отвечу лично, обычно за пару часов.', 'Напишіть вашу дату, відповім особисто, зазвичай за кілька годин.')}</p>
+        <p class="label">{s.common.letsBegin}</p>
+        <h2 id="cityCtaTitle" set:html={rich(s.city.ctaTitle(inCity))} />
+        <p class="avail-sub">{s.city.ctaSub}</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href={waHref} target="_blank" rel="noopener">{L('Write on WhatsApp', 'Escribir por WhatsApp', 'Написать в WhatsApp', 'Написати у WhatsApp')}</a>
-          <a class="link-cta" href={`/${lang}/#inquire`}>{L('Or use the form', 'O usa el formulario', 'Или через форму', 'Або через форму')}</a>
+          <a class="btn btn-primary" href={waHref} target="_blank" rel="noopener">{s.city.writeWhatsapp}</a>
+          <a class="link-cta" href={`/${lang}/#inquire`}>{s.city.orForm}</a>
         </div>
       </div>
     </section>
-
   </main>
 
   <Footer lang={lang} />
-
-  <script type="application/ld+json" set:html={schema} />
-
 </Layout>

@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /panel
+Disallow: /keystatic
+Allow: /api/albums
 Disallow: /api/
 
 Sitemap: https://mariakokulina.com/sitemap.xml
