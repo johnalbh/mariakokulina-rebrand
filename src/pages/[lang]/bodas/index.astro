@@ -15,9 +15,10 @@ import { WEDDING_SESSION } from '../../../lib/booking/sessionTypes';
 import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
 import { langPaths, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
-import { weddings as w, tr, rich, plain } from '../../../lib/cms';
+import { weddings as w, tr, rich } from '../../../lib/cms';
 import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
 import { breadcrumbs, faqPage, photographyService } from '../../../lib/seo/schema';
+import { weddingsSeo } from '../../../lib/seo/pages';
 import '../../../styles/booking.css';
 
 export const getStaticPaths = langPaths;
@@ -33,7 +34,8 @@ const addons = w.collections.addons.map((a) => ({ title: t(a.title), text: t(a.t
 const steps = w.process.steps.map((x) => ({ title: t(x.title), body: t(x.body) }));
 const faqs = w.faq.items.map((f) => ({ q: t(f.q), a: t(f.a) }));
 
-const title = plain(t(w.seo.title));
+const seo = weddingsSeo(lang);
+const title = seo.title;
 const shareImage = await cmsShareImage(w.seo.image || w.heroImages[0]);
 const schema = [
   faqPage(faqs),
@@ -45,7 +47,7 @@ const schema = [
 <Layout
   lang={lang}
   title={title}
-  description={plain(t(w.seo.description))}
+  description={seo.description}
   path="bodas"
   image={shareImage && { ...shareImage, alt: title }}
   schema={schema}

@@ -4,6 +4,7 @@
 import { LANG_META, LANGS, isLang } from '../../i18n';
 import { SITE_NAME, pageUrl, alternates, absoluteUrl } from '../../lib/seo/urls';
 import { graph, siteNodes, type SchemaNode } from '../../lib/seo/schema';
+import { googleVerification } from '../../lib/seo/pages';
 
 export interface ShareImage { src: string; width?: number; height?: number; alt?: string }
 interface Props {
@@ -27,11 +28,13 @@ const imageUrl = absoluteUrl(image.src);
 const ogLocale = localized ? LANG_META[lang].ogLocale : standalone?.ogLocale ?? 'en_GB';
 const ogAlternates = localized ? LANGS.filter((l) => l !== lang).map((l) => LANG_META[l].ogLocale) : [];
 const jsonLd = graph([...siteNodes(imageUrl), ...schema]);
+const verification = googleVerification();
 ---
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
 <link rel="canonical" href={canonical} />
+{verification && <meta name="google-site-verification" content={verification} />}
 {localized && !noindex && alternates(path).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
 <meta property="og:site_name" content={SITE_NAME} />

@@ -6,6 +6,7 @@ import { langPaths, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
 import { waLink } from '../../../lib/cms';
 import { breadcrumbs } from '../../../lib/seo/schema';
+import { bookingSeo } from '../../../lib/seo/pages';
 import { TRANSACTIONAL_SESSIONS } from '../../../lib/booking/sessionTypes';
 import '../../../styles/booking.css';
 
@@ -13,12 +14,13 @@ export const getStaticPaths = langPaths;
 
 const lang = Astro.params.lang as Lang;
 const s = strings(lang);
+const seo = bookingSeo(lang);
 ---
 
 <Layout
   lang={lang}
-  title={s.booking.title}
-  description={s.booking.description}
+  title={seo.title}
+  description={seo.description}
   path="reservar"
   waHref={waLink()}
   schema={[breadcrumbs(lang, [{ name: s.nav.sessions, path: 'reservar' }])]}

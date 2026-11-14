@@ -19,8 +19,10 @@ Objetivo: que Maria aparezca cuando alguien busca **«fotógrafa de bodas en Mar
 
 Cada página pasa al `Layout` solo `title`, `description`, `path`, `image` y `schema`; SeoHead genera:
 
-- `<title>` y `meta description`: **editables en /keystatic** (bloque «SEO» de Inicio y Bodas). Ciudades y álbumes usan
-  plantillas de `src/i18n/strings.ts` (`city.title`, `city.description`, `album.description`).
+- `<title>` y `meta description`: salen de `src/lib/seo/pages.ts` (inicio, bodas, reservar, ciudades) y
+  `src/lib/seo/album.ts` (álbumes). Editables con vista previa de Google (ver §8); si un idioma queda vacío, inicio y
+  bodas usan el español y el resto la plantilla de `src/i18n/strings.ts` (`city.title`, `album.seoTitle`, …).
+- `google-site-verification`: si se rellena en /keystatic → «SEO y Google».
 - `robots`: `index, follow, max-image-preview:large` (permite miniaturas grandes en Google/Discover).
 - Open Graph + Twitter: título, descripción, URL canónica, `og:locale` + alternativas e **imagen 1200 px JPG con
   ancho/alto** (`cmsShareImage()`); en Keystatic se puede fijar una «Imagen al compartir» distinta.
@@ -62,9 +64,23 @@ Un álbum nuevo de /admin o una ciudad nueva de /keystatic entran solos. `robots
   de todas las páginas y desde el carrusel de destinos.
 - Para añadir una ciudad: **/keystatic → Ciudades → +**. Aparece en la web, el pie, el sitemap y el `areaServed`.
 
-## 7. Lista de comprobación al publicar
+## 7. Gestión del SEO para Maria (vista previa de Google)
 
-1. Título de unos 55–60 caracteres y descripción de 150–160 en los 3 idiomas (lo recuerda la ayuda del campo en Keystatic).
+| Pieza | Archivo | Qué hace |
+|---|---|---|
+| Motor | `src/lib/seo/snippet.ts` | Resuelve título/descripción por idioma (propio → español o automático), palabras clave, comprobaciones y nota 0–100 |
+| Vista previa | `src/components/seo/GooglePreview.tsx` | Resultado de Google (ordenador/móvil) + lista de avisos |
+| Editor | `src/components/seo/SnippetEditor.tsx` | ES·EN·UK + contadores + vista previa en vivo |
+| Campo Keystatic | `src/lib/seo/keystatic.tsx` → `googleSnippet()` | `seo.google` en inicio, bodas y ciudades; `booking` en el singleton `seo` |
+| Álbumes | `/admin` → «Cómo sale en Google» | Guarda `album.seo` (title/description por idioma) |
+| Informe | `/admin/seo` ← `/api/admin/seo` ← `src/lib/seo/report.ts` | Todas las páginas × idioma, peores primero, duplicados, enlaces a editar |
+
+Las páginas y el informe usan las mismas funciones, así lo que se revisa es lo que se publica. Con Keystatic en
+GitHub/Cloud los enlaces «Editar» van a `/keystatic/branch/<PUBLIC_KEYSTATIC_BRANCH|master>/…`.
+
+## 8. Lista de comprobación al publicar
+
+1. Nota verde en /admin/seo en los 3 idiomas (título 50–60 caracteres, descripción 120–160, sin duplicados).
 2. Fotos nuevas con su «Descripción» rellenada.
 3. Tras desplegar: [Rich Results Test](https://search.google.com/test/rich-results) de la home, `/es/bodas/` y un álbum.
 4. En Google Search Console: enviar `https://mariakokulina.com/sitemap.xml` (una vez) y revisar «Páginas» e «Imágenes».

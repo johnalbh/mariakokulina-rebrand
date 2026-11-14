@@ -10,6 +10,9 @@
 //   PUBLIC_KEYSTATIC_GITHUB_REPO   = "usuario/repo"     → GitHub (requiere la GitHub App de Keystatic)
 //   (ninguna)                                           → local: edita los archivos del disco (solo `npm run dev`)
 import { config, collection, singleton, fields } from '@keystatic/core';
+import { strings } from './src/i18n/strings';
+import { googleSnippet, type GoogleSnippetOptions } from './src/lib/seo/keystatic';
+import { FOCUS } from './src/lib/seo/snippet';
 
 const cloudProject = import.meta.env.PUBLIC_KEYSTATIC_CLOUD_PROJECT as string | undefined;
 const githubRepo = import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO as `${string}/${string}` | undefined;
@@ -22,13 +25,17 @@ const storage = cloudProject
 
 // ── Ayudantes ────────────────────────────────────────────────────────────────
 
-const EMPHASIS_HELP = 'Pon entre *asteriscos* la palabra que va en color bronce. Pulsa Intro para partir la línea.';
+const EMPHASIS_HELP = 'Truco: la palabra entre *asteriscos* sale en color bronce (ej.: «En el *idioma* de tus emociones»). Pulsa Intro para partir la línea.';
 
-/** Un texto en los tres idiomas de la web, uno al lado del otro. */
+/** Un texto en los tres idiomas de la web, uno al lado del otro. Los títulos son obligatorios en español. */
 const t = (label: string, opts: { multiline?: boolean; description?: string; title?: boolean } = {}) =>
   fields.object(
     {
-      es: fields.text({ label: 'Español', multiline: opts.multiline || opts.title }),
+      es: fields.text({
+        label: 'Español',
+        multiline: opts.multiline || opts.title,
+        ...(opts.title ? { validation: { length: { min: 1 } } } : {}),
+      }),
       en: fields.text({ label: 'English', multiline: opts.multiline || opts.title }),
       uk: fields.text({ label: 'Українська', multiline: opts.multiline || opts.title }),
     },
@@ -43,26 +50,29 @@ const t = (label: string, opts: { multiline?: boolean; description?: string; tit
 const photo = (label: string, dir: string, description?: string) =>
   fields.image({
     label,
-    description: description ?? 'JPG de unos 2000–2500 px de lado mayor. Sin filtros: la web la muestra tal cual.',
+    description: description ?? 'Sube el JPG tal como lo exportas de Lightroom (2000–2500 px). La web crea los tamaños sola y la muestra sin filtros.',
     directory: `src/assets/cms/${dir}`,
     publicPath: `/src/assets/cms/${dir}/`,
   });
 
 const tLabel = (v: { fields: { es: { value: string } } }) => v.fields.es.value || '(sin texto)';
 
-const seo = (dir: string) =>
+/** Bloque SEO de una página: cómo sale en Google (con vista previa en vivo) + imagen al compartir. */
+const seo = (dir: string, google: GoogleSnippetOptions, imageHelp = 'Si la dejas vacía se usa la primera foto de la página.') =>
   fields.object(
     {
-      title: t('Título de la pestaña / Google', { description: 'Unos 55–60 caracteres.' }),
-      description: t('Descripción para Google', { multiline: true, description: 'Unos 150–160 caracteres.' }),
-      image: photo('Imagen al compartir (opcional)', dir, 'La que sale al compartir el enlace en WhatsApp, Facebook… Si la dejas vacía se usa la primera foto de la página.'),
+      google: googleSnippet(google),
+      image: photo('Imagen al compartir (opcional)', dir, `La que sale al compartir el enlace en WhatsApp, Facebook… ${imageHelp}`),
     },
-    { label: 'SEO (Google y redes)' },
+    { label: 'SEO (Google y redes)', description: 'Lo primero que ve la gente en Google antes de entrar. Mira la vista previa mientras escribes.' },
   );
+
+/** «en <ciudad>» de ejemplo para la vista previa de las plantillas de ciudad. */
+const SAMPLE_IN_CITY = { es: 'en <ciudad>', en: 'in <city>', uk: 'у <місті>' } as const;
 
 /** Rótulo + título de una sección, más los campos extra que necesite (subtítulo, texto…). */
 const sectionHead = <Extra extends Record<string, ReturnType<typeof t>> = {}>(extra?: Extra) => ({
-  label: t('Rótulo pequeño', { description: 'La línea en mayúsculas pequeñas sobre el título.' }),
+  label: t('Rótulo pequeño', { description: 'La línea corta en mayúsculas que va encima del título. Ej.: «PORTAFOLIO».' }),
   title: t('Título', { title: true }),
   ...(extra as Extra),
 });
@@ -70,13 +80,13 @@ const sectionHead = <Extra extends Record<string, ReturnType<typeof t>> = {}>(ex
 const steps = (label: string) =>
   fields.array(
     fields.object({ title: t('Título del paso'), body: t('Texto', { multiline: true }) }),
-    { label, itemLabel: (p) => tLabel(p.fields.title) },
+    { label, itemLabel: (p) => tLabel(p.fields.title), description: 'Se numeran solos (01, 02…). Arrastra ⠿ para cambiar el orden.' },
   );
 
 const faqItems = () =>
   fields.array(
     fields.object({ q: t('Pregunta'), a: t('Respuesta', { multiline: true }) }),
-    { label: 'Preguntas', itemLabel: (p) => tLabel(p.fields.q), description: 'Arrastra para cambiar el orden.' },
+    { label: 'Preguntas', itemLabel: (p) => tLabel(p.fields.q), description: 'Pulsa «Add» para añadir una. Arrastra ⠿ para cambiar el orden. Google también las muestra como preguntas frecuentes.' },
   );
 
 // ── Configuración ───────────────────────────────────────────────────────────
@@ -86,10 +96,11 @@ export default config({
   ...(cloudProject ? { cloud: { project: cloudProject } } : {}),
   locale: 'es-ES',
   ui: {
-    brand: { name: 'Maria Kokulina' },
+    brand: { name: 'Maria Kokulina · Textos' },
     navigation: {
-      Páginas: ['home', 'weddings', 'cities'],
-      Compartido: ['testimonials', 'settings'],
+      'Páginas de la web': ['home', 'weddings', 'cities'],
+      'En todas las páginas': ['testimonials', 'settings'],
+      Google: ['seo'],
     },
   },
 
@@ -120,13 +131,38 @@ export default config({
       },
     }),
 
+    // ─── SEO general (lo que no pertenece a una página con textos propios) ───
+    seo: singleton({
+      label: 'SEO y Google',
+      path: 'content/seo',
+      schema: {
+        googleVerification: fields.text({
+          label: 'Código de verificación de Google Search Console',
+          description: 'Search Console → Añadir propiedad → Etiqueta HTML: copia solo el valor de content="…". Déjalo vacío si ya está verificada por DNS.',
+        }),
+        booking: googleSnippet({
+          label: 'Página «Reservar sesión» en Google',
+          path: 'reservar',
+          fallback: 'auto',
+          auto: (l) => ({ title: strings(l).booking.title, description: strings(l).booking.description }),
+          focus: (l) => FOCUS.booking[l],
+          hint: 'Vacío = texto automático. Las páginas de inicio, bodas y ciudades tienen su propio bloque SEO; los álbumes, en /admin.',
+        }),
+      },
+    }),
+
     // ─── Home ───
     home: singleton({
       label: 'Página de inicio',
       path: 'content/home',
       previewUrl: '/es/',
       schema: {
-        seo: seo('home'),
+        seo: seo('home', {
+          path: '',
+          fallback: 'es',
+          focus: (l) => FOCUS.home[l],
+          hint: 'La página más importante: di qué haces y dónde (fotógrafa de bodas · Málaga · Marbella). Si un idioma queda vacío se usa el español.',
+        }),
         hero: fields.object(
           {
             image: photo('Foto grande (ordenador)', 'home', 'Horizontal 16:9. El título va encima a la izquierda: mejor una foto con esa zona clara.'),
@@ -137,11 +173,11 @@ export default config({
             ctaPrimary: t('Botón principal'),
             ctaSecondary: t('Enlace secundario'),
           },
-          { label: 'Portada (foto grande + título)' },
+          { label: 'Portada (foto grande + título)', description: 'Lo primero que se ve al abrir la web.' },
         ),
         strip: fields.array(
           fields.object({ image: photo('Foto', 'home', 'Vertical 3:4.'), alt: fields.text({ label: 'Descripción (opcional)' }) }),
-          { label: 'Tira de 6 fotos bajo la portada', validation: { length: { min: 3, max: 6 } }, itemLabel: (p) => p.fields.alt.value || 'Foto' },
+          { label: 'Tira de 6 fotos bajo la portada', description: 'Fotos verticales justo debajo de la portada (entre 3 y 6). Arrastra ⠿ para ordenarlas.', validation: { length: { min: 3, max: 6 } }, itemLabel: (p) => p.fields.alt.value || 'Foto' },
         ),
         intro: fields.object(
           {
@@ -149,7 +185,7 @@ export default config({
             text: t('Frase de presentación', { multiline: true }),
             highlights: fields.array(t('Dato'), { label: 'Datos destacados (línea de confianza)', itemLabel: (p) => tLabel(p) }),
           },
-          { label: 'Presentación' },
+          { label: 'Presentación', description: 'La frase corta bajo la tira de fotos y la línea de datos destacados.' },
         ),
         about: fields.object(
           {
@@ -160,7 +196,7 @@ export default config({
             credentials: t('Línea de trabajos / clientes'),
             cta: t('Enlace «Hablemos»'),
           },
-          { label: 'Sobre mí' },
+          { label: 'Sobre mí', description: 'Tu foto y tu historia.' },
         ),
         portfolio: fields.object(sectionHead(), {
           label: 'Portafolio (cabecera)',
@@ -190,7 +226,7 @@ export default config({
               { label: 'Tarjetas', itemLabel: (p) => tLabel(p.fields.title) },
             ),
           },
-          { label: 'Servicios / experiencias' },
+          { label: 'Servicios / experiencias', description: 'Las tarjetas de servicios con su foto y su precio «desde».' },
         ),
         destinations: fields.object(sectionHead(), {
           label: 'Destinos (cabecera)',
@@ -198,9 +234,9 @@ export default config({
         }),
         process: fields.object(
           { ...sectionHead({ subtitle: t('Subtítulo', { multiline: true }) }), steps: steps('Pasos') },
-          { label: 'Cómo funciona' },
+          { label: 'Cómo funciona', description: 'Los pasos numerados del proceso.' },
         ),
-        faq: fields.object({ ...sectionHead(), items: faqItems() }, { label: 'Preguntas frecuentes' }),
+        faq: fields.object({ ...sectionHead(), items: faqItems() }, { label: 'Preguntas frecuentes', description: 'Las preguntas desplegables. Google también puede mostrarlas en sus resultados.' }),
         inquire: fields.object(
           {
             ...sectionHead(),
@@ -208,7 +244,7 @@ export default config({
             sub: t('Texto bajo el título', { multiline: true }),
             trust: t('Línea final (sin compromiso…)'),
           },
-          { label: 'Consulta tu fecha (banda oscura)' },
+          { label: 'Consulta tu fecha (banda oscura)', description: 'La banda oscura casi al final, con el formulario de consulta.' },
         ),
         instagram: fields.object(
           {
@@ -218,7 +254,7 @@ export default config({
               validation: { length: { max: 6 } },
             }),
           },
-          { label: 'Instagram' },
+          { label: 'Instagram', description: 'La cuadrícula de fotos al final de la página.' },
         ),
       },
     }),
@@ -229,9 +265,15 @@ export default config({
       path: 'content/weddings',
       previewUrl: '/es/bodas/',
       schema: {
-        seo: seo('weddings'),
+        seo: seo('weddings', {
+          path: 'bodas',
+          fallback: 'es',
+          focus: (l) => FOCUS.weddings[l],
+          hint: 'Para quien busca «fotógrafa de bodas en Marbella / Málaga». Si un idioma queda vacío se usa el español.',
+        }),
         heroImages: fields.array(photo('Foto', 'weddings', 'Vertical 4:5 o 3:4.'), {
           label: 'Tira de 6 fotos (portada)',
+          description: 'Lo primero que se ve en la página de bodas (entre 3 y 6 fotos). Arrastra ⠿ para ordenarlas.',
           validation: { length: { min: 3, max: 6 } },
         }),
         hero: fields.object(
@@ -242,7 +284,7 @@ export default config({
             ctaPrimary: t('Botón principal'),
             ctaSecondary: t('Enlace secundario'),
           },
-          { label: 'Portada' },
+          { label: 'Portada', description: 'El título y los botones de arriba del todo.' },
         ),
         collections: fields.object(
           {
@@ -264,7 +306,7 @@ export default config({
               { label: 'Extras (add-ons)', itemLabel: (p) => tLabel(p.fields.title) },
             ),
           },
-          { label: 'Colecciones' },
+          { label: 'Colecciones', description: 'Los paquetes de boda. Los precios NO se muestran en la web.' },
         ),
         destination: fields.object(
           {
@@ -274,13 +316,13 @@ export default config({
               { label: 'Puntos', itemLabel: (p) => tLabel(p.fields.title) },
             ),
           },
-          { label: 'Destino y viajes' },
+          { label: 'Destino y viajes', description: 'La sección sobre bodas fuera de Málaga.' },
         ),
-        process: fields.object({ ...sectionHead(), steps: steps('Pasos') }, { label: 'Cómo funciona' }),
-        faq: fields.object({ ...sectionHead(), items: faqItems() }, { label: 'Preguntas frecuentes' }),
+        process: fields.object({ ...sectionHead(), steps: steps('Pasos') }, { label: 'Cómo funciona', description: 'Los pasos numerados del proceso.' }),
+        faq: fields.object({ ...sectionHead(), items: faqItems() }, { label: 'Preguntas frecuentes', description: 'Las preguntas desplegables. Google también puede mostrarlas en sus resultados.' }),
         reserve: fields.object(
           { ...sectionHead(), scarcity: t('Frase de disponibilidad', { multiline: true }) },
-          { label: 'Reserva tu fecha' },
+          { label: 'Reserva tu fecha', description: 'El final de la página, con el formulario de reserva.' },
         ),
       },
     }),
@@ -299,7 +341,7 @@ export default config({
             name: t('Nombre', { description: 'Puede ser el mismo en los tres idiomas.' }),
             tag: t('Tipo · lugar', { description: 'Ej.: Familia · Marbella' }),
           }),
-          { label: 'Testimonios', itemLabel: (p) => tLabel(p.fields.name), description: 'El primero se muestra también en las páginas de ciudad.' },
+          { label: 'Testimonios', itemLabel: (p) => tLabel(p.fields.name), description: 'Salen en inicio y bodas. El primero también en cada ciudad: pon arriba el mejor (arrastra ⠿).' },
         ),
       },
     }),
@@ -329,6 +371,16 @@ export default config({
           fields.object({ name: t('Lugar'), blurb: t('Descripción', { multiline: true }) }),
           { label: 'Rincones favoritos', itemLabel: (p) => tLabel(p.fields.name) },
         ),
+        seo: seo(
+          'cities',
+          {
+            path: 'fotografa/{slug}',
+            fallback: 'auto',
+            auto: (l) => ({ title: strings(l).city.title(SAMPLE_IN_CITY[l]), description: strings(l).city.description(SAMPLE_IN_CITY[l]) }),
+            hint: 'Opcional. Vacío = texto automático con la ciudad («Fotógrafa de bodas y familias en Málaga | Maria Kokulina»). Escribe uno propio para afinarlo. Incluye siempre el nombre de la ciudad.',
+          },
+          'Si la dejas vacía se usa la primera foto de la portada.',
+        ),
         home: fields.object(
           {
             show: fields.checkbox({ label: 'Mostrar en el carrusel de destinos de la home' }),
@@ -337,7 +389,7 @@ export default config({
             title: t('Título'),
             text: t('Texto', { multiline: true }),
           },
-          { label: 'Tarjeta en la home' },
+          { label: 'Tarjeta en la home', description: 'Cómo aparece esta ciudad en el carrusel «Destinos» de la página de inicio.' },
         ),
       },
     }),

@@ -19,9 +19,10 @@ import { langPaths, type Lang } from '../../i18n';
 import { strings } from '../../i18n/strings';
 import { publishedAlbums } from '../../lib/albums/store';
 import { cover, localized } from '../../lib/albums/types';
-import { home as h, cities, settings, tr, rich, plain, paragraphs, WA } from '../../lib/cms';
+import { home as h, cities, settings, tr, rich, paragraphs, WA } from '../../lib/cms';
 import { cmsImage, cmsImageAt, cmsShareImage, type CmsImage } from '../../lib/cms/image';
 import { faqPage } from '../../lib/seo/schema';
+import { homeSeo } from '../../lib/seo/pages';
 
 export const getStaticPaths = langPaths;
 
@@ -91,14 +92,15 @@ const homeConfig = {
   labels: { sendWhatsapp: s.inquire.sendWhatsapp, bookOnline: s.inquire.bookOnline, waIntro: s.inquire.waIntro, date: s.inquire.date, place: s.inquire.place, type: s.inquire.type, budget: s.inquire.budget },
 };
 
+const seo = homeSeo(lang);
 const shareImage = await cmsShareImage(h.seo.image || h.hero.image);
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Layout
   lang={lang}
-  title={plain(t(h.seo.title))}
-  description={plain(t(h.seo.description))}
+  title={seo.title}
+  description={seo.description}
   image={shareImage && { ...shareImage, alt: t(h.hero.alt) }}
   schema={[faqPage(faqs)]}
   preload={heroImg ? { src: heroImg.src, srcset: heroImg.srcset, media: '(min-width: 721px)' } : undefined}

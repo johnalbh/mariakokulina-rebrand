@@ -1,12 +1,13 @@
 seo:
-  title:
-    es: Fotógrafa de bodas en la Costa del Sol | Maria Kokulina
-    en: Wedding photographer · Costa del Sol & worldwide | Maria Kokulina
-    uk: Весільний фотограф · Коста-дель-Соль | Марія Кокуліна
-  description:
-    es: Bodas y destino en Málaga, Marbella y el mundo. Colecciones, proceso y disponibilidad. Editorial, luz natural, en 4 idiomas.
-    en: Weddings & destination in Málaga, Marbella & worldwide. Collections, process & availability. Editorial, natural light, in 4 languages.
-    uk: Весілля та destination у Малазі, Марбельї та світі. Колекції, процес і доступність.
+  google:
+    title:
+      es: Fotógrafa de bodas en la Costa del Sol | Maria Kokulina
+      en: Wedding photographer · Costa del Sol & worldwide | Maria Kokulina
+      uk: Весільний фотограф · Коста-дель-Соль | Марія Кокуліна
+    description:
+      es: Bodas y destino en Málaga, Marbella y el mundo. Colecciones, proceso y disponibilidad. Editorial, luz natural, en 4 idiomas.
+      en: Weddings & destination in Málaga, Marbella & worldwide. Collections, process & availability. Editorial, natural light, in 4 languages.
+      uk: Весілля та destination у Малазі, Марбельї та світі. Колекції, процес і доступність.
   image: /src/assets/cms/weddings/seo/image.jpg
 heroImages:
   - /src/assets/cms/weddings/heroImages/0.jpg

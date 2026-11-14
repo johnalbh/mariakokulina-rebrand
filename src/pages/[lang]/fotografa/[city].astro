@@ -12,6 +12,7 @@ import { strings } from '../../../i18n/strings';
 import { cities, getCity, testimonials, tr, rich, waLink, type City } from '../../../lib/cms';
 import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
 import { breadcrumbs, photographyService } from '../../../lib/seo/schema';
+import { citySeo } from '../../../lib/seo/pages';
 
 export function getStaticPaths() {
   return LANGS.flatMap((lang) => cities.map((c) => ({ params: { lang, city: c.slug } })));
@@ -28,8 +29,9 @@ const heroFrames = (await Promise.all(city.photos.map((p) => cmsImage(p, [480, 8
 const spots = city.spots.map((x) => ({ title: t(x.name), body: t(x.blurb) }));
 const quote = testimonials.items[0];
 const waHref = waLink(s.city.waMessage(inCity));
-const title = s.city.title(inCity);
-const shareImage = await cmsShareImage(city.photos[0]);
+const seo = citySeo(city, lang);
+const title = seo.title;
+const shareImage = await cmsShareImage(city.seo?.image || city.photos[0]);
 const schema = [
   photographyService({ name: title, area: city.name }),
   breadcrumbs(lang, [{ name: city.name, path }]),
@@ -39,7 +41,7 @@ const schema = [
 <Layout
   lang={lang}
   title={title}
-  description={s.city.description(inCity)}
+  description={seo.description}
   path={path}
   image={shareImage && { ...shareImage, alt: title }}
   schema={schema}

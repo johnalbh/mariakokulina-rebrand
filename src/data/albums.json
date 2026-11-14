@@ -8,7 +8,7 @@
     "date": "Septiembre 2026",
     "coverId": "retrato-marca-personal-001",
     "published": true,
-    "sort": 0,
+    "sort": 1,
     "photos": [
       {
         "id": "retrato-marca-personal-001",
@@ -236,7 +236,31 @@
         "mid": "/photos/albums/retrato-marca-personal/retrato-marca-personal-025-mid.jpg"
       }
     ],
-    "updatedAt": "2026-09-06T14:04:56.284Z"
+    "i18n": {
+      "en": {
+        "title": "",
+        "location": "",
+        "date": ""
+      },
+      "uk": {
+        "title": "",
+        "location": "",
+        "date": ""
+      }
+    },
+    "seo": {
+      "title": {
+        "es": "",
+        "en": "",
+        "uk": ""
+      },
+      "description": {
+        "es": "",
+        "en": "",
+        "uk": ""
+      }
+    },
+    "updatedAt": "2026-11-14T23:29:10.935Z"
   },
   {
     "id": "6385ae6e-6664-4a44-9fde-e60e07a018c9",
@@ -247,7 +271,7 @@
     "date": "2021 – 2023",
     "coverId": "expanish-001",
     "published": true,
-    "sort": 1,
+    "sort": 0,
     "photos": [
       {
         "id": "expanish-001",
@@ -1006,7 +1030,31 @@
         "mid": "/photos/albums/expanish/expanish-084-mid.jpg"
       }
     ],
-    "updatedAt": "2026-09-06T14:10:35.744Z"
+    "i18n": {
+      "en": {
+        "title": "",
+        "location": "",
+        "date": ""
+      },
+      "uk": {
+        "title": "",
+        "location": "",
+        "date": ""
+      }
+    },
+    "seo": {
+      "title": {
+        "es": "",
+        "en": "",
+        "uk": ""
+      },
+      "description": {
+        "es": "",
+        "en": "",
+        "uk": ""
+      }
+    },
+    "updatedAt": "2026-11-14T23:29:10.920Z"
   },
   {
     "id": "dc0cb681-b6a5-41c0-b90a-bf482383cec4",

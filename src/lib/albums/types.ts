@@ -34,6 +34,8 @@ export interface Album {
   photos: AlbumPhoto[];
   /** { en: {...}, uk: {...} } — lo que falte cae al campo base. */
   i18n?: Partial<Record<'en' | 'uk', AlbumI18n>>;
+  /** Título y descripción propios para Google por idioma (vacío = texto automático). Ver src/lib/seo/album.ts. */
+  seo?: { title?: Partial<Record<Lang, string>>; description?: Partial<Record<Lang, string>> };
   updatedAt: string;
 }
 

@@ -4,9 +4,16 @@ import { verify, bearer } from '../../../lib/albums/auth';
 import { listAlbums, saveAlbum, deleteAlbum, removePhotoFiles, canWrite } from '../../../lib/albums/store';
 import { CATEGORIES, slugify, type Album } from '../../../lib/albums/types';
 import { json } from '../../../lib/http';
+import { LANGS } from '../../../i18n';
 
 export const prerender = false;
 const denied = () => json({ error: 'No autorizado' }, 401);
+
+/** Textos SEO por idioma: solo es/en/uk, recortados y con un tope razonable. */
+const langTexts = (v: unknown) => {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  return Object.fromEntries(LANGS.map((l) => [l, String(o[l] ?? '').trim().slice(0, 300)]));
+};
 
 export const GET: APIRoute = async ({ request }) => {
   if (!verify(bearer(request))) return denied();
@@ -40,6 +47,7 @@ export const POST: APIRoute = async ({ request }) => {
         en: { title: String(a.i18n?.en?.title ?? '').trim(), location: String(a.i18n?.en?.location ?? '').trim(), date: String(a.i18n?.en?.date ?? '').trim() },
         uk: { title: String(a.i18n?.uk?.title ?? '').trim(), location: String(a.i18n?.uk?.location ?? '').trim(), date: String(a.i18n?.uk?.date ?? '').trim() },
       },
+      seo: { title: langTexts(a.seo?.title), description: langTexts(a.seo?.description) },
       updatedAt: new Date().toISOString(),
     };
     // fotos que ya no están → borrar archivos

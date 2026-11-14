@@ -24,6 +24,13 @@ import Layout from '../layouts/Layout.astro';
           <span class="panel-when">Al guardar, la web se actualiza sola en <b>1–2 minutos</b>.</span>
           <span class="panel-cta">Abrir textos →</span>
         </a>
+        <a class="panel-card" href="/admin/seo">
+          <span class="label">SEO</span>
+          <b>Cómo te ve Google</b>
+          <span>Cada página y álbum tal como sale en los resultados de Google, con una nota y consejos para mejorarla en los tres idiomas.</span>
+          <span class="panel-when">Al escribir un título en Keystatic o en un álbum ves <b>la vista previa de Google al momento</b>.</span>
+          <span class="panel-cta">Revisar SEO →</span>
+        </a>
       </div>
 
       <p class="panel-foot"><a href="/es/" target="_blank" rel="noopener">Ver la web</a></p>
@@ -31,9 +38,9 @@ import Layout from '../layouts/Layout.astro';
   </main>
   <style>
     .panel { min-height: 100svh; display: grid; place-items: center; padding: 3rem 0; background: var(--paper-2); }
-    .panel-inner { max-width: 60rem; text-align: center; }
+    .panel-inner { max-width: 76rem; text-align: center; }
     .panel h1 { margin: 0.8rem 0 2.4rem; }
-    .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; text-align: left; }
+    .panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; text-align: left; }
     .panel-card { display: flex; flex-direction: column; gap: 0.7rem; padding: 1.8rem 1.7rem; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color 0.25s var(--ease), transform 0.25s var(--ease); }
     .panel-card:hover, .panel-card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
     .panel-card b { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
@@ -42,6 +49,6 @@ import Layout from '../layouts/Layout.astro';
     .panel-card .panel-when b { font-family: inherit; font-size: inherit; font-weight: 600; }
     .panel-cta { margin-top: auto; padding-top: 0.6rem; color: var(--accent) !important; font-family: var(--sans-accent); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem !important; }
     .panel-foot { margin-top: 2rem; font-size: 0.9rem; }
-    @media (max-width: 720px) { .panel-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .panel-grid { grid-template-columns: 1fr; } }
   </style>
 </Layout>

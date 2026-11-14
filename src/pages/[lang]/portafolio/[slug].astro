@@ -13,6 +13,7 @@ import { getAlbum, publishedAlbums } from '../../../lib/albums/store';
 import { cover, localized, photoAlt, photoSrcset } from '../../../lib/albums/types';
 import { pageUrl } from '../../../lib/seo/urls';
 import { breadcrumbs, imageGallery } from '../../../lib/seo/schema';
+import { albumPath, albumSnippet } from '../../../lib/seo/album';
 
 export const prerender = false;
 
@@ -26,9 +27,8 @@ const category = s.categories[album.category];
 const loc = localized(album, lang);
 const coverPhoto = cover(album)!;
 const photos = album.photos.map((p, i) => ({ ...p, alt: photoAlt(album, lang, i) }));
-const path = `portafolio/${album.slug}`;
-const title = `${loc.title} · Maria Kokulina`;
-const description = s.album.description(loc.title, photos.length, category.toLowerCase(), loc.location);
+const path = albumPath(album);
+const { title, description } = albumSnippet(album, lang);
 const meta = [s.album.album, category, loc.location, loc.date, `${photos.length} ${s.album.photos}`].filter(Boolean).join(' · ');
 
 // Otros álbumes para seguir mirando

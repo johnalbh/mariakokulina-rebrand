@@ -10,7 +10,9 @@ export type Settings = Entry<KConfig['singletons']['settings']>;
 export type Home = Entry<KConfig['singletons']['home']>;
 export type Weddings = Entry<KConfig['singletons']['weddings']>;
 export type Testimonials = Entry<KConfig['singletons']['testimonials']>;
-export type City = Entry<KConfig['collections']['cities']> & { slug: string };
+export type SeoSettings = Entry<KConfig['singletons']['seo']>;
+/** `seo` es opcional en los archivos de ciudad anteriores al bloque SEO. */
+export type City = Omit<Entry<KConfig['collections']['cities']>, 'seo'> & { slug: string; seo?: Partial<Entry<KConfig['collections']['cities']>['seo']> };
 
 /** Texto en los tres idiomas publicados. */
 export type T = Record<Lang, string>;
@@ -27,6 +29,7 @@ export const settings = load<Settings>('/content/settings.yaml');
 export const home = load<Home>('/content/home.yaml');
 export const weddings = load<Weddings>('/content/weddings.yaml');
 export const testimonials = load<Testimonials>('/content/testimonials.yaml');
+export const seoSettings = load<SeoSettings>('/content/seo.yaml');
 
 export const cities: City[] = Object.keys(files)
   .filter((p) => p.startsWith('/content/cities/'))
@@ -46,8 +49,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** Título con énfasis: *palabra* → <em> (bronce) y salto de línea → <br>. Escapa el resto. */
 export const rich = (s: string) => esc(s.trim()).replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\r?\n/g, '<br>');
 
-/** Quita la marca de énfasis (para <title>, alt, JSON-LD…). */
-export const plain = (s: string) => s.replace(/\*/g, '').replace(/\s*\r?\n\s*/g, ' ').trim();
+export { plain } from '../seo/snippet';
 
 /** Párrafos separados por una línea en blanco. */
 export const paragraphs = (s: string) => s.split(/\r?\n\s*\r?\n/).map((p) => p.trim()).filter(Boolean);

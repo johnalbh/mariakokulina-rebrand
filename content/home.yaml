@@ -1,19 +1,20 @@
 seo:
-  title:
-    es: Fotógrafa de Bodas y Viajes en Málaga | Maria Kokulina
-    en: Wedding & Vacation Photographer in Málaga | Maria Kokulina
-    uk: Весільний фотограф у Малазі та Марбельї | Марія Кокуліна
-  description:
-    es: >-
-      Fotógrafa premium en Málaga, Marbella y Costa del Sol: bodas, parejas y
-      sesiones para viajeros. Vista previa de tus fotos en 48h · ES · EN · RU ·
-      UA.
-    en: >-
-      Premium wedding, couple and vacation photographer in Málaga, Marbella and
-      Costa del Sol. Sneak peek of your photos in 48h · EN · ES · RU · UA.
-    uk: >-
-      Преміальний фотограф у Малазі, Марбельї та на Коста-дель-Соль: весілля,
-      пари та фотосесії для мандрівників. Прев'ю за 48 год · UA · EN · ES · RU.
+  google:
+    title:
+      es: Fotógrafa de Bodas y Viajes en Málaga | Maria Kokulina
+      en: Wedding & Vacation Photographer in Málaga | Maria Kokulina
+      uk: Весільний фотограф у Малазі та Марбельї | Марія Кокуліна
+    description:
+      es: >-
+        Fotógrafa premium en Málaga, Marbella y Costa del Sol: bodas, parejas y
+        sesiones para viajeros. Vista previa de tus fotos en 48h · ES · EN · RU ·
+        UA.
+      en: >-
+        Premium wedding, couple and vacation photographer in Málaga, Marbella and
+        Costa del Sol. Sneak peek of your photos in 48h · EN · ES · RU · UA.
+      uk: >-
+        Преміальний фотограф у Малазі, Марбельї та на Коста-дель-Соль: весілля,
+        пари та фотосесії для мандрівників. Прев'ю за 48 год · UA · EN · ES · RU.
 hero:
   image: /src/assets/cms/home/hero/image.jpg
   imageMobile: /src/assets/cms/home/hero/imageMobile.jpg

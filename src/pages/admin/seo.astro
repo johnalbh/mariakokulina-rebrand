@@ -1,0 +1,15 @@
+---
+// SEO del sitio (/admin/seo): cada página como sale en Google, con nota y avisos. Misma contraseña que /admin.
+import Layout from '../../layouts/Layout.astro';
+import SeoAdmin from '../../components/admin/SeoAdmin.tsx';
+import '../../styles/admin.css';
+---
+<Layout lang="es" title="SEO · Maria Kokulina" description="Panel privado" path="admin/seo" noindex showWhatsApp={false}>
+  <header class="adm-top">
+    <a class="brand" href="/es/"><span class="brand-name">Maria Kokulina</span></a>
+    <a class="label label--gray" href="/panel">← Panel</a>
+  </header>
+  <main>
+    <SeoAdmin client:only="react" />
+  </main>
+</Layout>

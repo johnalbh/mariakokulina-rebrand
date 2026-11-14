@@ -7,8 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Marketing site for **Maria Kokulina Photography** (spelled *Maria*, Ukrainian transliteration) — wedding, couple, family,
 vacation and personal-brand photography in Málaga, Marbella and the Costa del Sol. **Astro 5** (static pages + a few
 on-demand routes) on **Vercel** (https://mariakokulina.com). Published languages: **ES · EN · UK** (`src/i18n/index.ts`).
-Maria edits the site herself: **`/keystatic`** (page text + page photos) and **`/admin`** (portfolio albums), both
-linked from **`/panel`**. Her guide: `docs/GUIA-MARIA.md`.
+Maria edits the site herself: **`/keystatic`** (page text + page photos), **`/admin`** (portfolio albums) and
+**`/admin/seo`** (every page as it shows in Google, with score + tips), all linked from **`/panel`**. Her guide: `docs/GUIA-MARIA.md`.
 
 ## Commands
 
@@ -43,6 +43,7 @@ src/
   components/sections/   PhotoStrip, Testimonials, FaqSection, NumberedSteps
   components/ui/         Icon, HeartMark, CmsImg, SectionHead
   components/album/      AlbumCard, AlbumLightbox · components/admin|booking — React islands
+                         (admin/albums/: AlbumList, AlbumEditor, PhotoGrid, Sortable = dnd-kit drag & drop)
   scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard
   styles/index.css       imports the partials in cascade order (tokens → base → header → sections → footer →
                          pages → responsive → album → lightbox). admin.css / booking.css are page-specific.
@@ -84,6 +85,8 @@ docs/                    SEO.md · GUIA-MARIA.md · ESTRATEGIA-BODAS.md · histo
 ## SEO
 
 Everything is in `src/lib/seo/` + `src/components/seo/SeoHead.astro`; full description in **`docs/SEO.md`**.
+Page titles/descriptions come only from `src/lib/seo/pages.ts` / `album.ts` (resolved by `snippet.ts`); they are edited
+with a live Google preview (`googleSnippet()` Keystatic field, album editor) and audited in `/admin/seo`.
 Pages pass `title`, `description`, `path`, `image` and `schema` (JSON-LD nodes) to `Layout`; SeoHead emits canonical,
 hreflang (+ x-default → en), Open Graph (1200 px JPG with dimensions), Twitter and one JSON-LD `@graph`
 (WebSite + LocalBusiness/ProfessionalService on every page; FAQPage, Service, BreadcrumbList, ImageGallery per page).

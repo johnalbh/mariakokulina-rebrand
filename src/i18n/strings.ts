@@ -72,10 +72,22 @@ const DICTIONARY = {
     more: t('Más álbumes', 'More albums', 'Ще альбоми'),
     keepLooking: t('Sigue mirando', 'Keep looking', 'Дивіться ще'),
     thumbsLabel: t('Fotos del álbum', 'Photos in this album', 'Фото альбому'),
+    // SEO automático del álbum (si no se escribe uno propio en /admin). `place` puede venir vacío.
+    /** Categoría tal como encaja en «fotógrafa de …» / «… photographer». */
+    seoCategory: t(
+      { wedding: 'bodas', couple: 'parejas', family: 'familias', portrait: 'retratos', commercial: 'marcas' },
+      { wedding: 'wedding', couple: 'couples', family: 'family', portrait: 'portrait', commercial: 'brand' },
+      { wedding: 'весілля', couple: 'парна зйомка', family: 'сімейна зйомка', portrait: 'портрет', commercial: 'комерційна зйомка' },
+    ),
+    seoTitle: t(
+      (title: string, place: string) => `${title}${place ? ` · ${place}` : ''} | Maria Kokulina`,
+      (title: string, place: string) => `${title}${place ? ` · ${place}` : ''} | Maria Kokulina`,
+      (title: string, place: string) => `${title}${place ? ` · ${place}` : ''} | Марія Кокуліна`,
+    ),
     description: t(
-      (title: string, n: number, cat: string, place: string) => `${title}: ${n} fotos de Maria Kokulina, ${cat} en ${place}.`,
-      (title: string, n: number, cat: string, place: string) => `${title}: ${n} photos by Maria Kokulina, ${cat} in ${place}.`,
-      (title: string, n: number, cat: string, place: string) => `${title}: ${n} фото Марії Кокуліної, ${cat}, ${place}.`,
+      (title: string, n: number, cat: string, place: string) => `${title}: ${n} fotos de Maria Kokulina, fotógrafa de ${cat}${place ? ` en ${place}` : ' en Málaga y Marbella'}. Fotografía editorial en luz natural.`,
+      (title: string, n: number, cat: string, place: string) => `${title}: ${n} photos by Maria Kokulina, ${cat} photographer${place ? ` in ${place}` : ' in Málaga & Marbella'}. Editorial photography in natural light.`,
+      (title: string, n: number, cat: string, place: string) => `${title}: ${n} фото Марії Кокуліної, ${cat}${place ? `, ${place}` : ', Малага та Марбелья'}. Editorial-фотографія у природному світлі.`,
     ),
   },
   inquire: {

@@ -11,6 +11,9 @@
   "dependencies": {
     "@astrojs/react": "^4.4.2",
     "@astrojs/vercel": "^8.2.11",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.9",
     "@supabase/supabase-js": "^2.108.2",
