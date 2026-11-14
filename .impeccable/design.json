@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-14T23:44:54.358Z",
+  "title": "Design System: Maria Kokulina Photography",
+  "extensions": {
+    "colorMeta": {
+      "white": {
+        "role": "neutral",
+        "displayName": "White Paper",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ABABAB",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Soft Paper",
+        "canonical": "oklch(97.6% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ABABAB",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "paper-warm": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(97.4% 0.008 56.3)",
+        "tonalRamp": [
+          "#0E0A08",
+          "#272320",
+          "#46413E",
+          "#67625F",
+          "#8A8581",
+          "#AFAAA6",
+          "#D2CCC9",
+          "#F3EDE9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm Ink",
+        "canonical": "oklch(42.1% 0.007 84.6)",
+        "tonalRamp": [
+          "#0D0B08",
+          "#262420",
+          "#44423E",
+          "#65635F",
+          "#888681",
+          "#ADAAA6",
+          "#D0CDC9",
+          "#F1EEE9"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "oklch(30.9% 0.006 17.5)",
+        "tonalRamp": [
+          "#0D0A0A",
+          "#272323",
+          "#454141",
+          "#666262",
+          "#8A8585",
+          "#AEA9A9",
+          "#D1CCCC",
+          "#F2EDED"
+        ]
+      },
+      "gray-2": {
+        "role": "neutral",
+        "displayName": "Warm Gray",
+        "canonical": "oklch(52.9% 0.009 80.7)",
+        "tonalRamp": [
+          "#0D0B07",
+          "#26241F",
+          "#45423D",
+          "#66635E",
+          "#898680",
+          "#AEAAA5",
+          "#D1CDC8",
+          "#F1EEE8"
+        ]
+      },
+      "gray": {
+        "role": "neutral",
+        "displayName": "Mist Gray",
+        "canonical": "oklch(68.9% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ABABAB",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "gray-light": {
+        "role": "neutral",
+        "displayName": "Pale Gray",
+        "canonical": "oklch(81.1% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ABABAB",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Old Bronze",
+        "canonical": "oklch(55.4% 0.075 70.2)",
+        "tonalRamp": [
+          "#1C0300",
+          "#3A1B00",
+          "#5B3A0B",
+          "#7F5B30",
+          "#A37E53",
+          "#CAA377",
+          "#EEC698",
+          "#FFE7BA"
+        ]
+      },
+      "rose": {
+        "role": "secondary",
+        "displayName": "Dusty Rose",
+        "canonical": "oklch(74.0% 0.037 18.0)",
+        "tonalRamp": [
+          "#180506",
+          "#341D1D",
+          "#543B3B",
+          "#775B5B",
+          "#9B7E7E",
+          "#C1A2A2",
+          "#E5C5C5",
+          "#FFE5E5"
+        ]
+      },
+      "contrast": {
+        "role": "neutral",
+        "displayName": "Night Band",
+        "canonical": "oklch(23.5% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ABABAB",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(94.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ABABAB",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Success Green",
+        "canonical": "oklch(59.0% 0.072 154.5)",
+        "tonalRamp": [
+          "#001300",
+          "#002E13",
+          "#1E4D31",
+          "#406F51",
+          "#639373",
+          "#87B997",
+          "#A9DCB9",
+          "#CAFDD9"
+        ]
+      },
+      "ua-blue": {
+        "role": "signature",
+        "displayName": "Heart Blue",
+        "canonical": "oklch(47.3% 0.168 257.0)",
+        "tonalRamp": [
+          "#000828",
+          "#03224C",
+          "#1B4276",
+          "#3563A3",
+          "#5987C9",
+          "#83ADE8",
+          "#ABD0FF",
+          "#D0F1FF"
+        ]
+      },
+      "ua-yellow": {
+        "role": "signature",
+        "displayName": "Heart Yellow",
+        "canonical": "oklch(88.7% 0.182 95.3)",
+        "tonalRamp": [
+          "#150900",
+          "#312200",
+          "#534000",
+          "#776100",
+          "#9B8529",
+          "#BEAB60",
+          "#DECE8E",
+          "#FDEFB8"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Soft Hairline",
+        "canonical": "rgba(79,77,73,0.1)",
+        "tonalRamp": []
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero sentence; interior hero h1 at clamp(2.1rem → 3.7rem)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section h2s, centred under a bronze label; one bronze emphasised word."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3s; card titles step up to 1.3–1.8rem at weight 400."
+      },
+      "lede": {
+        "displayName": "Lede / Quote",
+        "purpose": "Statements, testimonials, FAQ questions, scarcity line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs, max 64ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Bronze Tenor Sans eyebrows, card style lines, badges."
+      },
+      "button": {
+        "displayName": "UI Caps",
+        "purpose": "Buttons, nav, tabs, inline CTAs."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "MARIA KOKULINA in header, footer and menu."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float-lift",
+        "value": "0 6px 24px -10px rgba(51,47,47,0.35)",
+        "purpose": "Floating WhatsApp button only."
+      },
+      {
+        "name": "flag-ring",
+        "value": "0 0 0 1px rgba(0,0,0,0.12)",
+        "purpose": "Language flag chips."
+      },
+      {
+        "name": "active-thumb",
+        "value": "inset 0 0 0 2px #8F6B40",
+        "purpose": "Selected lightbox thumbnail."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The single easing curve for every transition."
+      },
+      {
+        "name": "state",
+        "value": "0.3s",
+        "purpose": "Colour, border and background changes on hover/active."
+      },
+      {
+        "name": "photo-hover",
+        "value": "0.35s",
+        "purpose": "Photo veil + heart fade; the flag fill follows after 0.2s."
+      },
+      {
+        "name": "reveal",
+        "value": "0.9s, translateY(18px), stagger 0.08s",
+        "purpose": "Reveal-on-scroll entrance; disabled under reduced motion."
+      },
+      {
+        "name": "menu",
+        "value": "0.6s",
+        "purpose": "Side menu panel slide-in; scrim fades in 0.5s."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "560px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "mobile-cta",
+        "value": "720px"
+      },
+      {
+        "name": "md",
+        "value": "760px"
+      },
+      {
+        "name": "header",
+        "value": "820px"
+      },
+      {
+        "name": "grid-2",
+        "value": "900px"
+      },
+      {
+        "name": "lg",
+        "value": "980px"
+      },
+      {
+        "name": "xl",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action (book, send). Ink fill, square, tracked caps.",
+      "html": "<button class=\"ds-btn-primary\">Reservar sesión</button>",
+      "css": ".ds-btn-primary { font-family: 'Manrope', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 1rem 1.9rem; border: 1px solid #4F4D49; background: #4F4D49; color: #fff; border-radius: 0; cursor: pointer; transition: background 0.3s cubic-bezier(0.22,1,0.36,1), border-color 0.3s cubic-bezier(0.22,1,0.36,1); } .ds-btn-primary:hover { background: #332F2F; border-color: #332F2F; } .ds-btn-primary:focus-visible { outline: 1px solid #4F4D49; outline-offset: 3px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Default .btn: 1px ink frame that fills on hover.",
+      "html": "<button class=\"ds-btn\">Ver portafolio</button>",
+      "css": ".ds-btn { font-family: 'Manrope', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 1rem 1.9rem; border: 1px solid #4F4D49; background: transparent; color: #4F4D49; border-radius: 0; cursor: pointer; transition: background 0.3s cubic-bezier(0.22,1,0.36,1), color 0.3s cubic-bezier(0.22,1,0.36,1); } .ds-btn:hover { background: #4F4D49; color: #fff; } .ds-btn:focus-visible { outline: 1px solid #4F4D49; outline-offset: 3px; }"
+    },
+    {
+      "name": "Inline CTA",
+      "kind": "button",
+      "refersTo": "link-cta",
+      "description": "Quiet text action with hairline underline; turns bronze on hover.",
+      "html": "<a class=\"ds-link-cta\" href=\"#\">Hablemos de tu día <span>→</span></a>",
+      "css": ".ds-link-cta { font-family: 'Manrope', system-ui, sans-serif; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #4F4D49; display: inline-flex; align-items: center; gap: 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid #EBEBEB; text-decoration: none; transition: color 0.3s cubic-bezier(0.22,1,0.36,1), border-color 0.3s cubic-bezier(0.22,1,0.36,1), gap 0.3s cubic-bezier(0.22,1,0.36,1); } .ds-link-cta:hover, .ds-link-cta:focus-visible { color: #8F6B40; border-color: #8F6B40; gap: 0.85rem; outline: none; }"
+    },
+    {
+      "name": "Section Head",
+      "kind": "custom",
+      "refersTo": "headline",
+      "description": "Bronze Tenor Sans label over a Cormorant h2 with one bronze upright word.",
+      "html": "<div class=\"ds-head\"><p class=\"ds-label\">Portafolio</p><h2 class=\"ds-h2\">Elige tu <em>historia</em></h2><p class=\"ds-sub\">Bodas, parejas y familias en la Costa del Sol.</p></div>",
+      "css": ".ds-head { max-width: 40rem; text-align: center; margin: 0 auto; } .ds-label { font-family: 'Tenor Sans', 'Manrope', sans-serif; font-size: 0.7rem; letter-spacing: 0.24em; text-transform: uppercase; color: #8F6B40; margin: 0 0 1.1rem; } .ds-h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 2.4rem; line-height: 1.06; letter-spacing: -0.01em; color: #4F4D49; margin: 0 0 0.9rem; } .ds-h2 em { font-style: normal; color: #8F6B40; } .ds-sub { font-family: 'Manrope', system-ui, sans-serif; color: #6E6B66; line-height: 1.75; margin: 0; }"
+    },
+    {
+      "name": "Filter Tab",
+      "kind": "chip",
+      "refersTo": "filter-tab",
+      "description": "Portfolio category filter; active = ink fill.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab is-active\">Todas</button><button class=\"ds-tab\">Bodas</button><button class=\"ds-tab\">Familia</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; } .ds-tab { font-family: 'Manrope', system-ui, sans-serif; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #6E6B66; background: transparent; border: 1px solid #EBEBEB; padding: 0.6rem 1.1rem; border-radius: 0; cursor: pointer; transition: all 0.3s cubic-bezier(0.22,1,0.36,1); } .ds-tab:hover, .ds-tab:focus-visible { border-color: #4F4D49; color: #4F4D49; outline: none; } .ds-tab.is-active { background: #4F4D49; color: #fff; border-color: #4F4D49; }"
+    },
+    {
+      "name": "Underline Input",
+      "kind": "input",
+      "refersTo": "input-underline",
+      "description": "Availability form field: caps label, single bottom rule, bronze on focus.",
+      "html": "<label class=\"ds-field\"><span>Fecha de la boda</span><input placeholder=\"dd/mm/aaaa\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.35rem; max-width: 20rem; } .ds-field span { font-family: 'Manrope', system-ui, sans-serif; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9B9B9B; } .ds-field input { font-family: 'Manrope', system-ui, sans-serif; font-size: 0.95rem; padding: 0.7rem 0; background: transparent; border: 0; border-bottom: 1px solid #EBEBEB; border-radius: 0; color: #4F4D49; transition: border-color 0.3s cubic-bezier(0.22,1,0.36,1); } .ds-field input::placeholder { color: #C1C1C1; } .ds-field input:focus { outline: none; border-bottom-color: #8F6B40; }"
+    },
+    {
+      "name": "Service Card",
+      "kind": "card",
+      "refersTo": "service-card",
+      "description": "Unframed 4:5 photo, serif title, bronze style line, hairline footer with price.",
+      "html": "<article class=\"ds-svc\"><div class=\"ds-svc-photo\"></div><h3>Sesión familiar</h3><p class=\"ds-svc-style\">Natural · al atardecer</p><p class=\"ds-svc-body\">Una tarde tranquila junto al mar, sin poses.</p><div class=\"ds-svc-foot\"><span>Desde <b>200 €</b></span><a href=\"#\">Reservar</a></div></article>",
+      "css": ".ds-svc { width: 280px; display: flex; flex-direction: column; } .ds-svc-photo { aspect-ratio: 4 / 5; background: #F7F7F7; margin-bottom: 1.3rem; } .ds-svc h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 1.7rem; line-height: 1.06; color: #4F4D49; margin: 0 0 0.55rem; } .ds-svc-style { font-family: 'Tenor Sans', sans-serif; font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: #8F6B40; margin: 0 0 0.7rem; } .ds-svc-body { font-family: 'Manrope', system-ui, sans-serif; font-size: 0.92rem; color: #6E6B66; margin: 0 0 1.1rem; } .ds-svc-foot { display: flex; justify-content: space-between; align-items: baseline; padding-top: 1rem; border-top: 1px solid #EBEBEB; font-family: 'Manrope', system-ui, sans-serif; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9B9B9B; } .ds-svc-foot b { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 500; color: #4F4D49; letter-spacing: 0; text-transform: none; } .ds-svc-foot a { color: #4F4D49; font-weight: 600; text-decoration: none; transition: color 0.3s; } .ds-svc:hover .ds-svc-foot a, .ds-svc-foot a:focus-visible { color: #8F6B40; outline: none; }"
+    },
+    {
+      "name": "Photo Tile with Heart",
+      "kind": "custom",
+      "refersTo": "photo-tile",
+      "description": "Signature: untouched photo; on hover/focus a 28% veil and the heart that fills with the Ukrainian flag. Caption below.",
+      "html": "<a class=\"ds-tile\" href=\"#\"><span class=\"ds-tile-photo\"><span class=\"ds-heart\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\"><defs><linearGradient id=\"dsUa\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0.5\" stop-color=\"#0057B7\"/><stop offset=\"0.5\" stop-color=\"#FFD700\"/></linearGradient></defs><path class=\"ds-heart-fill\" fill=\"url(#dsUa)\" d=\"M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z\"/><path fill=\"none\" stroke=\"#1E1E1E\" stroke-width=\"1.2\" stroke-linejoin=\"round\" d=\"M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z\"/></svg></span></span><span class=\"ds-tile-cap\"><b>Boda en Ronda</b><span>Boda · 2026</span></span></a>",
+      "css": ".ds-tile { display: block; width: 240px; color: inherit; text-decoration: none; } .ds-tile-photo { position: relative; display: block; aspect-ratio: 1; background: #E4DED6; overflow: hidden; } .ds-tile-photo::after { content: ''; position: absolute; inset: 0; background: rgba(30,30,30,0); transition: background 0.35s cubic-bezier(0.22,1,0.36,1); } .ds-tile:hover .ds-tile-photo::after, .ds-tile:focus-visible .ds-tile-photo::after { background: rgba(30,30,30,0.28); } .ds-heart { position: absolute; left: 50%; top: 50%; z-index: 2; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.9); transform: translate(-50%,-50%) scale(0.9); opacity: 0; transition: opacity 0.35s, transform 0.35s; } .ds-heart-fill { opacity: 0; transition: opacity 0.4s 0.2s; } .ds-tile:hover .ds-heart, .ds-tile:focus-visible .ds-heart { opacity: 1; transform: translate(-50%,-50%) scale(1); } .ds-tile:hover .ds-heart-fill, .ds-tile:focus-visible .ds-heart-fill { opacity: 1; } .ds-tile:focus-visible { outline: 1px solid #4F4D49; outline-offset: 3px; } .ds-tile-cap { display: block; margin-top: 0.9rem; text-align: center; } .ds-tile-cap b { display: block; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 1.3rem; line-height: 1.2; color: #4F4D49; transition: color 0.3s; } .ds-tile-cap span { font-family: 'Manrope', sans-serif; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: #9B9B9B; } .ds-tile:hover .ds-tile-cap b { color: #8F6B40; }"
+    },
+    {
+      "name": "Night Band",
+      "kind": "custom",
+      "refersTo": "band-dark",
+      "description": "Dark closing band (availability form, footer): rose replaces bronze, white CTA.",
+      "html": "<section class=\"ds-band\"><p class=\"ds-band-label\">Disponibilidad</p><h2>Hablemos de tu <em>día</em></h2><p class=\"ds-band-sub\">Te respondo personalmente, normalmente en unas horas.</p><button class=\"ds-band-btn\">Consultar fecha</button></section>",
+      "css": ".ds-band { background: #1E1E1E; color: #fff; text-align: center; padding: 3.5rem 1.5rem; } .ds-band-label { font-family: 'Tenor Sans', sans-serif; font-size: 0.7rem; letter-spacing: 0.24em; text-transform: uppercase; color: #C1A2A2; margin: 0 0 1rem; } .ds-band h2 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 2.4rem; line-height: 1.06; color: #fff; margin: 0 0 1rem; } .ds-band h2 em { font-style: normal; color: #C1A2A2; } .ds-band-sub { font-family: 'Manrope', sans-serif; color: rgba(255,255,255,0.62); margin: 0 0 2rem; } .ds-band-btn { font-family: 'Manrope', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 1rem 1.9rem; background: #fff; color: #1E1E1E; border: 1px solid #fff; border-radius: 0; cursor: pointer; transition: background 0.3s; } .ds-band-btn:hover { background: #F7F7F7; border-color: #F7F7F7; } .ds-band-btn:focus-visible { outline: 1px solid #C1A2A2; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Letter from Maria",
+    "overview": "The site reads like a personal letter written on good white paper. Most of the page is quiet: white space, warm grey ink and fine grey lines. Maria's photographs lead, and her words around them stay calm and personal. Each heading is set in Cormorant Garamond with a single word picked out in Old Bronze, like a word she underlined by hand. Small uppercase labels in Tenor Sans act as the letterhead. The letter is signed off in a near-black band (the booking form and the footer), where the voice gets closer and more direct.\n\nThe system is restrained but not cold. There are no rounded cards, gradients, glass effects or decorative shadows. Hierarchy comes from the size of the serif type, generous vertical air (sections breathe at 72–120 px) and 1 px lines in `line`. Colour is almost entirely neutral: bronze is the one written accent, dusty rose is a quiet secondary mark, and both are always small. The only touches of strong colour are inside the brand heart, which fills with the Ukrainian flag. That is a deliberate, personal signature and not a palette.\n\nThe site came out of three rounds of redesign (Sept 2026). It mixes the airy white of a fine-art wedding editorial site, the tall centred header, full-bleed hero and 3-column gallery of Maria's earlier site, and her original serif pairing with the two-colour (charcoal + bronze) headline treatment.",
+    "keyCharacteristics": [
+      "Pure white canvas, warm grey ink (never pure black text), 1 px hairlines for structure.",
+      "Serif display and headings, with one bronze emphasised word per title, set upright and never in italics.",
+      "Square corners everywhere. The only circles are the WhatsApp button and the photo-hover heart.",
+      "Photos shown exactly as delivered: no filters, tints, gradients or zoom.",
+      "Near-black `contrast` bands close the page: the availability form and the footer.",
+      "Slow, soft motion: 0.3 s colour transitions and a 0.9 s reveal on scroll, all on one ease-out curve."
+    ],
+    "rules": [
+      {
+        "name": "The One Underlined Word Rule",
+        "body": "A heading gets at most one bronze emphasised word, written `*word*` in Keystatic. Bronze is never italic and never a background.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rose Changes Place Rule",
+        "body": "On white, the accent is bronze. On the Night Band, the accent is rose. Never put the two side by side.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flag Lives in the Heart Rule",
+        "body": "Ukrainian blue `ua-blue` and yellow `ua-yellow` appear only inside the heart mark, split in half horizontally, as the brand's personal signature. They never become UI colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single Italic Rule",
+        "body": "The footer subtitle (`.footer-sub`) is the only italic text on the site. `em` is reset to upright everywhere else.",
+        "section": "typography"
+      },
+      {
+        "name": "The Serif Speaks, the Sans Explains Rule",
+        "body": "Anything emotional (headings, quotes, prices, menu links, FAQ questions) is serif. Anything functional (body, buttons, labels, forms) is sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Doesn't Float Rule",
+        "body": "Cards, tiles and panels never get a drop shadow. To separate something, use a hairline or a tonal band.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** show every photograph exactly as delivered: correct aspect ratio, `object-fit: cover`, with a Soft Paper placeholder while loading.",
+      "**Do** give each heading at most one bronze emphasised word (upright), and keep labels in bronze Tenor Sans caps.",
+      "**Do** separate content with 1 px hairlines and tonal bands instead of boxes and shadows.",
+      "**Do** switch the accent to rose inside the Night Band, and use white at stepped opacities for secondary text there.",
+      "**Do** keep corners square on every new component.",
+      "**Do** reuse the shared ease `cubic-bezier(0.22, 1, 0.36, 1)` with 0.3 s state changes and respect reduced motion."
+    ],
+    "donts": [
+      "**Don't** put filters, tints, gradients, zoom or text overlays on photos at rest. The hover veil + heart is the single allowed overlay, and only on hover or focus.",
+      "**Don't** use italics anywhere except the footer subtitle, and don't use two colours plus italic in one headline.",
+      "**Don't** use bronze or rose as a fill for buttons or large areas, or use pure black (#000) for text.",
+      "**Don't** introduce rounded cards, pill buttons, drop-shadowed panels or new accent hues.",
+      "**Don't** use the Ukrainian flag colours anywhere outside the heart mark.",
+      "**Don't** shrink labels into tiny ultra-tracked caps below 0.56 rem. That look was tried and rejected."
+    ]
+  }
+}
