@@ -10,9 +10,18 @@ photos:
   - /src/assets/cms/cities/benalmadena/photos/2.jpg
   - /src/assets/cms/cities/benalmadena/photos/3.jpg
 intro:
-  es: 'Benalmádena mezcla el glamour del puerto con un pueblo blanco en la colina. Perfecta para sesiones de vacaciones: mar, palmeras y calles andaluzas a quince minutos unas de otras.'
-  en: 'Benalmádena mixes marina glamour with an old white village on the hill. Perfect for vacation sessions: sea, palm trees and Andalusian streets within fifteen minutes of each other.'
-  uk: 'Бенальмадена поєднує глянець марини та старе біле селище на пагорбі. Ідеальна для відпусткових зйомок: море, пальми й андалуські вулички за пʼятнадцять хвилин одне від одного.'
+  es: >-
+    Benalmádena mezcla el glamour del puerto con un pueblo blanco en la colina.
+    Perfecta para sesiones de vacaciones: mar, palmeras y calles andaluzas a
+    quince minutos unas de otras.
+  en: >-
+    Benalmádena mixes marina glamour with an old white village on the hill.
+    Perfect for vacation sessions: sea, palm trees and Andalusian streets within
+    fifteen minutes of each other.
+  uk: >-
+    Бенальмадена поєднує глянець марини та старе біле селище на пагорбі.
+    Ідеальна для відпусткових зйомок: море, пальми й андалуські вулички за
+    пʼятнадцять хвилин одне від одного.
 spots:
   - name:
       es: Puerto Marina

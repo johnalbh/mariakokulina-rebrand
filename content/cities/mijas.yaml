@@ -10,9 +10,18 @@ photos:
   - /src/assets/cms/cities/mijas/photos/2.jpg
   - /src/assets/cms/cities/mijas/photos/3.jpg
 intro:
-  es: 'Mijas Pueblo es el pueblo blanco de las postales, pero yo busco sus rincones tranquilos: callejuelas floridas, miradores sobre el mar, la luz suave de montaña de la última tarde.'
-  en: 'Mijas Pueblo is the white village of postcards, but I look for its quiet corners: flowered side streets, viewpoints over the sea, soft mountain light in the late afternoon.'
-  uk: 'Міхас і є те саме біле селище з листівок. Але я шукаю його тихі куточки: квітучі провулки, оглядові майданчики над морем, мʼяке гірське світло пізнього вечора.'
+  es: >-
+    Mijas Pueblo es el pueblo blanco de las postales, pero yo busco sus rincones
+    tranquilos: callejuelas floridas, miradores sobre el mar, la luz suave de
+    montaña de la última tarde.
+  en: >-
+    Mijas Pueblo is the white village of postcards, but I look for its quiet
+    corners: flowered side streets, viewpoints over the sea, soft mountain light
+    in the late afternoon.
+  uk: >-
+    Міхас і є те саме біле селище з листівок. Але я шукаю його тихі куточки:
+    квітучі провулки, оглядові майданчики над морем, мʼяке гірське світло
+    пізнього вечора.
 spots:
   - name:
       es: Callejuelas de Mijas Pueblo

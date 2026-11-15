@@ -10,9 +10,20 @@ photos:
   - /src/assets/cms/cities/malaga/photos/2.jpg
   - /src/assets/cms/cities/malaga/photos/3.jpg
 intro:
-  es: 'Málaga es mi casa. Sé exactamente dónde cae su luz a cada hora: el casco antiguo color miel al atardecer, las playas tranquilas al amanecer, los jardines en primavera. Una sesión aquí se siente como un paseo por la ciudad, no como un posado.'
-  en: 'Málaga is home. I know exactly where its light falls at every hour: the honey-coloured old town at sunset, the quiet beaches at sunrise, the gardens in spring. Sessions here feel like a walk through the city, not a photoshoot.'
-  uk: 'Малага давно стала мені домом. Я точно знаю, де тут падає світло щогодини: медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні. Зйомка тут, як прогулянка містом, а не позування.'
+  es: >-
+    Málaga es mi casa. Sé exactamente dónde cae su luz a cada hora: el casco
+    antiguo color miel al atardecer, las playas tranquilas al amanecer, los
+    jardines en primavera. Una sesión aquí se siente como un paseo por la
+    ciudad, no como un posado.
+  en: >-
+    Málaga is home. I know exactly where its light falls at every hour: the
+    honey-coloured old town at sunset, the quiet beaches at sunrise, the gardens
+    in spring. Sessions here feel like a walk through the city, not a
+    photoshoot.
+  uk: >-
+    Малага давно стала мені домом. Я точно знаю, де тут падає світло щогодини:
+    медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні.
+    Зйомка тут, як прогулянка містом, а не позування.
 spots:
   - name:
       es: Centro histórico y Alcazaba
@@ -50,6 +61,13 @@ home:
     en: Málaga, my home
     uk: Малага, мій дім
   text:
-    es: El casco antiguo color miel al atardecer, las playas tranquilas al amanecer, los jardines en primavera. Sé exactamente dónde cae la luz a cada hora.
-    en: The honey-coloured old town at sunset, quiet beaches at sunrise, gardens in spring. I know exactly where the light falls at every hour.
-    uk: Медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні. Я точно знаю, де падає світло щогодини.
+    es: >-
+      El casco antiguo color miel al atardecer, las playas tranquilas al
+      amanecer, los jardines en primavera. Sé exactamente dónde cae la luz a
+      cada hora.
+    en: >-
+      The honey-coloured old town at sunset, quiet beaches at sunrise, gardens
+      in spring. I know exactly where the light falls at every hour.
+    uk: >-
+      Медове старе місто на заході сонця, тихі пляжі на світанку, сади навесні.
+      Я точно знаю, де падає світло щогодини.

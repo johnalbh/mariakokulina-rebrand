@@ -13,7 +13,9 @@ rating:
 items:
   - quote:
       es: '"No fue una sesión de fotos. Fue la mejor tarde familiar en Marbella."'
-      en: '"It didn''t feel like a photoshoot. It felt like the best family evening in Marbella."'
+      en: >-
+        "It didn't feel like a photoshoot. It felt like the best family evening
+        in Marbella."
       uk: «Це була не фотосесія. Це був найкращий сімейний вечір у Марбельї.»
     name:
       es: Anna K.
@@ -25,8 +27,12 @@ items:
       uk: Сім'я · Марбелья
   - quote:
       es: '"Reservamos desde el extranjero y todo fue perfecto en ruso e inglés."'
-      en: '"We booked from abroad and everything was smooth in Russian and English."'
-      uk: «Ми бронювали з іншої країни, все було дуже зручно українською та англійською.»
+      en: >-
+        "We booked from abroad and everything was smooth in Russian and
+        English."
+      uk: >-
+        «Ми бронювали з іншої країни, все було дуже зручно українською та
+        англійською.»
     name:
       es: Olga y Dmitri
       en: Olga & Dmitri
@@ -36,7 +42,9 @@ items:
       en: Couple · Malaga
       uk: Пара · Малага
   - quote:
-      es: '"Las fotos tienen un look editorial pero siguen siendo completamente naturales."'
+      es: >-
+        "Las fotos tienen un look editorial pero siguen siendo completamente
+        naturales."
       en: '"The photos look editorial but still completely natural."'
       uk: «Фото виглядають як editorial, але залишаються живими та справжніми.»
     name:

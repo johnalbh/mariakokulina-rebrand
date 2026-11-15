@@ -10,17 +10,30 @@ photos:
   - /src/assets/cms/cities/cadiz/photos/2.jpg
   - /src/assets/cms/cities/cadiz/photos/3.jpg
 intro:
-  es: 'La luz atlántica de Cádiz no se parece a ninguna otra: pueblos blancos, playas infinitas y un polvo dorado en el aire. De Vejer a Tarifa, merece cada kilómetro de viaje desde Málaga.'
-  en: 'The Atlantic light of Cádiz is unlike anywhere else: white villages, endless beaches and golden dust in the air. From Vejer to Tarifa, it is worth every kilometre of the road from Málaga.'
-  uk: 'Атлантичне світло Кадіса ні на що не схоже: білі села, нескінченні пляжі та золотий серпанок у повітрі. Від Вехера до Тарифи воно варте кожного кілометра дороги з Малаги.'
+  es: >-
+    La luz atlántica de Cádiz no se parece a ninguna otra: pueblos blancos,
+    playas infinitas y un polvo dorado en el aire. De Vejer a Tarifa, merece
+    cada kilómetro de viaje desde Málaga.
+  en: >-
+    The Atlantic light of Cádiz is unlike anywhere else: white villages, endless
+    beaches and golden dust in the air. From Vejer to Tarifa, it is worth every
+    kilometre of the road from Málaga.
+  uk: >-
+    Атлантичне світло Кадіса ні на що не схоже: білі села, нескінченні пляжі та
+    золотий серпанок у повітрі. Від Вехера до Тарифи воно варте кожного
+    кілометра дороги з Малаги.
 spots:
   - name:
       es: Vejer de la Frontera
       en: Vejer de la Frontera
       uk: Vejer de la Frontera
     blurb:
-      es: 'Uno de los pueblos blancos más bonitos de España: patios, azoteas y callejuelas.'
-      en: 'One of Spainʼs most beautiful white villages: patios, rooftops and winding lanes.'
+      es: >-
+        Uno de los pueblos blancos más bonitos de España: patios, azoteas y
+        callejuelas.
+      en: >-
+        One of Spainʼs most beautiful white villages: patios, rooftops and
+        winding lanes.
       uk: 'Одне з найкрасивіших білих сіл Іспанії: патіо, дахи та провулки.'
   - name:
       es: Tarifa y playa de Bolonia

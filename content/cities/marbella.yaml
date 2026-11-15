@@ -10,9 +10,18 @@ photos:
   - /src/assets/cms/cities/marbella/photos/2.jpg
   - /src/assets/cms/cities/marbella/photos/3.jpg
 intro:
-  es: Marbella es donde suceden la mayoría de mis bodas, de las plazas con naranjos del casco antiguo a las villas de la Milla de Oro. La fotografío en tonos film suaves y cálidos, lejos del cliché de postal.
-  en: Marbella is where most of my weddings happen, from the orange-tree squares of the old town to the villas of the Golden Mile. I photograph it in soft, warm film tones, far from the postcard clichés.
-  uk: 'У Марбельї відбувається більшість моїх весіль: від апельсинових площ старого міста до вілл Золотої милі. Я знімаю її в мʼяких теплих плівкових тонах, далеко від листівкових кліше.'
+  es: >-
+    Marbella es donde suceden la mayoría de mis bodas, de las plazas con
+    naranjos del casco antiguo a las villas de la Milla de Oro. La fotografío en
+    tonos film suaves y cálidos, lejos del cliché de postal.
+  en: >-
+    Marbella is where most of my weddings happen, from the orange-tree squares
+    of the old town to the villas of the Golden Mile. I photograph it in soft,
+    warm film tones, far from the postcard clichés.
+  uk: >-
+    У Марбельї відбувається більшість моїх весіль: від апельсинових площ старого
+    міста до вілл Золотої милі. Я знімаю її в мʼяких теплих плівкових тонах,
+    далеко від листівкових кліше.
 spots:
   - name:
       es: Casco antiguo y Plaza de los Naranjos
@@ -50,6 +59,12 @@ home:
     en: Marbella, the Golden Mile
     uk: Марбелья, Золота миля
   text:
-    es: De las plazas con naranjos del casco antiguo a las villas de la Milla de Oro, lejos del cliché de postal.
-    en: From the orange-tree squares of the old town to the villas of the Golden Mile, far from the postcard clichés.
-    uk: Від апельсинових площ старого міста до вілл Золотої милі, далеко від листівкових кліше.
+    es: >-
+      De las plazas con naranjos del casco antiguo a las villas de la Milla de
+      Oro, lejos del cliché de postal.
+    en: >-
+      From the orange-tree squares of the old town to the villas of the Golden
+      Mile, far from the postcard clichés.
+    uk: >-
+      Від апельсинових площ старого міста до вілл Золотої милі, далеко від
+      листівкових кліше.

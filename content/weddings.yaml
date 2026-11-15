@@ -5,9 +5,15 @@ seo:
       en: Wedding photographer · Costa del Sol & worldwide | Maria Kokulina
       uk: Весільний фотограф · Коста-дель-Соль | Марія Кокуліна
     description:
-      es: Bodas y destino en Málaga, Marbella y el mundo. Colecciones, proceso y disponibilidad. Editorial, luz natural, en 4 idiomas.
-      en: Weddings & destination in Málaga, Marbella & worldwide. Collections, process & availability. Editorial, natural light, in 4 languages.
-      uk: Весілля та destination у Малазі, Марбельї та світі. Колекції, процес і доступність.
+      es: >-
+        Bodas y destino en Málaga, Marbella y el mundo. Colecciones, proceso y
+        disponibilidad. Editorial, luz natural, en 4 idiomas.
+      en: >-
+        Weddings & destination in Málaga, Marbella & worldwide. Collections,
+        process & availability. Editorial, natural light, in 4 languages.
+      uk: >-
+        Весілля та destination у Малазі, Марбельї та світі. Колекції, процес і
+        доступність.
   image: /src/assets/cms/weddings/seo/image.jpg
 heroImages:
   - /src/assets/cms/weddings/heroImages/0.jpg
@@ -32,9 +38,15 @@ hero:
       Ваше *весілля*,
       збережене красиво
   text:
-    es: Cobertura editorial de día completo en la Costa del Sol y el mundo, luz natural, tonos film cálidos, en cuatro idiomas.
-    en: Full-day editorial coverage on the Costa del Sol & worldwide, natural light, warm film tones, in four languages.
-    uk: Editorial-зйомка весь день на Коста-дель-Соль і по світу, природне світло, теплі плівкові тони, чотирма мовами.
+    es: >-
+      Cobertura editorial de día completo en la Costa del Sol y el mundo, luz
+      natural, tonos film cálidos, en cuatro idiomas.
+    en: >-
+      Full-day editorial coverage on the Costa del Sol & worldwide, natural
+      light, warm film tones, in four languages.
+    uk: >-
+      Editorial-зйомка весь день на Коста-дель-Соль і по світу, природне світло,
+      теплі плівкові тони, чотирма мовами.
   ctaPrimary:
     es: Consultar disponibilidad
     en: Check availability
@@ -53,9 +65,15 @@ collections:
     en: Clear collections, no surprises
     uk: Зрозумілі колекції, без сюрпризів
   text:
-    es: Todo lo incluido está a la vista. Álbumes, horas extra y vídeo como add-ons. Pídeme presupuesto para tu fecha.
-    en: Everything included is listed. Albums, extra hours and films are available as add-ons. Ask me for a quote for your date.
-    uk: Усе включене на виду. Альбоми, дод. години та відео доступні як опції. Запитайте розрахунок на вашу дату.
+    es: >-
+      Todo lo incluido está a la vista. Álbumes, horas extra y vídeo como
+      add-ons. Pídeme presupuesto para tu fecha.
+    en: >-
+      Everything included is listed. Albums, extra hours and films are available
+      as add-ons. Ask me for a quote for your date.
+    uk: >-
+      Усе включене на виду. Альбоми, дод. години та відео доступні як опції.
+      Запитайте розрахунок на вашу дату.
   badge:
     es: Más elegida
     en: Most chosen
@@ -187,9 +205,16 @@ destination:
     en: Iʼll meet you anywhere
     uk: Приїду будь-куди
   text:
-    es: Con base en la Costa del Sol, fotografío bodas por España, Europa y el mundo. Sin traductor, sin distancia, alguien que te entiende.
-    en: Based on the Costa del Sol, photographing weddings across Spain, Europe and worldwide. No translator, no distance, just someone who understands you.
-    uk: База на Коста-дель-Соль, знімаю весілля по Іспанії, Європі та світу. Без перекладача, без відстаней.
+    es: >-
+      Con base en la Costa del Sol, fotografío bodas por España, Europa y el
+      mundo. Sin traductor, sin distancia, alguien que te entiende.
+    en: >-
+      Based on the Costa del Sol, photographing weddings across Spain, Europe
+      and worldwide. No translator, no distance, just someone who understands
+      you.
+    uk: >-
+      База на Коста-дель-Соль, знімаю весілля по Іспанії, Європі та світу. Без
+      перекладача, без відстаней.
   points:
     - title:
         es: Cuatro idiomas
@@ -204,9 +229,15 @@ destination:
         en: Anywhere it matters
         uk: Будь-де, де важливо
       text:
-        es: De Cádiz y Tarifa a las islas y toda Europa. Y si es una historia muy especial, el mundo entero.
-        en: From Cádiz and Tarifa to the islands and all of Europe. And for a truly special story, anywhere in the world.
-        uk: Від Кадіса й Тарифи до островів і всієї Європи. А заради особливої історії і весь світ.
+        es: >-
+          De Cádiz y Tarifa a las islas y toda Europa. Y si es una historia muy
+          especial, el mundo entero.
+        en: >-
+          From Cádiz and Tarifa to the islands and all of Europe. And for a
+          truly special story, anywhere in the world.
+        uk: >-
+          Від Кадіса й Тарифи до островів і всієї Європи. А заради особливої
+          історії і весь світ.
     - title:
         es: Logística resuelta
         en: Travel handled
@@ -230,8 +261,12 @@ process:
         en: Consultation
         uk: Знайомство
       body:
-        es: Hablamos, por vídeo o WhatsApp, en tu idioma, sobre tu día y lo que te importa.
-        en: We talk, by video or WhatsApp, in your language, about your day and what matters to you.
+        es: >-
+          Hablamos, por vídeo o WhatsApp, en tu idioma, sobre tu día y lo que te
+          importa.
+        en: >-
+          We talk, by video or WhatsApp, in your language, about your day and
+          what matters to you.
         uk: Спілкуємось, відео або WhatsApp, вашою мовою, про ваш день.
     - title:
         es: Reserva
@@ -280,56 +315,104 @@ faq:
         en: Which language will you speak with us and our guests?
         uk: Якою мовою ви розмовлятимете з нами та гостями?
       a:
-        es: En el vuestro. Trabajo directamente en español, inglés, ruso y ucraniano, planificación, el día de la boda y la entrega, sin traductores.
-        en: Yours. I work directly in English, Spanish, Russian and Ukrainian, planning, the wedding day and delivery, with no translator in between.
-        uk: Вашою. Працюю напряму українською, англійською, іспанською та російською, планування, день весілля та передача фото, без перекладачів.
+        es: >-
+          En el vuestro. Trabajo directamente en español, inglés, ruso y
+          ucraniano, planificación, el día de la boda y la entrega, sin
+          traductores.
+        en: >-
+          Yours. I work directly in English, Spanish, Russian and Ukrainian,
+          planning, the wedding day and delivery, with no translator in between.
+        uk: >-
+          Вашою. Працюю напряму українською, англійською, іспанською та
+          російською, планування, день весілля та передача фото, без
+          перекладачів.
     - q:
         es: ¿Con cuánta antelación deberíamos reservar?
         en: How far in advance should we book?
         uk: За скільки часу краще бронювати?
       a:
-        es: 'Lo ideal es 9-12 meses antes: los sábados de mayo, junio, septiembre y octubre son los primeros en reservarse. Si tu fecha está más cerca, escríbeme igualmente: a veces queda algún hueco.'
-        en: 'Ideally 9-12 months ahead: Saturdays in May, June, September and October go first. If your date is closer, write to me anyway: sometimes a date is still free.'
-        uk: 'Ідеально за 9-12 місяців: суботи травня, червня, вересня та жовтня розбирають першими. Якщо ваша дата ближче, все одно напишіть: іноді дати ще вільні.'
+        es: >-
+          Lo ideal es 9-12 meses antes: los sábados de mayo, junio, septiembre y
+          octubre son los primeros en reservarse. Si tu fecha está más cerca,
+          escríbeme igualmente: a veces queda algún hueco.
+        en: >-
+          Ideally 9-12 months ahead: Saturdays in May, June, September and
+          October go first. If your date is closer, write to me anyway:
+          sometimes a date is still free.
+        uk: >-
+          Ідеально за 9-12 місяців: суботи травня, червня, вересня та жовтня
+          розбирають першими. Якщо ваша дата ближче, все одно напишіть: іноді
+          дати ще вільні.
     - q:
         es: ¿Cuándo recibimos las fotos?
         en: When do we get our photos?
         uk: Коли ми отримаємо фото?
       a:
         es: Un adelanto en 48 horas, y tu galería completa editada en 4–6 semanas.
-        en: A sneak peek within 48 hours, and your full edited gallery in 4–6 weeks.
+        en: >-
+          A sneak peek within 48 hours, and your full edited gallery in 4–6
+          weeks.
         uk: Превʼю протягом 48 годин, повна галерея за 4–6 тижнів.
     - q:
         es: ¿Viajas? ¿Y los gastos?
         en: Do you travel? What about costs?
         uk: Ви виїжджаєте? Які витрати?
       a:
-        es: 'Sí: toda Andalucía (Cádiz y Tarifa incluidas), España y el mundo. El desplazamiento por la Costa del Sol está incluido; Cádiz y destinos más lejanos suman un pequeño suplemento de viaje transparente, acordado de antemano. Y si es una historia muy especial, vuelo a Europa o donde haga falta.'
-        en: 'Yes: all of Andalucía (Cádiz and Tarifa included), Spain and worldwide. Travel within the Costa del Sol is included; Cádiz and further destinations add a small, transparent travel supplement agreed upfront. And for a truly special story I will fly anywhere in Europe or the world.'
-        uk: 'Так: уся Андалусія (включно з Кадісом і Тарифою), Іспанія та світ. Поїздки по Коста-дель-Соль включені; Кадіс і дальші напрямки додають невелику прозору доплату за дорогу, узгоджену заздалегідь. А заради особливої історії прилечу в будь-яку точку Європи та світу.'
+        es: >-
+          Sí: toda Andalucía (Cádiz y Tarifa incluidas), España y el mundo. El
+          desplazamiento por la Costa del Sol está incluido; Cádiz y destinos
+          más lejanos suman un pequeño suplemento de viaje transparente,
+          acordado de antemano. Y si es una historia muy especial, vuelo a
+          Europa o donde haga falta.
+        en: >-
+          Yes: all of Andalucía (Cádiz and Tarifa included), Spain and
+          worldwide. Travel within the Costa del Sol is included; Cádiz and
+          further destinations add a small, transparent travel supplement agreed
+          upfront. And for a truly special story I will fly anywhere in Europe
+          or the world.
+        uk: >-
+          Так: уся Андалусія (включно з Кадісом і Тарифою), Іспанія та світ.
+          Поїздки по Коста-дель-Соль включені; Кадіс і дальші напрямки додають
+          невелику прозору доплату за дорогу, узгоджену заздалегідь. А заради
+          особливої історії прилечу в будь-яку точку Європи та світу.
     - q:
         es: ¿Cómo se reserva? ¿Hay señal?
         en: How do we book? Is there a deposit?
         uk: Як забронювати? Чи потрібна передоплата?
       a:
-        es: Una señal del 30% y un contrato sencillo aseguran tu fecha; el resto antes del evento.
-        en: A 30% deposit and a simple contract secure your date; the balance is due before the event.
+        es: >-
+          Una señal del 30% y un contrato sencillo aseguran tu fecha; el resto
+          antes del evento.
+        en: >-
+          A 30% deposit and a simple contract secure your date; the balance is
+          due before the event.
         uk: Передоплата 30% і простий договір закріплюють дату; решта, до події.
     - q:
         es: ¿De quién son las fotos? ¿Podemos imprimir y compartir?
         en: Who owns the photos? Can we print and share?
         uk: Кому належать фото? Чи можна друкувати й ділитися?
       a:
-        es: Recibes plenos derechos de uso personal, imprime, comparte y guárdalas para siempre. Conservo el derecho de mostrar imágenes seleccionadas en mi portafolio.
-        en: You receive full personal usage rights, print, share and keep them forever. I retain the right to show selected images in my portfolio.
-        uk: Ви отримуєте повні права на особисте використання. За мною залишається право показати окремі кадри в портфоліо.
+        es: >-
+          Recibes plenos derechos de uso personal, imprime, comparte y guárdalas
+          para siempre. Conservo el derecho de mostrar imágenes seleccionadas en
+          mi portafolio.
+        en: >-
+          You receive full personal usage rights, print, share and keep them
+          forever. I retain the right to show selected images in my portfolio.
+        uk: >-
+          Ви отримуєте повні права на особисте використання. За мною залишається
+          право показати окремі кадри в портфоліо.
     - q:
         es: ¿Y si llueve?
         en: What if it rains?
         uk: А якщо дощ?
       a:
-        es: La lluvia da algunas de las fotos más bonitas y emotivas. Nos adaptamos con lugares cubiertos y un plan B.
-        en: Rain makes some of the most beautiful, emotional photos. We adapt with covered spots and a plan B.
+        es: >-
+          La lluvia da algunas de las fotos más bonitas y emotivas. Nos
+          adaptamos con lugares cubiertos y un plan B.
+        en: >-
+          Rain makes some of the most beautiful, emotional photos. We adapt with
+          covered spots and a plan B.
         uk: 'Дощ дарує одні з найкрасивіших кадрів. Адаптуємось: укриття та план Б.'
     - q:
         es: ¿Trabajas con segundo fotógrafo?
@@ -349,6 +432,12 @@ reserve:
     en: Reserve your date
     uk: Забронюйте дату
   scarcity:
-    es: Acepto un número limitado de bodas al año, para dedicarle a cada una el tiempo que merece.
-    en: I take on a limited number of weddings each year, so every couple gets the time they deserve.
-    uk: Я беру обмежену кількість весіль на рік, щоб кожна пара отримала стільки уваги, скільки заслуговує.
+    es: >-
+      Acepto un número limitado de bodas al año, para dedicarle a cada una el
+      tiempo que merece.
+    en: >-
+      I take on a limited number of weddings each year, so every couple gets the
+      time they deserve.
+    uk: >-
+      Я беру обмежену кількість весіль на рік, щоб кожна пара отримала стільки
+      уваги, скільки заслуговує.

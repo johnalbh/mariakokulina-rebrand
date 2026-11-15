@@ -1,8 +1,14 @@
 whatsapp: '34600459242'
 whatsappMessage:
-  es: ¡Hola Maria! Me gustaría reservar una sesión de fotos en Costa del Sol. ¿Podrías compartir las fechas disponibles?
-  en: Hi Maria! I would like to book a photoshoot in Costa del Sol. Could you share available dates?
-  uk: Привіт, Маріє! Хочу забронювати фотосесію на Коста-дель-Соль. Підкажіть, будь ласка, вільні дати.
+  es: >-
+    ¡Hola Maria! Me gustaría reservar una sesión de fotos en Costa del Sol.
+    ¿Podrías compartir las fechas disponibles?
+  en: >-
+    Hi Maria! I would like to book a photoshoot in Costa del Sol. Could you
+    share available dates?
+  uk: >-
+    Привіт, Маріє! Хочу забронювати фотосесію на Коста-дель-Соль. Підкажіть,
+    будь ласка, вільні дати.
 instagram: https://www.instagram.com/mariakokulina/
 instagramHandle: '@mariakokulina'
 footerTagline:

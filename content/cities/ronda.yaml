@@ -10,9 +10,18 @@ photos:
   - /src/assets/cms/cities/ronda/photos/2.jpg
   - /src/assets/cms/cities/ronda/photos/3.jpg
 intro:
-  es: 'Ronda es puro romance de boda de destino: una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Merece el viaje desde la costa, yo planifico el timing para que la luz haga el resto.'
-  en: 'Ronda is pure destination-wedding romance: a city on a cliff, the Puente Nuevo at first light, vineyards and haciendas all around. Worth the trip from the coast, I plan the timing so the light does the rest.'
-  uk: 'Ронда втілює романтику destination-весілля: місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Варте поїздки з узбережжя, я планую таймінг, а світло робить решту.'
+  es: >-
+    Ronda es puro romance de boda de destino: una ciudad sobre el tajo, el
+    Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Merece el
+    viaje desde la costa, yo planifico el timing para que la luz haga el resto.
+  en: >-
+    Ronda is pure destination-wedding romance: a city on a cliff, the Puente
+    Nuevo at first light, vineyards and haciendas all around. Worth the trip
+    from the coast, I plan the timing so the light does the rest.
+  uk: >-
+    Ронда втілює романтику destination-весілля: місто над урвищем, міст
+    Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Варте поїздки
+    з узбережжя, я планую таймінг, а світло робить решту.
 spots:
   - name:
       es: Puente Nuevo y el Tajo
@@ -50,6 +59,12 @@ home:
     en: Ronda, on the cliff
     uk: Ронда, над урвищем
   text:
-    es: Una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y haciendas alrededor. Planifico el timing para que la luz haga el resto.
-    en: A city on a cliff, the Puente Nuevo at first light, vineyards and haciendas all around. I plan the timing so the light does the rest.
-    uk: Місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й асьєнди навколо. Я планую таймінг, а світло робить решту.
+    es: >-
+      Una ciudad sobre el tajo, el Puente Nuevo con la primera luz, viñedos y
+      haciendas alrededor. Planifico el timing para que la luz haga el resto.
+    en: >-
+      A city on a cliff, the Puente Nuevo at first light, vineyards and
+      haciendas all around. I plan the timing so the light does the rest.
+    uk: >-
+      Місто над урвищем, міст Пуенте-Нуево в першому світлі, виноградники й
+      асьєнди навколо. Я планую таймінг, а світло робить решту.

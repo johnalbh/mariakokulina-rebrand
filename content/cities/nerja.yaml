@@ -10,9 +10,18 @@ photos:
   - /src/assets/cms/cities/nerja/photos/2.jpg
   - /src/assets/cms/cities/nerja/photos/3.jpg
 intro:
-  es: Nerja es la costa más dramática de la Costa del Sol, acantilados, calas escondidas y el Balcón de Europa sobre el mar. Mi lugar favorito para elopements y sesiones de pareja al amanecer.
-  en: Nerja is the most dramatic coastline of the Costa del Sol, cliffs, hidden coves and the Balcón de Europa above the sea. My favourite place for elopements and sunrise couple sessions.
-  uk: 'Нерха славиться найдраматичнішим узбережжям Коста-дель-Соль: скелі, приховані бухти й Балкон Європи над морем. Моє улюблене місце для елопментів і парних зйомок на світанку.'
+  es: >-
+    Nerja es la costa más dramática de la Costa del Sol, acantilados, calas
+    escondidas y el Balcón de Europa sobre el mar. Mi lugar favorito para
+    elopements y sesiones de pareja al amanecer.
+  en: >-
+    Nerja is the most dramatic coastline of the Costa del Sol, cliffs, hidden
+    coves and the Balcón de Europa above the sea. My favourite place for
+    elopements and sunrise couple sessions.
+  uk: >-
+    Нерха славиться найдраматичнішим узбережжям Коста-дель-Соль: скелі,
+    приховані бухти й Балкон Європи над морем. Моє улюблене місце для елопментів
+    і парних зйомок на світанку.
 spots:
   - name:
       es: Balcón de Europa
