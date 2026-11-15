@@ -2,8 +2,10 @@
 // y las fotos que se están subiendo (con su miniatura) al final.
 import type { AlbumPhoto } from '../../../lib/albums/types';
 import Sortable, { noDrag, type DragProps } from './Sortable';
+import type { UploadState } from './upload';
 
-export interface PendingPhoto { key: string; name: string; preview: string; state: 'waiting' | 'uploading' | 'done' | 'error' }
+/** Foto en cola o subiéndose (`preview` vacío si el navegador no sabe mostrarla, p. ej. HEIC). */
+export interface PendingPhoto { key: string; name: string; preview: string; state: UploadState }
 
 interface Props {
   photos: AlbumPhoto[];
@@ -16,9 +18,10 @@ interface Props {
   onRemove(id: string): void;
 }
 
-const PENDING_LABEL: Record<PendingPhoto['state'], string> = { waiting: 'En cola', uploading: 'Subiendo…', done: 'Lista', error: 'Error' };
+const PENDING_LABEL: Record<UploadState, string> = { waiting: 'En cola', uploading: 'Subiendo…', done: 'Lista', error: 'Error' };
 
 export default function PhotoGrid({ photos, coverId, pending, disabled, onMove, onCover, onFirst, onRemove }: Props) {
+  // Sin portada elegida, la web usa la primera foto.
   const coverOf = coverId ?? photos[0]?.id;
 
   const tile = (p: AlbumPhoto, i: number, drag?: DragProps) => {

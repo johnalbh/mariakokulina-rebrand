@@ -1,7 +1,8 @@
 // Subida de una foto a un álbum: redimensiona (1600 px grande + 960 px intermedio + 480 px miniatura), guarda y devuelve la foto.
 import type { APIRoute } from 'astro';
-import sharp from 'sharp';
-import { verify, bearer } from '../../../lib/albums/auth';
+import { isAdmin } from '../../../lib/albums/auth';
+import { readOnly, serverError, unauthorized } from '../../../lib/albums/api';
+import { newPhotoId, resizePhoto } from '../../../lib/albums/images';
 import { storePhoto, canWrite } from '../../../lib/albums/store';
 import { slugify } from '../../../lib/albums/types';
 import { json } from '../../../lib/http';
@@ -9,22 +10,17 @@ import { json } from '../../../lib/http';
 export const prerender = false;
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!verify(bearer(request))) return json({ error: 'No autorizado' }, 401);
-  if (!canWrite()) return json({ error: 'Almacén de solo lectura: configura Supabase.' }, 503);
+  if (!isAdmin(request)) return unauthorized();
+  if (!canWrite()) return readOnly();
   try {
-    const form = await request.formData();
-    const file = form.get('file');
-    const albumSlug = slugify(String(form.get('albumSlug') ?? 'album'));
+    const form = await request.formData().catch(() => null);
+    const file = form?.get('file');
     if (!(file instanceof File)) return json({ error: 'Falta el archivo' }, 400);
-    const input = Buffer.from(await file.arrayBuffer());
-    const id = crypto.randomUUID().slice(0, 8);
-    const base = sharp(input).rotate();
-    const large = await base.clone().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true, progressive: true }).toBuffer({ resolveWithObject: true });
-    const mid = await base.clone().resize({ width: 960, height: 960, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80, mozjpeg: true, progressive: true }).toBuffer();
-    const thumb = await base.clone().resize({ width: 480, height: 480, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 74, mozjpeg: true }).toBuffer();
-    const photo = await storePhoto(albumSlug, id, large.data, thumb, large.info.width, large.info.height, mid);
+    const albumSlug = slugify(String(form?.get('albumSlug') ?? ''));
+    const versions = await resizePhoto(Buffer.from(await file.arrayBuffer()));
+    const photo = await storePhoto({ albumSlug, id: newPhotoId(), ...versions });
     return json({ photo });
   } catch (e) {
-    return json({ error: (e as Error).message }, 500);
+    return serverError(e);
   }
 };

@@ -1,23 +1,24 @@
-// Lista pública de álbumes publicados (la rejilla de la home la pide al cargar).
+// Lista pública de álbumes publicados (la rejilla de la home la pide al cargar, ver src/scripts/home.ts).
 import type { APIRoute } from 'astro';
+import type { Lang } from '../../i18n';
+import { errorMessage, requestLang } from '../../lib/albums/api';
 import { publishedAlbums } from '../../lib/albums/store';
-import { cover, localized } from '../../lib/albums/types';
-import { isLang, DEFAULT_LANG } from '../../i18n';
+import { albumTile, localized, type Album } from '../../lib/albums/types';
 import { json, CDN_SHORT_CACHE } from '../../lib/http';
 
 export const prerender = false;
 
+const summary = (a: Album, lang: Lang) => {
+  const { slug, title, loc, count, src, mid, thumb, w, h } = albumTile(a, lang);
+  return { slug, title, category: a.category, location: loc, date: localized(a, lang).date, count, cover: { src, mid, thumb, w, h } };
+};
+
 export const GET: APIRoute = async ({ url }) => {
-  const param = url.searchParams.get('lang');
-  const lang = isLang(param) ? param : DEFAULT_LANG;
+  const lang = requestLang(url);
   try {
-    const albums = (await publishedAlbums()).map((a) => {
-      const c = cover(a)!;
-      const l = localized(a, lang);
-      return { slug: a.slug, title: l.title, category: a.category, location: l.location, date: l.date, count: a.photos.length, cover: { src: c.src, mid: c.mid, thumb: c.thumb, w: c.w, h: c.h } };
-    });
+    const albums = (await publishedAlbums()).map((a) => summary(a, lang));
     return json({ albums }, 200, CDN_SHORT_CACHE);
   } catch (e) {
-    return json({ albums: [], error: (e as Error).message }, 500);
+    return json({ albums: [], error: errorMessage(e) }, 500);
   }
 };

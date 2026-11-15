@@ -3,6 +3,13 @@ import type { Lang } from '../../i18n';
 
 export type AlbumCategory = 'wedding' | 'couple' | 'family' | 'portrait' | 'commercial';
 
+export const CATEGORIES: AlbumCategory[] = ['wedding', 'couple', 'family', 'portrait', 'commercial'];
+
+export const isCategory = (value: unknown): value is AlbumCategory => CATEGORIES.includes(value as AlbumCategory);
+
+/** Lado mayor (px) de cada versión de una foto: grande (visor) · intermedia (rejillas 2×) · miniatura. */
+export const PHOTO_SIZES = { large: 1600, mid: 960, thumb: 480 } as const;
+
 export interface AlbumPhoto {
   id: string;
   /** Imagen grande (≈1600 px lado mayor). */
@@ -15,6 +22,9 @@ export interface AlbumPhoto {
   h: number;
   alt?: string;
 }
+
+/** Idiomas con traducción opcional: el español es el de los campos base. */
+export type TranslatedLang = Exclude<Lang, 'es'>;
 
 /** Traducciones opcionales del álbum. Los campos base (title/location/date) son el idioma principal (ES). */
 export interface AlbumI18n { title?: string; location?: string; date?: string }
@@ -33,7 +43,7 @@ export interface Album {
   sort: number;
   photos: AlbumPhoto[];
   /** { en: {...}, uk: {...} } — lo que falte cae al campo base. */
-  i18n?: Partial<Record<'en' | 'uk', AlbumI18n>>;
+  i18n?: Partial<Record<TranslatedLang, AlbumI18n>>;
   /** Título y descripción propios para Google por idioma (vacío = texto automático). Ver src/lib/seo/album.ts. */
   seo?: { title?: Partial<Record<Lang, string>>; description?: Partial<Record<Lang, string>> };
   updatedAt: string;
@@ -42,7 +52,8 @@ export interface Album {
 /** Título, lugar y fecha del álbum en el idioma pedido (con reserva al idioma base). */
 export const localized = (a: Album, lang: Lang) => {
   const t = lang === 'es' ? undefined : a.i18n?.[lang];
-  return { title: t?.title?.trim() || a.title, location: t?.location?.trim() || a.location, date: t?.date?.trim() || a.date };
+  const pick = (key: keyof AlbumI18n) => t?.[key]?.trim() || a[key];
+  return { title: pick('title'), location: pick('location'), date: pick('date') };
 };
 
 /** Texto alternativo de una foto: título y lugar del álbum en el idioma de la página + número.
@@ -52,14 +63,47 @@ export const photoAlt = (a: Album, lang: Lang, index: number) => {
   return `${[l.title, l.location].filter(Boolean).join(', ')} (${index + 1}/${a.photos.length})`;
 };
 
-export const CATEGORIES: AlbumCategory[] = ['wedding', 'couple', 'family', 'portrait', 'commercial'];
+/** Publicado y con al menos una foto: lo único que se ve en la web. */
+export const isLive = (a: Pick<Album, 'published' | 'photos'>) => a.published && a.photos.length > 0;
 
-export const cover = (a: Album): AlbumPhoto | undefined =>
+export const cover = (a: Pick<Album, 'photos' | 'coverId'>): AlbumPhoto | undefined =>
   a.photos.find((p) => p.id === a.coverId) ?? a.photos[0];
 
 /** srcset de una foto de álbum (miniatura 480 · intermedia 960 · grande 1600). */
 export const photoSrcset = (p: Pick<AlbumPhoto, 'thumb' | 'mid' | 'src'>) =>
-  [`${p.thumb} 480w`, p.mid ? `${p.mid} 960w` : null, `${p.src} 1600w`].filter(Boolean).join(', ');
+  [`${p.thumb} ${PHOTO_SIZES.thumb}w`, p.mid ? `${p.mid} ${PHOTO_SIZES.mid}w` : null, `${p.src} ${PHOTO_SIZES.large}w`]
+    .filter(Boolean)
+    .join(', ');
 
-export const slugify = (s: string) =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'album';
+/** Cuadro de un álbum en las rejillas del portafolio (src/components/album/AlbumCard.astro). */
+export interface AlbumTile {
+  slug: string; title: string; cat: string; loc: string; count: number;
+  thumb: string; mid?: string; src: string; w: number; h: number;
+}
+
+/** Cuadro de un álbum publicado (con fotos) en el idioma de la página. */
+export function albumTile(a: Album, lang: Lang): AlbumTile {
+  const c = cover(a);
+  if (!c) throw new Error(`El álbum «${a.slug}» no tiene fotos`);
+  const l = localized(a, lang);
+  return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h };
+}
+
+const SLUG_MAX_LENGTH = 60;
+/** Lo que queda si el título no tiene letras latinas (p. ej. solo cirílico). */
+const SLUG_FALLBACK = 'album';
+
+/** Minúsculas sin acentos, con un guion en lugar de cada tramo de otros caracteres. */
+const slugChars = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // marcas de acento que deja NFD
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-');
+
+/** Dirección web del álbum: minúsculas sin acentos y guiones («Boda en Málaga» → «boda-en-malaga»). */
+export const slugify = (s: string) => slugChars(s).replace(/^-+|-+$/g, '').slice(0, SLUG_MAX_LENGTH) || SLUG_FALLBACK;
+
+/** La dirección mientras se escribe en el panel: deja el guion final (para poder escribir «mi-album»)
+ *  y el campo vacío (= se crea del nombre). Al guardar, el servidor la pasa por slugify(). */
+export const slugDraft = (s: string) => slugChars(s).replace(/^-+/, '').slice(0, SLUG_MAX_LENGTH);

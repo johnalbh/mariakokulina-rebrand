@@ -1,11 +1,10 @@
 // Lista de álbumes = orden del portafolio en la web. Arrastrar para ordenar (se guarda solo),
 // crear un álbum nuevo con su nombre y categoría, abrir o eliminar.
-import { useState } from 'react';
-import { CATEGORIES, cover, type Album, type AlbumCategory } from '../../../lib/albums/types';
+import { useState, type FormEvent } from 'react';
+import { CATEGORIES, cover, isLive, type Album, type AlbumCategory } from '../../../lib/albums/types';
+import { CAT_ES, plural } from './helpers';
 import Sortable, { noDrag, type DragProps } from './Sortable';
 import { Field } from './ui';
-
-export const CAT_ES: Record<AlbumCategory, string> = { wedding: 'Bodas', couple: 'Parejas', family: 'Familia', portrait: 'Retratos', commercial: 'Comercial' };
 
 interface Props {
   loaded: boolean;
@@ -23,9 +22,9 @@ export default function AlbumList({ loaded, albums, canWrite, busy, onOpen, onMo
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<AlbumCategory>('wedding');
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
-  const published = albums.filter((a) => a.published && a.photos.length).length;
+  const published = albums.filter(isLive).length;
 
-  const create = async (e: React.FormEvent) => {
+  const create = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
     await onCreate(title.trim(), category);
@@ -34,7 +33,7 @@ export default function AlbumList({ loaded, albums, canWrite, busy, onOpen, onMo
 
   const row = (a: Album, i: number, drag?: DragProps) => {
     const c = cover(a);
-    const live = a.published && a.photos.length > 0;
+    const live = isLive(a);
     const cls = `adm-item${drag?.isDragging ? ' is-ghost' : ''}${drag ? '' : ' is-overlay'}`;
     const body = (
       <>
@@ -45,7 +44,7 @@ export default function AlbumList({ loaded, albums, canWrite, busy, onOpen, onMo
         </button>
         <div className="adm-item-body">
           <button type="button" className="adm-item-title" onClick={() => onOpen(a)} {...noDrag}>{a.title}</button>
-          <span className="adm-muted">{CAT_ES[a.category]} · {a.location || 'sin lugar'} · {a.photos.length} foto{a.photos.length === 1 ? '' : 's'}</span>
+          <span className="adm-muted">{CAT_ES[a.category]} · {a.location || 'sin lugar'} · {a.photos.length} foto{plural(a.photos.length)}</span>
           <span className={`adm-pill${live ? ' is-live' : ''}`}>{live ? '● En la web' : a.published ? '○ Sin fotos todavía' : '○ Borrador (oculto)'}</span>
         </div>
         {drag && (

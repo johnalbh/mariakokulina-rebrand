@@ -1,17 +1,14 @@
 ---
 // Cuadro de un álbum en el portafolio: portada cuadrada + nº de fotos + título, categoría y lugar.
 // La home tiene además un <template> de este mismo cuadro que src/scripts/home.ts rellena con
-// los álbumes recién publicados (ver tileFromApi en ese archivo).
+// los álbumes recién publicados (ver tileFromApi en ese archivo). Los datos salen de albumTile().
 import HeartMark from '../ui/HeartMark.astro';
 import Icon from '../ui/Icon.astro';
 import { strings } from '../../i18n/strings';
-import { photoSrcset } from '../../lib/albums/types';
+import { photoSrcset, type AlbumTile } from '../../lib/albums/types';
 import type { Lang } from '../../i18n';
 
-export interface AlbumTile {
-  slug: string; title: string; cat: string; loc: string; count: number;
-  thumb: string; mid?: string; src: string; w: number; h: number;
-}
+export type { AlbumTile };
 interface Props {
   tile: AlbumTile;
   lang: Lang;
@@ -21,6 +18,7 @@ interface Props {
 }
 const { tile, lang, full = false, hidden = false } = Astro.props;
 const s = strings(lang);
+const category = s.categories[tile.cat as keyof typeof s.categories];
 ---
 <a class="pf-item" href={`/${lang}/portafolio/${tile.slug}`} data-cat={full ? tile.cat : undefined} data-slug={full ? tile.slug : undefined} data-count={full ? tile.count : undefined} hidden={hidden}>
   <span class="pf-item-photo">
@@ -30,7 +28,7 @@ const s = strings(lang);
   </span>
   <span class="pf-item-cap">
     <b data-slot="title">{tile.title}</b>
-    <span data-slot="meta">{s.categories[tile.cat as keyof typeof s.categories]} · {tile.loc}</span>
+    <span data-slot="meta">{category} · {tile.loc}</span>
     {full && <span class="pf-item-link">{s.album.view} →</span>}
   </span>
 </a>

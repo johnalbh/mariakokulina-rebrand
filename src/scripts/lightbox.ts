@@ -4,8 +4,32 @@
 export interface LightboxPhoto { src: string; thumb: string; alt?: string }
 export interface LightboxAlbum { title: string; meta?: string; photos: LightboxPhoto[] }
 
+/** Desplazamiento mínimo del dedo (px) para pasar de foto. */
+const SWIPE_MIN_PX = 45;
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+/** Miniatura numerada (con DOM, no con innerHTML: las URLs nunca se interpretan como marcado). */
+function thumbItem(p: LightboxPhoto, k: number, total: number): HTMLLIElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'alb-lb-thumb';
+  button.dataset.i = String(k);
+  button.setAttribute('aria-label', `${k + 1} / ${total}`);
+  const img = document.createElement('img');
+  img.src = p.thumb;
+  img.alt = '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  const num = document.createElement('span');
+  num.className = 'alb-num';
+  num.textContent = pad(k + 1);
+  button.append(img, num);
+  const li = document.createElement('li');
+  li.append(button);
+  return li;
+}
 
 let api: { open: (album: LightboxAlbum, start?: number) => void } | null = null;
 
@@ -24,25 +48,17 @@ function setup() {
   let index = 0;
   let lastFocus: HTMLElement | null = null;
   const isOpen = () => root.classList.contains('is-open');
+  const wrap = (k: number, n: number) => ((k % n) + n) % n;
 
   const preload = (k: number) => {
     if (!album) return;
-    const p = album.photos[(k + album.photos.length) % album.photos.length];
-    if (p) new Image().src = p.src;
-  };
-
-  const renderThumbs = () => {
-    if (!album) return;
-    const n = album.photos.length;
-    thumbs.innerHTML = album.photos
-      .map((p, k) => `<li><button type="button" class="alb-lb-thumb" data-i="${k}" aria-label="${k + 1} / ${n}"><img src="${p.thumb}" alt="" loading="lazy" decoding="async"/><span class="alb-num">${pad(k + 1)}</span></button></li>`)
-      .join('');
+    new Image().src = album.photos[wrap(k, album.photos.length)].src;
   };
 
   const show = (k: number) => {
     if (!album) return;
     const n = album.photos.length;
-    index = ((k % n) + n) % n;
+    index = wrap(k, n);
     const p = album.photos[index];
     img.src = p.src;
     img.alt = p.alt || album.title;
@@ -54,10 +70,11 @@ function setup() {
   };
 
   const open = (a: LightboxAlbum, start = 0) => {
+    if (!a.photos.length) return;
     album = a;
     title.textContent = a.title;
     meta.textContent = a.meta ?? '';
-    renderThumbs();
+    thumbs.replaceChildren(...a.photos.map((p, k) => thumbItem(p, k, a.photos.length)));
     show(start);
     root.classList.add('is-open');
     root.setAttribute('aria-hidden', 'false');
@@ -80,6 +97,7 @@ function setup() {
     const b = (e.target as Element).closest<HTMLElement>('.alb-lb-thumb');
     if (b) show(Number(b.dataset.i));
   });
+  // Clic en el fondo (no en la foto ni en los botones): cerrar.
   stage.addEventListener('click', (e) => { if (e.target === stage) close(); });
   document.addEventListener('keydown', (e) => {
     if (!isOpen()) return;
@@ -95,7 +113,7 @@ function setup() {
     if (touchX === null) return;
     const dx = e.changedTouches[0].clientX - touchX;
     touchX = null;
-    if (Math.abs(dx) > 45) show(dx < 0 ? index + 1 : index - 1);
+    if (Math.abs(dx) > SWIPE_MIN_PX) show(dx < 0 ? index + 1 : index - 1);
   });
 
   return { open };

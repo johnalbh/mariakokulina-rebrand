@@ -1,15 +1,15 @@
 // /admin/seo: todas las páginas del sitio como salen en Google, con nota, avisos y enlace para editarlas.
 // Los datos vienen de /api/admin/seo (src/lib/seo/report.ts), calculados igual que el <head> de la web.
 import { useEffect, useMemo, useState } from 'react';
-import { LANGS, type Lang } from '../../i18n';
+import { LANGS, LANG_META, type Lang } from '../../i18n';
 import type { SeoPageReport, SeoReport } from '../../lib/seo/report';
 import { SITE_URL } from '../../lib/seo/urls';
 import { CheckList, GooglePreview, ScoreBadge, type Device } from '../seo/GooglePreview';
+import { livePages, summarize, visiblePages, type SeoFilter } from './seo-summary';
 import { AdminLogin, useAdminSession } from './useAdminSession';
 
-const LANG_LABEL: Record<Lang, string> = { es: 'Español', en: 'English', uk: 'Українська' };
-type Filter = 'issues' | 'all' | 'page' | 'city' | 'album';
-const FILTERS: { id: Filter; label: string }[] = [
+const langName = (l: Lang) => LANG_META[l].name;
+const FILTERS: { id: SeoFilter; label: string }[] = [
   { id: 'issues', label: 'Por mejorar' },
   { id: 'all', label: 'Todas' },
   { id: 'page', label: 'Páginas' },
@@ -24,42 +24,25 @@ const TOOLS = [
   { href: 'https://business.google.com/', label: 'Perfil de Google Business', text: 'La ficha del mapa: mismo nombre, teléfono y web que en Keystatic → Ajustes.' },
 ];
 
-const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
-
 export default function SeoAdmin() {
   const session = useAdminSession();
   const { status, msg, flash, api } = session;
   const [report, setReport] = useState<SeoReport | null>(null);
   const [lang, setLang] = useState<Lang>('es');
-  const [filter, setFilter] = useState<Filter>('issues');
+  const [filter, setFilter] = useState<SeoFilter>('issues');
   const [device, setDevice] = useState<Device>('desktop');
   const [loading, setLoading] = useState(false);
 
   const load = () => {
     setLoading(true);
-    api('/api/admin/seo').then(setReport).catch((e: Error) => flash('err', e.message)).finally(() => setLoading(false));
+    api<SeoReport>('/api/admin/seo').then(setReport).catch((e: Error) => flash('err', e.message)).finally(() => setLoading(false));
   };
   useEffect(() => { if (status?.authed) load(); }, [status?.authed]);
 
-  const live = useMemo(() => report?.pages.filter((p) => !p.draft) ?? [], [report]);
-  const summary = useMemo(() => {
-    const rows = live.map((p) => p.langs[lang]);
-    return {
-      score: avg(rows.map((r) => r.score)),
-      byLang: Object.fromEntries(LANGS.map((l) => [l, avg(live.map((p) => p.langs[l].score))])) as Record<Lang, number>,
-      errors: rows.filter((r) => r.checks.some((c) => c.level === 'error')).length,
-      warns: rows.filter((r) => r.checks.some((c) => c.level === 'warn')).length,
-      perfect: rows.filter((r) => r.score === 100).length,
-    };
-  }, [live, lang]);
-
-  const shown = useMemo(() => {
-    const pages = report?.pages ?? [];
-    const list = filter === 'issues'
-      ? pages.filter((p) => !p.draft && p.langs[lang].checks.some((c) => c.level === 'error' || c.level === 'warn'))
-      : filter === 'all' ? pages : pages.filter((p) => p.kind === filter);
-    return [...list].sort((a, b) => Number(Boolean(a.draft)) - Number(Boolean(b.draft)) || a.langs[lang].score - b.langs[lang].score);
-  }, [report, filter, lang]);
+  const pages = report?.pages ?? [];
+  const liveCount = useMemo(() => livePages(pages).length, [report]);
+  const summary = useMemo(() => summarize(pages, lang), [report, lang]);
+  const shown = useMemo(() => visiblePages(pages, filter, lang), [report, filter, lang]);
 
   if (!status) return <div className="adm-wrap"><p className="adm-muted">Cargando…</p></div>;
   if (!status.authed) return <AdminLogin status={status} msg={msg} onLogin={session.login} subtitle="SEO: cómo sale cada página en Google." />;
@@ -92,14 +75,14 @@ export default function SeoAdmin() {
         <div className="seo-total">
           <ScoreBadge score={summary.score} />
           <div>
-            <b>Nota media · {LANG_LABEL[lang]}</b>
-            <span className="adm-muted">{live.length} páginas en Google · {summary.perfect} perfectas · {summary.errors} con errores · {summary.warns} con avisos</span>
+            <b>Nota media · {langName(lang)}</b>
+            <span className="adm-muted">{liveCount} páginas en Google · {summary.perfect} perfectas · {summary.errors} con errores · {summary.warns} con avisos</span>
           </div>
         </div>
         <div className="seo-langs" role="tablist">
           {LANGS.map((l) => (
             <button key={l} role="tab" aria-selected={l === lang} className={`adm-langtab${l === lang ? ' is-on' : ''}`} onClick={() => setLang(l)}>
-              {LANG_LABEL[l]} · {summary.byLang[l]}
+              {langName(l)} · {summary.byLang[l]}
             </button>
           ))}
         </div>
@@ -118,7 +101,7 @@ export default function SeoAdmin() {
         </div>
       </div>
 
-      {report && shown.length === 0 && <p className="adm-msg adm-msg--ok">Nada que mejorar en {LANG_LABEL[lang]}. ¡Muy bien!</p>}
+      {report && shown.length === 0 && <p className="adm-msg adm-msg--ok">Nada que mejorar en {langName(lang)}. ¡Muy bien!</p>}
       <ul className="seo-list">
         {shown.map((p) => <SeoRow key={p.key} page={p} lang={lang} device={device} />)}
       </ul>

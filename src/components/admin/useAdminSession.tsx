@@ -2,40 +2,50 @@
 // llamadas a /api/admin/* y avisos. Una sola contraseña para las dos pantallas.
 import { useEffect, useRef, useState } from 'react';
 
-const TOKEN_KEY = 'mk-admin-token';
+/** Clave del token en sessionStorage. También la lee el modo edición (src/scripts/inline-edit/api.ts). */
+export const TOKEN_KEY = 'mk-admin-token';
+
+/** Cuánto dura cada aviso (ms): los errores se leen con más calma; con «Deshacer», más aún. */
+const FLASH_MS = { ok: 3500, err: 7000, withAction: 8000 } as const;
+
 export type AdminStatus = { configured: boolean; backend: 'supabase' | 'local'; canWrite: boolean; authed: boolean };
 /** Aviso breve; con `action` (p. ej. «Deshacer») dura un poco más. */
 export type Flash = { kind: 'ok' | 'err'; text: string; action?: { label: string; run(): void } } | null;
+export type FlashFn = (kind: 'ok' | 'err', text: string, action?: NonNullable<Flash>['action']) => void;
+/** Llamada autenticada a /api/admin/*: devuelve el JSON o lanza Error con el mensaje del servidor. */
+export type AdminApi = <T = unknown>(path: string, init?: RequestInit) => Promise<T>;
+
+const storedToken = () => (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(TOKEN_KEY) ?? '' : '');
 
 export function useAdminSession() {
-  const [token, setToken] = useState<string>(() => (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(TOKEN_KEY) ?? '' : ''));
+  const [token, setToken] = useState<string>(storedToken);
   const [status, setStatus] = useState<AdminStatus | null>(null);
   const [msg, setMsg] = useState<Flash>(null);
   const timer = useRef<number>();
 
-  const flash = (kind: 'ok' | 'err', text: string, action?: NonNullable<Flash>['action']) => {
+  const flash: FlashFn = (kind, text, action) => {
     window.clearTimeout(timer.current);
     setMsg({ kind, text, action });
-    timer.current = window.setTimeout(() => setMsg(null), action ? 8000 : kind === 'err' ? 7000 : 3500);
+    timer.current = window.setTimeout(() => setMsg(null), action ? FLASH_MS.withAction : FLASH_MS[kind]);
   };
   const dismiss = () => { window.clearTimeout(timer.current); setMsg(null); };
 
-  const api = async (path: string, init: RequestInit = {}) => {
+  const api: AdminApi = async <T,>(path: string, init: RequestInit = {}) => {
     const headers: Record<string, string> = { Authorization: `Bearer ${token}`, ...((init.headers as Record<string, string>) || {}) };
     if (!(init.body instanceof FormData)) headers['Content-Type'] = 'application/json';
     const r = await fetch(path, { ...init, headers });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
-    return j;
+    return j as T;
   };
 
   useEffect(() => {
-    api('/api/admin/login').then((st: AdminStatus) => setStatus(st)).catch((e: Error) => flash('err', e.message));
+    api<AdminStatus>('/api/admin/login').then(setStatus).catch((e: Error) => flash('err', e.message));
   }, [token]);
 
   const login = async (password: string) => {
     try {
-      const { token: t } = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) });
+      const { token: t } = await api<{ token: string }>('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) });
       sessionStorage.setItem(TOKEN_KEY, t);
       setToken(t);
       return true;

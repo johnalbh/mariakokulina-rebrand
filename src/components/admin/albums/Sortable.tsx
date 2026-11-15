@@ -3,13 +3,19 @@
 //   · móvil/tablet: mantener pulsado ~0,2 s y arrastrar (así se puede seguir haciendo scroll)
 //   · teclado: espacio para coger, flechas para mover, espacio para soltar, Esc para cancelar
 // La pieza que se arrastra «flota» (DragOverlay) y las demás se apartan con animación.
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react';
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors,
   type Announcements, type DraggableAttributes, type DraggableSyntheticListeners,
 } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+
+/** Ratón: px que hay que mover antes de que empiece el arrastre (un clic corto sigue siendo un clic). */
+const MOUSE_DRAG_DISTANCE = 6;
+/** Táctil: mantener pulsado (ms) sin moverse más de `tolerance` px; así el dedo puede seguir haciendo scroll. */
+const TOUCH_HOLD = { delay: 220, tolerance: 8 };
+const DROP_ANIMATION = { duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' };
 
 /** Lo que cada elemento tiene que ponerse para poder arrastrarse. */
 export interface DragProps {
@@ -39,8 +45,8 @@ interface Props<T> {
 
 export default function Sortable<T>({ items, getId, onMove, layout, className, disabled, describe, renderItem, renderOverlay, after }: Props<T>) {
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: MOUSE_DRAG_DISTANCE } }),
+    useSensor(TouchSensor, { activationConstraint: TOUCH_HOLD }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -79,7 +85,7 @@ export default function Sortable<T>({ items, getId, onMove, layout, className, d
           {after}
         </ul>
       </SortableContext>
-      <DragOverlay dropAnimation={{ duration: 280, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }}>
+      <DragOverlay dropAnimation={DROP_ANIMATION}>
         {activeIndex >= 0 ? renderOverlay(items[activeIndex], activeIndex) : null}
       </DragOverlay>
     </DndContext>
@@ -98,8 +104,5 @@ function SortableItem({ id, children }: { id: string; children(drag: DragProps):
 }
 
 /** Para los botones dentro de un elemento arrastrable: que pulsarlos no empiece un arrastre. */
-export const noDrag = {
-  onMouseDown: (e: React.SyntheticEvent) => e.stopPropagation(),
-  onTouchStart: (e: React.SyntheticEvent) => e.stopPropagation(),
-  onKeyDown: (e: React.SyntheticEvent) => e.stopPropagation(),
-};
+const stop = (e: SyntheticEvent) => e.stopPropagation();
+export const noDrag = { onMouseDown: stop, onTouchStart: stop, onKeyDown: stop };

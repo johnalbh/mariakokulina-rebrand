@@ -4,15 +4,20 @@ import { useEffect, useState } from 'react';
 import type { Album, AlbumCategory } from '../../lib/albums/types';
 import AlbumEditor from './albums/AlbumEditor';
 import AlbumList from './albums/AlbumList';
+import { newDraft, reorderAlbums, upsertSorted } from './albums/helpers';
 import { Toast } from './albums/ui';
 import { AdminLogin, useAdminSession } from './useAdminSession';
 
-/** Mantiene ?album=<id> en la URL: al recargar sigue abierto el mismo álbum (y /admin/seo enlaza así). */
+/** Parámetro de la URL con el álbum abierto: al recargar sigue abierto (y /admin/seo enlaza así). */
+const ALBUM_PARAM = 'album';
+
 const setUrlAlbum = (id: string | null) => {
   const u = new URL(location.href);
-  if (id) u.searchParams.set('album', id); else u.searchParams.delete('album');
+  if (id) u.searchParams.set(ALBUM_PARAM, id); else u.searchParams.delete(ALBUM_PARAM);
   history.replaceState(null, '', u);
 };
+
+const errText = (e: unknown) => (e as Error).message;
 
 export default function AlbumAdmin() {
   const session = useAdminSession();
@@ -22,13 +27,15 @@ export default function AlbumAdmin() {
   const [busy, setBusy] = useState('');
   const [loaded, setLoaded] = useState(false);
 
+  const fetchAlbums = async () => (await api<{ albums: Album[] }>('/api/admin/albums')).albums;
+
   useEffect(() => {
     if (!status?.authed) return;
-    api('/api/admin/albums')
-      .then(({ albums: list }: { albums: Album[] }) => {
+    fetchAlbums()
+      .then((list) => {
         setAlbums(list);
         setLoaded(true);
-        const want = new URLSearchParams(location.search).get('album');
+        const want = new URLSearchParams(location.search).get(ALBUM_PARAM);
         if (want && list.some((a) => a.id === want)) setOpenId(want);
       })
       .catch((e: Error) => flash('err', e.message));
@@ -36,26 +43,22 @@ export default function AlbumAdmin() {
 
   const open = (id: string | null) => { setOpenId(id); setUrlAlbum(id); window.scrollTo({ top: 0 }); };
 
+  const post = (album: Album) => api<{ album: Album }>('/api/admin/albums', { method: 'POST', body: JSON.stringify({ album }) });
+
   const save = async (album: Album): Promise<Album | null> => {
     try {
-      const { album: saved } = (await api('/api/admin/albums', { method: 'POST', body: JSON.stringify({ album }) })) as { album: Album };
-      setAlbums((all) => {
-        const i = all.findIndex((a) => a.id === saved.id);
-        const next = [...all];
-        if (i >= 0) next[i] = saved; else next.push(saved);
-        return next.sort((a, b) => a.sort - b.sort);
-      });
+      const { album: saved } = await post(album);
+      setAlbums((all) => upsertSorted(all, saved));
       return saved;
     } catch (e) {
-      flash('err', `No se pudo guardar: ${(e as Error).message}`);
+      flash('err', `No se pudo guardar: ${errText(e)}`);
       return null;
     }
   };
 
   const create = async (title: string, category: AlbumCategory) => {
     setBusy('Creando…');
-    const draft: Album = { id: crypto.randomUUID(), slug: '', title, category, location: '', date: '', coverId: null, published: false, sort: albums.length, photos: [], updatedAt: '' };
-    const saved = await save(draft);
+    const saved = await save(newDraft(title, category, albums.length));
     setBusy('');
     if (saved) open(saved.id);
   };
@@ -63,29 +66,25 @@ export default function AlbumAdmin() {
   const remove = async (id: string) => {
     try {
       setBusy('Eliminando…');
-      await api(`/api/admin/albums?id=${id}`, { method: 'DELETE' });
+      await api(`/api/admin/albums?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
       setAlbums((all) => all.filter((a) => a.id !== id));
       flash('ok', 'Álbum eliminado.');
-    } catch (e) { flash('err', (e as Error).message); } finally { setBusy(''); }
+    } catch (e) { flash('err', errText(e)); } finally { setBusy(''); }
   };
 
   /** Mueve un álbum y guarda solo los que cambian de posición. */
   const reorder = async (from: number, to: number) => {
     const before = albums;
-    const next = [...albums];
-    const [moved] = next.splice(from, 1);
-    next.splice(to, 0, moved);
-    const renumbered = next.map((a, i) => ({ ...a, sort: i }));
-    setAlbums(renumbered); // en pantalla al instante
+    const { next, changed } = reorderAlbums(albums, from, to);
+    setAlbums(next); // en pantalla al instante
     try {
       setBusy('Guardando el orden…');
-      for (const a of renumbered.filter((a) => before.find((x) => x.id === a.id)?.sort !== a.sort)) {
-        await api('/api/admin/albums', { method: 'POST', body: JSON.stringify({ album: a }) });
-      }
+      for (const a of changed) await post(a);
       flash('ok', 'Orden guardado. Así se ve ya el portafolio.');
     } catch (e) {
-      setAlbums(before);
-      flash('err', `No se pudo guardar el orden: ${(e as Error).message}`);
+      flash('err', `No se pudo guardar el orden: ${errText(e)}`);
+      // Una parte pudo quedar guardada: se muestra el orden real del servidor (el de la web), no el de antes.
+      await fetchAlbums().then(setAlbums, () => setAlbums(before));
     } finally { setBusy(''); }
   };
 
