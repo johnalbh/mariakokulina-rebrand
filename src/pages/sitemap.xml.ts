@@ -2,58 +2,69 @@
 //   · páginas fijas y de ciudad (content/cities) en los tres idiomas, con hreflang
 //   · cada álbum publicado (lo nuevo de /admin entra solo), con sus fotos como <image:image>
 //     para Google Imágenes y la fecha de la última edición
+//   · páginas independientes sin versión por idioma (landing del retiro)
 import type { APIRoute } from 'astro';
-import { LANGS } from '../i18n';
+import { LANGS, type Lang } from '../i18n';
 import { cities } from '../lib/cms';
 import { publishedAlbums } from '../lib/albums/store';
-import { localized, photoAlt } from '../lib/albums/types';
-import { alternates, pageUrl, absoluteUrl } from '../lib/seo/urls';
+import { localized, photoAlt, type Album } from '../lib/albums/types';
+import { CDN_HOUR_CACHE } from '../lib/http';
+import { albumPath } from '../lib/seo/album';
+import { PATHS, alternates, pageUrl, absoluteUrl, standaloneUrl } from '../lib/seo/urls';
 
 export const prerender = false;
 
 /** Rutas bajo /<lang>/ que existen en los tres idiomas. */
-const STATIC_PATHS = ['', 'bodas', 'reservar'];
+const STATIC_PATHS = [PATHS.home, PATHS.weddings, PATHS.booking];
+/** Páginas fuera de /<lang>/ (sin hreflang). */
+const STANDALONE_PATHS = ['retrit-po-retushi'];
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!);
+const XML_ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
+const xmlEscape = (s: string) => s.replace(/[&<>"']/g, (c) => XML_ENTITIES[c]);
 
-interface Entry { path: string; lastmod?: string; images?: (lang: (typeof LANGS)[number]) => { loc: string; caption: string }[] }
+interface SitemapImage { loc: string; caption: string }
+interface Entry { path: string; lastmod?: string; images?: (lang: Lang) => SitemapImage[] }
 
-const urlBlock = (e: Entry) =>
+const albumEntry = (album: Album): Entry => ({
+  path: albumPath(album),
+  lastmod: album.updatedAt,
+  images: (lang) => album.photos.map((p, i) => ({ loc: absoluteUrl(p.src), caption: photoAlt(album, lang, i) || localized(album, lang).title })),
+});
+
+/** Un <url> por idioma, cada uno con todas sus alternativas hreflang. */
+const urlBlocks = (e: Entry) =>
   LANGS.map((lang) => [
     '  <url>',
-    `    <loc>${esc(pageUrl(lang, e.path))}</loc>`,
+    `    <loc>${xmlEscape(pageUrl(lang, e.path))}</loc>`,
     e.lastmod ? `    <lastmod>${e.lastmod.slice(0, 10)}</lastmod>` : '',
-    ...alternates(e.path).map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}"/>`),
-    ...(e.images?.(lang) ?? []).map((img) => `    <image:image><image:loc>${esc(img.loc)}</image:loc><image:caption>${esc(img.caption)}</image:caption></image:image>`),
+    ...alternates(e.path).map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${xmlEscape(a.href)}"/>`),
+    ...(e.images?.(lang) ?? []).map((img) => `    <image:image><image:loc>${xmlEscape(img.loc)}</image:loc><image:caption>${xmlEscape(img.caption)}</image:caption></image:image>`),
     '  </url>',
   ].filter(Boolean).join('\n')).join('\n');
+
+const standaloneBlock = (path: string) => `  <url>\n    <loc>${xmlEscape(standaloneUrl(path))}</loc>\n  </url>`;
+
+/** Álbumes publicados; si el almacén falla, el sitemap sale igual con el resto de páginas. */
+async function albumEntries(): Promise<Entry[]> {
+  try {
+    return (await publishedAlbums()).map(albumEntry);
+  } catch (e) {
+    console.error('[sitemap] no se pudieron leer los álbumes', e);
+    return [];
+  }
+}
 
 export const GET: APIRoute = async () => {
   const entries: Entry[] = [
     ...STATIC_PATHS.map((path) => ({ path })),
-    ...cities.map((c) => ({ path: `fotografa/${c.slug}` })),
+    ...cities.map((c) => ({ path: PATHS.city(c.slug) })),
+    ...(await albumEntries()),
   ];
-  try {
-    for (const album of await publishedAlbums()) {
-      entries.push({
-        path: `portafolio/${album.slug}`,
-        lastmod: album.updatedAt,
-        images: (lang) => album.photos.map((p, i) => ({ loc: absoluteUrl(p.src), caption: photoAlt(album, lang, i) || localized(album, lang).title })),
-      });
-    }
-  } catch (e) {
-    console.error('[sitemap] no se pudieron leer los álbumes', e);
-  }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${entries.map(urlBlock).join('\n')}
-  <url>
-    <loc>${absoluteUrl('/retrit-po-retushi/')}</loc>
-  </url>
+${[...entries.map(urlBlocks), ...STANDALONE_PATHS.map(standaloneBlock)].join('\n')}
 </urlset>
 `;
-  return new Response(xml, {
-    headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' },
-  });
+  return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', ...CDN_HOUR_CACHE } });
 };

@@ -1,25 +1,28 @@
 ---
 // Cabecera: MENÚ · marca centrada (corazón → MARIA KOKULINA → línea de fotografía) · Consultar + idiomas.
-// Altura constante; en páginas interiores (compact) la marca va en una línea. Abre el menú lateral oscuro.
+// Altura constante; en páginas interiores (compact) la marca va en una línea. Abre el menú lateral oscuro
+// (src/scripts/menu.ts). Cerrado, el menú está `inert`: fuera del orden del tabulador y del lector de pantalla.
 import LangSwitch from './LangSwitch.astro';
 import HeartMark from '../ui/HeartMark.astro';
 import Icon from '../ui/Icon.astro';
 import { strings } from '../../i18n/strings';
 import { settings, waDefault } from '../../lib/cms';
+import { PATHS, localPath } from '../../lib/seo/urls';
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang; compact?: boolean; }
 const { lang, compact = false } = Astro.props;
 const s = strings(lang);
-const home = `/${lang}/`;
+const home = localPath(lang);
+const weddings = localPath(lang, PATHS.weddings);
 const waHref = waDefault(lang);
 ---
 <header class:list={['site-header', { 'site-header--compact': compact }]} id="siteHeader">
   <div class="container header-top">
-    <button class="menu-trigger" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="menuOverlay">
+    <button class="menu-trigger" id="navToggle" aria-label={s.a11y.openMenu} aria-expanded="false" aria-controls="menuOverlay">
       <span class="menu-trigger-lines" aria-hidden="true"><span></span><span></span></span>
       <span class="menu-trigger-label">{s.nav.menu}</span>
     </button>
-    <a class="brand" href={home} aria-label="Maria Kokulina, home">
+    <a class="brand" href={home} aria-label={s.a11y.homeLink}>
       <HeartMark variant="brand" />
       <span class="brand-name">Maria Kokulina</span>
       <span class="brand-tag">{s.brand.tagline}</span>
@@ -31,21 +34,21 @@ const waHref = waDefault(lang);
   </div>
 </header>
 
-<div class="menu-overlay" id="menuOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
+<div class="menu-overlay" id="menuOverlay" aria-hidden="true" inert role="dialog" aria-modal="true" aria-label={s.nav.menu}>
   <div class="menu-overlay-scrim" id="menuScrim"></div>
   <div class="menu-panel">
-    <button class="menu-close" id="menuClose" aria-label="Close menu">
+    <button class="menu-close" id="menuClose" aria-label={s.a11y.closeMenu}>
       <Icon name="close" />
       {s.nav.close}
     </button>
-    <nav class="menu-nav" aria-label="Overlay navigation">
+    <nav class="menu-nav" aria-label={s.a11y.menuNav}>
       <a class="menu-nav-primary" href={home}>{s.nav.home}</a>
       <a class="menu-nav-primary" href={`${home}#portfolio`}>{s.nav.portfolio}</a>
-      <a class="menu-nav-primary" href={`/${lang}/bodas`}>{s.nav.weddings}</a>
+      <a class="menu-nav-primary" href={weddings}>{s.nav.weddings}</a>
       <div class="menu-nav-sub">
-        <a href={`/${lang}/reservar`}>{s.nav.sessions}</a>
-        <a href={`/${lang}/bodas#destino`}>{s.nav.destination}</a>
-        <a href={`/${lang}/bodas#process`}>{s.nav.process}</a>
+        <a href={localPath(lang, PATHS.booking)}>{s.nav.sessions}</a>
+        <a href={`${weddings}#destino`}>{s.nav.destination}</a>
+        <a href={`${weddings}#process`}>{s.nav.process}</a>
       </div>
       <a class="menu-nav-primary" href={`${home}#about`}>{s.nav.about}</a>
       <a class="menu-nav-primary" href={`${home}#inquire`}>{s.nav.inquire}</a>

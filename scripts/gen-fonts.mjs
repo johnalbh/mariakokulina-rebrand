@@ -14,7 +14,14 @@ const UA =
 // El sitio es EN/ES/RU/UK → latinos + cirílicos; el resto de subsets no se usa.
 const SUBSETS = new Set(['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext']);
 
-const css = await (await fetch(CSS_URL, { headers: { 'User-Agent': UA } })).text();
+/** Descarga que falla en voz alta (un 404 no debe acabar guardado como .woff2). */
+async function download(url, init) {
+  const res = await fetch(url, init);
+  if (!res.ok) throw new Error(`${res.status} al descargar ${url}`);
+  return res;
+}
+
+const css = await (await download(CSS_URL, { headers: { 'User-Agent': UA } })).text();
 const blocks = [...css.matchAll(/\/\* ([\w-]+) \*\/\s*@font-face\s*\{([^}]+)\}/g)];
 if (!blocks.length) throw new Error('No se pudo parsear el CSS de Google Fonts');
 
@@ -30,9 +37,10 @@ for (const [, subset, body] of blocks) {
   const url = body.match(/url\((https:[^)]+\.woff2)\)/)[1];
   const range = body.match(/unicode-range:\s*([^;]+);?/)[1].trim();
   const slug = family.toLowerCase().replace(/ /g, '-');
+  // Formato <familia>-<i?><peso>-<subset>.woff2: Layout.astro precarga dos por nombre (CRITICAL_FONTS).
   const file = `${slug}-${style === 'italic' ? 'i' : ''}${weight}-${subset}.woff2`;
 
-  const buf = Buffer.from(await (await fetch(url)).arrayBuffer());
+  const buf = Buffer.from(await (await download(url)).arrayBuffer());
   writeFileSync(`public/fonts/${file}`, buf);
   out += `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:swap;src:url(/fonts/${file}) format('woff2');unicode-range:${range};}\n`;
   count++;

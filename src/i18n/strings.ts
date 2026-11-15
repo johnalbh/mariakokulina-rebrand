@@ -25,6 +25,16 @@ const DICTIONARY = {
     faq: t('Preguntas', 'FAQ', 'Питання'),
     contact: t('Contacto', 'Contact', 'Контакти'),
   },
+  /** Nombres accesibles (aria-label) de la cabecera, el menú y el pie: los lee el lector de pantalla en el idioma de la página. */
+  a11y: {
+    // Contienen el texto visible del botón («Menú», «Cerrar»), así funcionan también con control por voz.
+    openMenu: t('Abrir menú', 'Open menu', 'Відкрити меню'),
+    closeMenu: t('Cerrar menú', 'Close menu', 'Закрити меню'),
+    menuNav: t('Navegación del menú', 'Overlay navigation', 'Навігація меню'),
+    homeLink: t('Maria Kokulina, inicio', 'Maria Kokulina, home', 'Maria Kokulina, головна'),
+    language: t('Idioma', 'Language', 'Мова'),
+    footerNav: t('Navegación del pie', 'Footer', 'Навігація внизу сторінки'),
+  },
   menu: {
     blurb: t(
       'De Málaga y Marbella a bodas por el mundo: fotografía editorial en luz natural, en el idioma de tus emociones.',

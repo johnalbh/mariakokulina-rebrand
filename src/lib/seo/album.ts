@@ -4,8 +4,9 @@ import type { Lang } from '../../i18n';
 import { strings } from '../../i18n/strings';
 import { localized, type Album } from '../albums/types';
 import { norm, placeKeyword, resolveSnippet, type Check, type SnippetText } from './snippet';
+import { PATHS } from './urls';
 
-export const albumPath = (a: Pick<Album, 'slug'>) => `portafolio/${a.slug}`;
+export const albumPath = (a: Pick<Album, 'slug'>) => PATHS.album(a.slug);
 
 /** Texto automático, ya traducido. */
 export function albumAutoSnippet(a: Album, lang: Lang): SnippetText {

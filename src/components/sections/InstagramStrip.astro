@@ -1,0 +1,30 @@
+---
+// Tira final de fotos de Instagram (content/home.yaml → instagram): cada foto enlaza al perfil.
+import CmsImg from '../ui/CmsImg.astro';
+import CmsText from '../ui/CmsText.astro';
+import type { CmsImage } from '../../lib/cms/image';
+import type { CmsField } from '../../lib/cms';
+import type { Lang } from '../../i18n';
+interface Props {
+  lang: Lang;
+  label: CmsField;
+  photos: CmsImage[];
+  /** URL del perfil y «@usuario» (content/settings.yaml). */
+  profileUrl: string;
+  handle: string;
+}
+const { lang, label, photos, profileUrl, handle } = Astro.props;
+---
+<section class="ig-strip" aria-label="Instagram">
+  <div class="ig-head reveal">
+    <CmsText as="p" class="label" field={label} lang={lang} />
+    <a href={profileUrl} target="_blank" rel="noopener">{handle}</a>
+  </div>
+  <div class="ig-strip-grid">
+    {photos.map((p) => (
+      <a href={profileUrl} target="_blank" rel="noopener" aria-label={`Instagram ${handle}`}>
+        <CmsImg image={p} alt="" sizes="(max-width: 640px) 33vw, 200px" />
+      </a>
+    ))}
+  </div>
+</section>

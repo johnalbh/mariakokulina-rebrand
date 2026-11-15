@@ -1,0 +1,14 @@
+---
+// Banda oscura de cierre con la llamada a la acción (consulta tu fecha en la home, «tu historia» en las ciudades).
+interface Props {
+  id: string;
+  /** id del título de la banda (aria-labelledby). */
+  labelledBy: string;
+}
+const { id, labelledBy } = Astro.props;
+---
+<section class="section availability band-dark" id={id} aria-labelledby={labelledBy}>
+  <div class="container avail-inner">
+    <slot />
+  </div>
+</section>

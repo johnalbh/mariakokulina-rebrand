@@ -1,0 +1,20 @@
+---
+// Flechas + contador «01 / 05» de un carrusel (src/scripts/carousel.ts lo actualiza al desplazarse).
+// Va dentro del contenedor [data-carousel], junto a su [data-track].
+import { strings } from '../../i18n/strings';
+import type { Lang } from '../../i18n';
+interface Props {
+  lang: Lang;
+  /** Nº de elementos del carrusel. */
+  count: number;
+  class?: string;
+}
+const { lang, count, class: cls } = Astro.props;
+const s = strings(lang);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<div class:list={['dest-nav', cls]}>
+  <button class="dest-arrow" data-prev aria-label={s.common.previous}>‹</button>
+  <span class="dest-counter" data-counter>01 / {pad(count)}</span>
+  <button class="dest-arrow" data-next aria-label={s.common.next}>›</button>
+</div>

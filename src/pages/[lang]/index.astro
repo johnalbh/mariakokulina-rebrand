@@ -6,34 +6,41 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import AlbumLightbox from '../../components/album/AlbumLightbox.astro';
-import AlbumCard, { type AlbumTile } from '../../components/album/AlbumCard.astro';
+import AlbumCard from '../../components/album/AlbumCard.astro';
 import PhotoStrip from '../../components/sections/PhotoStrip.astro';
+import HeroIntro from '../../components/sections/HeroIntro.astro';
+import CarouselNav from '../../components/sections/CarouselNav.astro';
 import Testimonials from '../../components/sections/Testimonials.astro';
 import FaqSection from '../../components/sections/FaqSection.astro';
 import NumberedSteps from '../../components/sections/NumberedSteps.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import InquireForm from '../../components/sections/InquireForm.astro';
+import InstagramStrip from '../../components/sections/InstagramStrip.astro';
 import SectionHead from '../../components/ui/SectionHead.astro';
 import CmsImg from '../../components/ui/CmsImg.astro';
 import CmsText from '../../components/ui/CmsText.astro';
-import Icon from '../../components/ui/Icon.astro';
-import { CONNECTION_CALL_LINK } from '../../lib/booking/calcom';
 import { langPaths, type Lang } from '../../i18n';
 import { strings } from '../../i18n/strings';
 import { publishedAlbums } from '../../lib/albums/store';
-import { cover, localized } from '../../lib/albums/types';
-import { home as h, cities, settings, tr, WA } from '../../lib/cms';
+import { CATEGORIES, albumTile, type AlbumTile } from '../../lib/albums/types';
+import { home as h, settings, cities, tr, WA } from '../../lib/cms';
 import { cmsImage, cmsImageAt, cmsShareImage, type CmsImage } from '../../lib/cms/image';
+import { scriptJson } from '../../lib/http';
 import { faqPage } from '../../lib/seo/schema';
 import { homeSeo } from '../../lib/seo/pages';
+import { PATHS, localPath } from '../../lib/seo/urls';
 
 export const getStaticPaths = langPaths;
 
 const lang = Astro.params.lang as Lang;
 const s = strings(lang);
 const t = (v: Parameters<typeof tr>[0]) => tr(v, lang);
-const bookingUrl = `/${lang}/reservar`;
-const isImage = <T,>(x: T | null | undefined): x is T => Boolean(x);
+const isImage = (x: CmsImage | null): x is CmsImage => Boolean(x);
+const bookingUrl = localPath(lang, PATHS.booking);
+const weddingsUrl = localPath(lang, PATHS.weddings);
 
 // ── Portada (16:9 en ordenador, 3:4 en móvil) y tira de 6 fotogramas ──
+const STRIP_SIZES = '(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw';
 const heroImg = await cmsImage(h.hero.image, [1200, 2000]);
 const heroMobile = await cmsImage(h.hero.imageMobile, [600, 1000]);
 const strip = await Promise.all(h.strip.map(async (f) => ({
@@ -42,20 +49,21 @@ const strip = await Promise.all(h.strip.map(async (f) => ({
   thumb: await cmsImageAt(f.image, 480),
   alt: f.alt ?? '',
 })));
-const stripFrames = strip.filter((f) => f.img);
+const stripFrames = strip.flatMap((f) => (f.img ? [{ ...f, img: f.img }] : []));
 const aboutImg = await cmsImage(h.about.photo, [480, 860, 1200]);
 
-// ── Portafolio: un cuadro por álbum publicado ──
-const CATEGORY_IDS = ['wedding', 'couple', 'family', 'portrait', 'commercial'] as const;
-const tabs = [{ id: 'all', label: s.categories.all }, ...CATEGORY_IDS.map((id) => ({ id, label: s.categories[id] }))];
-const tiles: AlbumTile[] = (await publishedAlbums()).map((a) => {
-  const c = cover(a)!;
-  const l = localized(a, lang);
-  return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h };
-});
+// ── Portafolio: un cuadro por álbum publicado; filtros por categoría ──
+/** Cuadros que se ven al cargar (una fila); home.ts ajusta la cifra a las columnas reales. */
+const FIRST_ROW = 3;
+const tabs = [{ id: 'all', label: s.categories.all }, ...CATEGORIES.map((id) => ({ id, label: s.categories[id] }))];
+const tiles = (await publishedAlbums()).map((a) => albumTile(a, lang));
+// Molde del <template> con el que home.ts pinta los álbumes publicados después de compilar la web.
+// Debe existir aunque hoy no haya álbumes: si no, el primero que se publique no saldría hasta redesplegar.
+const EMPTY_TILE: AlbumTile = { slug: '', title: '', cat: CATEGORIES[0], loc: '', count: 0, thumb: '', src: '', w: 1, h: 1 };
+const templateTile = tiles[0] ?? EMPTY_TILE;
 
 // ── Servicios ──
-const SERVICE_LINKS: Record<string, string> = { bodas: `/${lang}/bodas`, reservar: bookingUrl, inquire: '#inquire' };
+const SERVICE_LINKS: Record<string, string> = { bodas: weddingsUrl, reservar: bookingUrl, inquire: '#inquire' };
 const services = await Promise.all(h.services.items.map(async (x) => ({
   img: await cmsImage(x.image, [480, 960]),
   title: x.title, style: x.style, body: x.body, cta: x.cta, alt: t(x.title),
@@ -65,7 +73,7 @@ const services = await Promise.all(h.services.items.map(async (x) => ({
 
 // ── Destinos: ciudades con «Mostrar en la home» (content/cities) ──
 const destinations = await Promise.all(cities.filter((c) => c.home.show).map(async (c) => ({
-  slug: c.slug,
+  href: localPath(lang, PATHS.city(c.slug)),
   img: await cmsImage(c.home.image || c.photos[0], [480, 960, 1200]),
   pre: c.home.pre, title: c.home.title, text: c.home.text, alt: t(c.home.title),
 })));
@@ -73,10 +81,6 @@ const destinations = await Promise.all(cities.filter((c) => c.home.show).map(asy
 const faqs = h.faq.items.map((f) => ({ q: t(f.q), a: t(f.a) }));
 const igPhotos = (await Promise.all(h.instagram.photos.map((p) => cmsImage(p, [240, 480])))).filter(isImage);
 const igHandle = settings.instagramHandle || '@mariakokulina';
-
-// ── Formulario «Consulta tu fecha» ──
-const EVENT_TYPES = ['wedding', 'elopement', 'couple', 'family', 'other'] as const;
-const BUDGETS = ['< €1.500', '€1.500 – €2.500', '€2.500 – €4.000', '€4.000 +'];
 
 // Datos para src/scripts/home.ts
 const homeConfig = {
@@ -87,14 +91,13 @@ const homeConfig = {
   strip: {
     title: 'Maria Kokulina',
     meta: t(h.hero.label),
-    photos: stripFrames.map((f) => ({ src: f.large?.src ?? f.img!.src, thumb: f.thumb?.src ?? f.img!.src, alt: f.alt || 'Maria Kokulina' })),
+    photos: stripFrames.map((f) => ({ src: f.large?.src ?? f.img.src, thumb: f.thumb?.src ?? f.img.src, alt: f.alt || 'Maria Kokulina' })),
   },
   labels: { sendWhatsapp: s.inquire.sendWhatsapp, bookOnline: s.inquire.bookOnline, waIntro: s.inquire.waIntro, date: s.inquire.date, place: s.inquire.place, type: s.inquire.type, budget: s.inquire.budget },
 };
 
 const seo = homeSeo(lang);
 const shareImage = await cmsShareImage(h.seo.image || h.hero.image);
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Layout
@@ -129,23 +132,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <PhotoStrip
       id="heroStrip"
-      images={stripFrames.map((f) => f.img as CmsImage)}
+      images={stripFrames.map((f) => f.img)}
       label={s.portfolio.previewLabel}
-      sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw"
+      sizes={STRIP_SIZES}
       interactive
       enlargeLabel={s.portfolio.enlargePhoto}
     />
     <AlbumLightbox lang={lang} />
 
     <!-- Presentación: rótulo + frase + línea de confianza -->
-    <section class="hero-intro">
-      <div class="container text-block reveal">
-        <span class="text-block-mark" aria-hidden="true"></span>
-        <CmsText as="p" class="label" field={h.intro.label} />
-        <CmsText as="p" class="hero-style" field={h.intro.text} />
-        <p class="label bottom-label">{h.intro.highlights.map((x) => <CmsText as="span" field={x} />)}</p>
-      </div>
-    </section>
+    <HeroIntro>
+      <CmsText as="p" class="label" field={h.intro.label} />
+      <CmsText as="p" class="hero-style" field={h.intro.text} />
+      <p class="label bottom-label">{h.intro.highlights.map((x) => <CmsText as="span" field={x} />)}</p>
+    </HeroIntro>
 
     <!-- Sobre mí -->
     <section class="about-block" id="about" aria-labelledby="aboutTitle">
@@ -176,14 +176,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
         ))}
       </div>
       <div class="pf-grid" id="pfGrid">
-        {tiles.map((tile, i) => <AlbumCard tile={tile} lang={lang} full hidden={i >= 3} />)}
+        {tiles.map((tile, i) => <AlbumCard tile={tile} lang={lang} full hidden={i >= FIRST_ROW} />)}
       </div>
-      {tiles[0] && <template id="pfTileTpl"><AlbumCard tile={tiles[0]} lang={lang} full /></template>}
+      <template id="pfTileTpl"><AlbumCard tile={templateTile} lang={lang} full /></template>
       <div class="pf-more">
         <button class="btn btn-secondary" id="pfMore" type="button">{s.portfolio.loadMore}</button>
       </div>
       <div class="pf-foot reveal">
-        <a class="link-cta" href={`/${lang}/bodas`}>{s.portfolio.weddingsLink} →</a>
+        <a class="link-cta" href={weddingsUrl}>{s.portfolio.weddingsLink} →</a>
       </div>
     </section>
 
@@ -212,11 +212,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           ))}
         </div>
       </div>
-      <div class="dest-nav svc-nav">
-        <button class="dest-arrow" data-prev aria-label="Previous">‹</button>
-        <span class="dest-counter" data-counter>01 / {pad(services.length)}</span>
-        <button class="dest-arrow" data-next aria-label="Next">›</button>
-      </div>
+      <CarouselNav lang={lang} count={services.length} class="svc-nav" />
     </section>
 
     <hr class="divider" />
@@ -236,16 +232,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 <CmsText as="p" class="label" field={x.pre} />
                 <CmsText as="h3" field={x.title} />
                 <CmsText as="p" field={x.text} />
-                <a class="link-cta" href={`/${lang}/fotografa/${x.slug}`}>{s.common.readMore} →</a>
+                <a class="link-cta" href={x.href}>{s.common.readMore} →</a>
               </div>
             </article>
           ))}
         </div>
-        <div class="dest-nav">
-          <button class="dest-arrow" data-prev aria-label="Previous">‹</button>
-          <span class="dest-counter" data-counter>01 / {pad(destinations.length)}</span>
-          <button class="dest-arrow" data-next aria-label="Next">›</button>
-        </div>
+        <CarouselNav lang={lang} count={destinations.length} />
       </div>
     </section>
 
@@ -269,61 +261,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <FaqSection label={h.faq.label} title={h.faq.title} items={h.faq.items} />
 
     <!-- Consulta tu fecha (banda oscura): bodas → WhatsApp · sesiones → reserva online -->
-    <section class="section availability band-dark" id="inquire" aria-labelledby="availTitle">
-      <div class="container avail-inner">
-        <CmsText as="p" class="label" field={h.inquire.label} />
-        <CmsText as="h2" id="availTitle" field={h.inquire.title} kind="rich" />
-        <CmsText as="p" class="avail-scarcity" field={h.inquire.scarcity} />
-        <CmsText as="p" class="avail-sub" field={h.inquire.sub} />
-        <form class="avail-form" id="availForm">
-          <div class="avail-field">
-            <label for="avDate">{s.inquire.eventDate}</label>
-            <input type="date" id="avDate" name="date" />
-          </div>
-          <div class="avail-field">
-            <label for="avPlace">{s.inquire.place}</label>
-            <input type="text" id="avPlace" name="place" placeholder={s.inquire.placePlaceholder} />
-          </div>
-          <div class="avail-field">
-            <label for="avType">{s.inquire.type}</label>
-            <select id="avType" name="type">{EVENT_TYPES.map((v) => <option value={v}>{s.inquire.eventTypes[v]}</option>)}</select>
-          </div>
-          <div class="avail-field">
-            <label for="avBudget">{s.inquire.budget}</label>
-            <select id="avBudget" name="budget">
-              <option value="">{s.inquire.optional}</option>
-              {BUDGETS.map((b) => <option value={b}>{b}</option>)}
-            </select>
-          </div>
-          <button type="submit" class="btn btn-primary" id="availBtn">
-            <Icon name="whatsapp" size={15} class="availBtn-wa" />
-            <span class="availBtn-label">{s.inquire.sendWhatsapp}</span>
-          </button>
-          <p class="avail-alt">{s.inquire.talkInstead} <a href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{s.inquire.videoCall}</a></p>
-          <CmsText as="p" class="avail-trust" field={h.inquire.trust} />
-        </form>
-      </div>
-    </section>
+    <CtaBand id="inquire" labelledBy="availTitle">
+      <CmsText as="p" class="label" field={h.inquire.label} />
+      <CmsText as="h2" id="availTitle" field={h.inquire.title} kind="rich" />
+      <CmsText as="p" class="avail-scarcity" field={h.inquire.scarcity} />
+      <CmsText as="p" class="avail-sub" field={h.inquire.sub} />
+      <InquireForm lang={lang} trust={h.inquire.trust} />
+    </CtaBand>
 
-    <!-- Instagram -->
-    <section class="ig-strip" aria-label="Instagram">
-      <div class="ig-head reveal">
-        <CmsText as="p" class="label" field={h.instagram.label} />
-        <a href={settings.instagram} target="_blank" rel="noopener">{igHandle}</a>
-      </div>
-      <div class="ig-strip-grid">
-        {igPhotos.map((p) => (
-          <a href={settings.instagram} target="_blank" rel="noopener" aria-label={`Instagram ${igHandle}`}>
-            <CmsImg image={p} alt="" sizes="(max-width: 640px) 33vw, 200px" />
-          </a>
-        ))}
-      </div>
-    </section>
+    <InstagramStrip lang={lang} label={h.instagram.label} photos={igPhotos} profileUrl={settings.instagram} handle={igHandle} />
   </main>
 
   <Footer lang={lang} />
 
-  <script type="application/json" id="homeConfig" set:html={JSON.stringify(homeConfig)} />
+  <script type="application/json" id="homeConfig" set:html={scriptJson(homeConfig)} />
   <script>
     import '../../scripts/home';
   </script>

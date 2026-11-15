@@ -22,8 +22,11 @@ export interface Props {
   /** Nodos JSON-LD propios de la página. */
   schema?: SchemaNode[];
   noindex?: boolean;
-  /** Foto principal (LCP) a precargar. */
-  preload?: { src: string; srcset?: string; media?: string };
+  /**
+   * Foto principal (LCP) a precargar. `sizes` debe ser el mismo del <img> (por defecto 100vw, foto a sangre):
+   * si no coinciden, el navegador precarga un ancho del srcset que luego no usa y descarga la foto dos veces.
+   */
+  preload?: { src: string; srcset?: string; sizes?: string; media?: string };
   /** WhatsApp del botón flotante; por defecto el mensaje general. */
   waHref?: string;
   /** Ancla de la barra fija en móvil (p. ej. '#inquire'). Sin ella no hay barra. */
@@ -34,13 +37,21 @@ export interface Props {
   standalone?: { ogLocale: string; waLabel: string };
 }
 
+/** Imagen al compartir si ni la página ni la home tienen una. */
+const FALLBACK_SHARE_IMAGE: ShareImage = { src: '/brand/google-business-logo-1080.jpg' };
+/** Idiomas en alfabeto cirílico: precargan las fuentes de ese subconjunto (scripts/gen-fonts.mjs). */
+const CYRILLIC_LANGS: readonly string[] = ['uk', 'ru'];
+/** Las 2 fuentes críticas que se precargan (el resto las pide styles/fonts.css al pintar). */
+const CRITICAL_FONTS = ['cormorant-garamond-400', 'manrope-400'];
+
 const { lang, title, description, path = '', image, schema, noindex = false, preload, mobileCta, showWhatsApp = true, standalone } = Astro.props;
 const uiLang: Lang = isLang(lang) ? lang : DEFAULT_LANG;
 const s = strings(uiLang);
 const waHref = Astro.props.waHref ?? waDefault(uiLang);
 const waLabel = standalone?.waLabel ?? s.common.waFloat;
-const shareImage = image ?? (await cmsShareImage(home.seo.image || home.hero.image)) ?? { src: '/brand/google-business-logo-1080.jpg' };
-const fontSubset = lang === 'uk' || lang === 'ru' ? 'cyrillic' : 'latin';
+const shareImage = image ?? (await cmsShareImage(home.seo.image || home.hero.image)) ?? FALLBACK_SHARE_IMAGE;
+const fontSubset = CYRILLIC_LANGS.includes(lang) ? 'cyrillic' : 'latin';
+const preloadSizes = preload?.srcset ? (preload.sizes ?? '100vw') : undefined;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -51,10 +62,9 @@ const fontSubset = lang === 'uk' || lang === 'ru' ? 'cyrillic' : 'latin';
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#FFFFFF" />
     <SeoHead lang={lang} title={title} description={description} path={path} image={shareImage} noindex={noindex} schema={schema} standalone={standalone} />
-    {preload && <link rel="preload" as="image" href={preload.src} imagesrcset={preload.srcset} imagesizes={preload.srcset ? '100vw' : undefined} media={preload.media} fetchpriority="high" />}
+    {preload && <link rel="preload" as="image" href={preload.src} imagesrcset={preload.srcset} imagesizes={preloadSizes} media={preload.media} fetchpriority="high" />}
     <!-- Fuentes self-hosted (scripts/gen-fonts.mjs): se precargan las 2 críticas del alfabeto de la página -->
-    <link rel="preload" as="font" type="font/woff2" href={`/fonts/cormorant-garamond-400-${fontSubset}.woff2`} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={`/fonts/manrope-400-${fontSubset}.woff2`} crossorigin />
+    {CRITICAL_FONTS.map((font) => <link rel="preload" as="font" type="font/woff2" href={`/fonts/${font}-${fontSubset}.woff2`} crossorigin />)}
   </head>
   <body>
     <!-- Gradiente de la bandera de Ucrania para los corazones (HeartMark), definido una sola vez -->

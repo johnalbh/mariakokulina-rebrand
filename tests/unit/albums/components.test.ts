@@ -1,0 +1,136 @@
+// Componentes .astro de álbumes (Container API): cuadro del portafolio, visor y página de álbum.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { album, photo } from './fixtures';
+
+const store = vi.hoisted(() => ({ publishedAlbums: vi.fn() }));
+vi.mock('../../../src/lib/albums/store', () => store);
+
+import AlbumCard from '../../../src/components/album/AlbumCard.astro';
+import AlbumLightbox from '../../../src/components/album/AlbumLightbox.astro';
+import AlbumPage from '../../../src/pages/[lang]/portafolio/[slug].astro';
+import { albumTile } from '../../../src/lib/albums/types';
+
+let container: AstroContainer;
+beforeEach(async () => { container = await AstroContainer.create(); });
+
+/** En desarrollo Astro añade data-astro-source-* a cada elemento: se quitan para comparar el marcado real. */
+const clean = (html: string) => html.replace(/ data-astro-source-[a-z]+="[^"]*"/g, '');
+const render = async (c: Parameters<AstroContainer['renderToString']>[0], props: Record<string, unknown>) => clean(await container.renderToString(c, { props }));
+const renderPage = async (params: Record<string, string>) => {
+  const res = await container.renderToResponse(AlbumPage, { params });
+  return { status: res.status, html: clean(await res.text()) };
+};
+
+const tile = albumTile(album({ category: 'couple', coverId: 'p2' }), 'es');
+
+describe('AlbumCard', () => {
+  it('enlaza al álbum con la portada en srcset, el nº de fotos y la categoría traducida', async () => {
+    const html = await render(AlbumCard, { tile, lang: 'es' });
+    expect(html).toContain('href="/es/portafolio/boda-en-marbella"');
+    expect(html).toContain('src="/photos/albums/boda/p2-thumb.jpg"');
+    expect(html).toContain('/photos/albums/boda/p2-thumb.jpg 480w, /photos/albums/boda/p2-mid.jpg 960w, /photos/albums/boda/p2.jpg 1600w');
+    expect(html).toContain('alt="Boda en Marbella"');
+    expect(html).toMatch(/data-slot="count">Álbum · 3</);
+    expect(html).toMatch(/data-slot="meta">Parejas · Marbella</);
+    expect(html).toContain('width="1600"');
+  });
+
+  it('en la rejilla de la home lleva datos para filtrar, corazón y «Ver álbum»', async () => {
+    const html = await render(AlbumCard, { tile, lang: 'en', full: true, hidden: true });
+    expect(html).toContain('data-cat="couple"');
+    expect(html).toContain('data-slug="boda-en-marbella"');
+    expect(html).toContain('data-count="3"');
+    expect(html).toContain('hidden');
+    expect(html).toContain('View album →');
+    expect(html).toMatch(/data-slot="meta">Couples · Marbella</);
+  });
+
+  it('fuera de la home no lleva atributos de filtro ni enlace extra', async () => {
+    const html = await render(AlbumCard, { tile, lang: 'es' });
+    expect(html).not.toContain('data-cat=');
+    expect(html).not.toContain('pf-item-link');
+  });
+});
+
+describe('AlbumLightbox', () => {
+  it('marcado que espera src/scripts/lightbox.ts, con etiquetas en el idioma', async () => {
+    const html = await render(AlbumLightbox, { lang: 'uk' });
+    for (const id of ['albumLb', 'albLbClose', 'albLbStage', 'albLbPrev', 'albLbImg', 'albLbNext', 'albLbCounter', 'albLbTitle', 'albLbMeta', 'albLbThumbs']) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('aria-label="Закрити"');
+    expect(html).toContain('aria-label="Фото альбому"');
+  });
+});
+
+describe('página de álbum /[lang]/portafolio/[slug]', () => {
+  const page = album({
+    id: 'a1', slug: 'boda', coverId: 'p2', photos: [photo('p1', '/x', { w: 1000, h: 1500 }), photo('p2', '/x')],
+    i18n: { en: { title: 'Wedding', location: 'Marbella', date: 'June 2026' } },
+  });
+  const others = [2, 3, 4, 5].map((n) => album({ id: `o${n}`, slug: `otro-${n}`, title: `Otro ${n}` }));
+
+  it('404 si el álbum no está publicado (o no existe)', async () => {
+    store.publishedAlbums.mockResolvedValue(others);
+    expect((await renderPage({ lang: 'es', slug: 'boda' })).status).toBe(404);
+  });
+
+  it('404 con un idioma que no existe', async () => {
+    store.publishedAlbums.mockResolvedValue([page]);
+    expect((await renderPage({ lang: 'fr', slug: 'boda' })).status).toBe(404);
+  });
+
+  it('rejilla en el orden del álbum, alt traducido, portada marcada y datos del visor', async () => {
+    store.publishedAlbums.mockResolvedValue([page, ...others]);
+    const { status, html } = await renderPage({ lang: 'en', slug: 'boda' });
+    expect(status).toBe(200);
+    expect(html).toContain('<h1>Wedding</h1>');
+    expect(html).toContain('alt="Wedding, Marbella (1/2)"');
+    expect(html).toContain('style="--r:0.6667"');
+    expect(html.match(/class="album-photo"/g)).toHaveLength(2);
+    expect(html.match(/album-cover-badge/g)).toHaveLength(1);
+    expect(html.indexOf('album-cover-badge')).toBeGreaterThan(html.indexOf('data-i="1"'));
+    const data = JSON.parse(html.match(/<script type="application\/json" id="albumLightboxData">(.*?)<\/script>/s)![1]);
+    expect(data).toEqual({
+      title: 'Wedding',
+      meta: 'Weddings · Marbella · June 2026',
+      photos: [
+        { src: '/x/p1.jpg', thumb: '/x/p1-thumb.jpg', alt: 'Wedding, Marbella (1/2)' },
+        { src: '/x/p2.jpg', thumb: '/x/p2-thumb.jpg', alt: 'Wedding, Marbella (2/2)' },
+      ],
+    });
+  });
+
+  it('«Sigue mirando» enseña hasta 3 álbumes más, sin repetir el actual', async () => {
+    store.publishedAlbums.mockResolvedValue([page, ...others]);
+    const { html } = await renderPage({ lang: 'es', slug: 'boda' });
+    const links = [...html.matchAll(/class="pf-item" href="\/es\/portafolio\/([^"]+)"/g)].map((m) => m[1]);
+    expect(links).toEqual(['otro-2', 'otro-3', 'otro-4']);
+    expect(store.publishedAlbums).toHaveBeenCalledTimes(1);
+  });
+
+  it('un título con «</script>» no rompe los datos del visor', async () => {
+    store.publishedAlbums.mockResolvedValue([album({ slug: 'boda', title: 'Boda </script><img src=x onerror=alert(1)>' })]);
+    const { html } = await renderPage({ lang: 'es', slug: 'boda' });
+    const raw = html.match(/<script type="application\/json" id="albumLightboxData">(.*?)<\/script>/s)![1];
+    expect(raw).not.toContain('<');
+    expect(JSON.parse(raw).title).toBe('Boda </script><img src=x onerror=alert(1)>');
+  });
+
+  it('el preload de la primera foto usa los mismos sizes que la rejilla (una sola descarga)', async () => {
+    store.publishedAlbums.mockResolvedValue([page]);
+    const { html } = await renderPage({ lang: 'es', slug: 'boda' });
+    const preload = html.match(/<link rel="preload" as="image"[^>]*imagesizes="([^"]+)"/)![1];
+    const first = html.match(/class="album-photo"[^>]*>\s*<img [^>]*sizes="([^"]+)"/)![1];
+    expect(preload).toBe(first);
+    expect(preload).not.toBe('100vw');
+  });
+
+  it('sin más álbumes no pinta «Sigue mirando»', async () => {
+    store.publishedAlbums.mockResolvedValue([page]);
+    const { html } = await renderPage({ lang: 'es', slug: 'boda' });
+    expect(html).not.toContain('album-more');
+  });
+});

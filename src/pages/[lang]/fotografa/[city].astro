@@ -5,28 +5,34 @@ import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/layout/Header.astro';
 import Footer from '../../../components/layout/Footer.astro';
 import PhotoStrip from '../../../components/sections/PhotoStrip.astro';
+import HeroIntro from '../../../components/sections/HeroIntro.astro';
 import NumberedSteps from '../../../components/sections/NumberedSteps.astro';
+import CtaBand from '../../../components/sections/CtaBand.astro';
 import SectionHead from '../../../components/ui/SectionHead.astro';
 import CmsText from '../../../components/ui/CmsText.astro';
 import { LANGS, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
-import { cities, getCity, testimonials, tr, rich, waLink, type City } from '../../../lib/cms';
+import { cities, getCity, testimonials, tr, rich, waLink } from '../../../lib/cms';
 import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
 import { breadcrumbs, photographyService } from '../../../lib/seo/schema';
 import { citySeo } from '../../../lib/seo/pages';
+import { PATHS, localPath } from '../../../lib/seo/urls';
 
 export function getStaticPaths() {
   return LANGS.flatMap((lang) => cities.map((c) => ({ params: { lang, city: c.slug } })));
 }
 
 const lang = Astro.params.lang as Lang;
-const city = getCity(Astro.params.city!) as City;
+const city = getCity(Astro.params.city ?? '');
+if (!city) throw new Error(`[fotografa] Ciudad desconocida: ${Astro.params.city}`);
 const s = strings(lang);
-const t = (v: Parameters<typeof tr>[0]) => tr(v, lang);
-const inCity = t(city.inCity);
-const path = `fotografa/${city.slug}`;
+const inCity = tr(city.inCity, lang);
+const path = PATHS.city(city.slug);
+const home = localPath(lang);
 
 const heroFrames = (await Promise.all(city.photos.map((p) => cmsImage(p, [480, 800, 1200])))).filter((x): x is CmsImage => Boolean(x));
+// Tira de portada: tantas columnas como fotos; la primera se precarga (LCP) con los mismos `sizes`.
+const stripSizes = `(max-width: 640px) 78vw, (max-width: 1024px) 50vw, ${Math.round(100 / Math.max(1, heroFrames.length))}vw`;
 const spots = city.spots.map((x) => ({ title: x.name, body: x.blurb }));
 const quote = testimonials.items[0];
 const waHref = waLink(s.city.waMessage(inCity));
@@ -47,7 +53,7 @@ const schema = [
   image={shareImage && { ...shareImage, alt: title }}
   schema={schema}
   waHref={waHref}
-  preload={heroFrames[0] && { src: heroFrames[0].src, srcset: heroFrames[0].srcset }}
+  preload={heroFrames[0] && { src: heroFrames[0].src, srcset: heroFrames[0].srcset, sizes: stripSizes }}
   mobileCta="#cta"
 >
   <Header lang={lang} />
@@ -56,21 +62,18 @@ const schema = [
     <PhotoStrip
       images={heroFrames}
       label={`Maria Kokulina · ${city.name}`}
-      sizes={`(max-width: 640px) 78vw, (max-width: 1024px) 50vw, ${Math.round(100 / Math.max(1, heroFrames.length))}vw`}
+      sizes={stripSizes}
       firstAlt={`${s.city.photographer} ${inCity} · Maria Kokulina`}
       priority
     />
-    <section class="hero-intro">
-      <div class="container text-block reveal">
-        <span class="text-block-mark" aria-hidden="true"></span>
-        <p class="label">Maria Kokulina · Costa del Sol</p>
-        <h1 set:html={rich(s.city.heading(inCity))} />
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#cta">{s.common.checkDate}</a>
-          <a class="link-cta" href={`/${lang}/#portfolio`}>{s.common.viewPortfolio} →</a>
-        </div>
+    <HeroIntro>
+      <p class="label">Maria Kokulina · Costa del Sol</p>
+      <h1 set:html={rich(s.city.heading(inCity))} />
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#cta">{s.common.checkDate}</a>
+        <a class="link-cta" href={`${home}#portfolio`}>{s.common.viewPortfolio} →</a>
       </div>
-    </section>
+    </HeroIntro>
 
     <section class="statement">
       <CmsText as="p" class="reveal" field={city.intro} />
@@ -97,12 +100,12 @@ const schema = [
     <section class="section container" aria-labelledby="cityScvTitle">
       <SectionHead id="cityScvTitle" label={s.city.experiences} title={s.city.createTogether} />
       <div class="city-links reveal">
-        <a class="city-link" href={`/${lang}/bodas`}>
+        <a class="city-link" href={localPath(lang, PATHS.weddings)}>
           <b>{s.nav.weddings} {inCity}</b>
           <span>{s.city.weddingsSub}</span>
           <span class="city-link-cta">{s.common.viewCollections}</span>
         </a>
-        <a class="city-link" href={`/${lang}/reservar`}>
+        <a class="city-link" href={localPath(lang, PATHS.booking)}>
           <b>{s.city.sessions}</b>
           <span>{s.city.sessionsSub}</span>
           <span class="city-link-cta">{s.common.bookOnline}</span>
@@ -111,17 +114,15 @@ const schema = [
     </section>
 
     <!-- Llamada final -->
-    <section class="section availability band-dark" id="cta" aria-labelledby="cityCtaTitle">
-      <div class="container avail-inner">
-        <p class="label">{s.common.letsBegin}</p>
-        <h2 id="cityCtaTitle" set:html={rich(s.city.ctaTitle(inCity))} />
-        <p class="avail-sub">{s.city.ctaSub}</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href={waHref} target="_blank" rel="noopener">{s.city.writeWhatsapp}</a>
-          <a class="link-cta" href={`/${lang}/#inquire`}>{s.city.orForm}</a>
-        </div>
+    <CtaBand id="cta" labelledBy="cityCtaTitle">
+      <p class="label">{s.common.letsBegin}</p>
+      <h2 id="cityCtaTitle" set:html={rich(s.city.ctaTitle(inCity))} />
+      <p class="avail-sub">{s.city.ctaSub}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={waHref} target="_blank" rel="noopener">{s.city.writeWhatsapp}</a>
+        <a class="link-cta" href={`${home}#inquire`}>{s.city.orForm}</a>
       </div>
-    </section>
+    </CtaBand>
   </main>
 
   <Footer lang={lang} />

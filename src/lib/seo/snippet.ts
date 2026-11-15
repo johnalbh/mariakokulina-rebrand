@@ -79,46 +79,73 @@ export interface Check { level: Level; text: string }
 
 const has = (text: string, k: Keyword) => { const n = norm(text); return k.match.some((m) => n.includes(m)); };
 
+/** El nombre de Maria en el título, en alfabeto latino o cirílico. */
+const BRAND_IN_TITLE = /kokulin|кокулін/i;
+
+function titleChecks(title: string, titlePx = 0): Check[] {
+  const n = title.length;
+  const out: Check[] = [];
+  if (!n) out.push({ level: 'error', text: 'Falta el título: Google inventará uno a partir de la página.' });
+  else if (n > LIMITS.title.max || titlePx > LIMITS.title.px)
+    out.push({ level: 'warn', text: `Título largo (${n} caracteres): Google lo cortará con «…». Mejor 50–60.` });
+  else if (n < LIMITS.title.min) out.push({ level: 'warn', text: `Título corto (${n} caracteres): aprovecha hasta 60 con el servicio y el lugar.` });
+  else out.push({ level: 'ok', text: `Título de buena longitud (${n} caracteres).` });
+
+  if (n && !BRAND_IN_TITLE.test(title)) out.push({ level: 'tip', text: 'Termina el título con «| Maria Kokulina»: ayuda a que te reconozcan y te busquen por nombre.' });
+  return out;
+}
+
+function descriptionChecks(description: string): Check[] {
+  const n = description.length;
+  if (!n) return [{ level: 'error', text: 'Falta la descripción: Google mostrará un trozo cualquiera de la página.' }];
+  if (n > LIMITS.description.max) return [{ level: 'warn', text: `Descripción larga (${n} caracteres): se cortará hacia el carácter 160.` }];
+  if (n < LIMITS.description.min) return [{ level: 'warn', text: `Descripción corta (${n} caracteres): cuenta qué ofreces, dónde y por qué tú (120–160).` }];
+  return [{ level: 'ok', text: `Descripción de buena longitud (${n} caracteres).` }];
+}
+
+function keywordChecks(r: SnippetText, focus: (Keyword | null)[]): Check[] {
+  if (!r.title && !r.description) return [];
+  return focus.filter((k): k is Keyword => k !== null).map((k): Check => {
+    if (has(r.title, k)) return { level: 'ok', text: `El título incluye «${k.label}».` };
+    if (has(r.description, k)) return { level: 'tip', text: `«${k.label}» está en la descripción; si cabe, ponlo también en el título (pesa más).` };
+    return { level: 'warn', text: `No aparece «${k.label}»: es lo que la gente escribe en Google para encontrar esta página.` };
+  });
+}
+
+function sourceChecks(r: ResolvedSnippet): Check[] {
+  const out: Check[] = [];
+  if (r.titleSource === 'es' || r.descriptionSource === 'es')
+    out.push({ level: 'warn', text: 'Sin traducir: en este idioma Google verá el texto en español.' });
+  if (r.titleSource === 'auto' || r.descriptionSource === 'auto')
+    out.push({ level: 'info', text: 'Se usa el texto automático. Puedes escribir uno propio para afinarlo.' });
+  return out;
+}
+
 /**
  * Revisa un snippet ya resuelto. Mensajes para Maria (en español, sin jerga).
  * `titlePx`: ancho real del título a 20 px Arial (solo en el navegador; si no, se usan los caracteres).
  */
 export function checkSnippet(r: ResolvedSnippet, opts: { focus?: (Keyword | null)[]; titlePx?: number } = {}): Check[] {
-  const out: Check[] = [];
-  const tl = r.title.length, dl = r.description.length;
-
-  if (!tl) out.push({ level: 'error', text: 'Falta el título: Google inventará uno a partir de la página.' });
-  else if (tl > LIMITS.title.max || (opts.titlePx ?? 0) > LIMITS.title.px)
-    out.push({ level: 'warn', text: `Título largo (${tl} caracteres): Google lo cortará con «…». Mejor 50–60.` });
-  else if (tl < LIMITS.title.min) out.push({ level: 'warn', text: `Título corto (${tl} caracteres): aprovecha hasta 60 con el servicio y el lugar.` });
-  else out.push({ level: 'ok', text: `Título de buena longitud (${tl} caracteres).` });
-
-  if (tl && !/kokulin|кокулін/i.test(r.title)) out.push({ level: 'tip', text: 'Termina el título con «| Maria Kokulina»: ayuda a que te reconozcan y te busquen por nombre.' });
-
-  if (!dl) out.push({ level: 'error', text: 'Falta la descripción: Google mostrará un trozo cualquiera de la página.' });
-  else if (dl > LIMITS.description.max) out.push({ level: 'warn', text: `Descripción larga (${dl} caracteres): se cortará hacia el carácter 160.` });
-  else if (dl < LIMITS.description.min) out.push({ level: 'warn', text: `Descripción corta (${dl} caracteres): cuenta qué ofreces, dónde y por qué tú (120–160).` });
-  else out.push({ level: 'ok', text: `Descripción de buena longitud (${dl} caracteres).` });
-
-  for (const k of opts.focus ?? []) {
-    if (!k || (!tl && !dl)) continue;
-    if (has(r.title, k)) out.push({ level: 'ok', text: `El título incluye «${k.label}».` });
-    else if (has(r.description, k)) out.push({ level: 'tip', text: `«${k.label}» está en la descripción; si cabe, ponlo también en el título (pesa más).` });
-    else out.push({ level: 'warn', text: `No aparece «${k.label}»: es lo que la gente escribe en Google para encontrar esta página.` });
-  }
-
-  if (r.titleSource === 'es' || r.descriptionSource === 'es')
-    out.push({ level: 'warn', text: 'Sin traducir: en este idioma Google verá el texto en español.' });
-  if (r.titleSource === 'auto' || r.descriptionSource === 'auto')
-    out.push({ level: 'info', text: 'Se usa el texto automático. Puedes escribir uno propio para afinarlo.' });
-
-  return out;
+  return [
+    ...titleChecks(r.title, opts.titlePx),
+    ...descriptionChecks(r.description),
+    ...keywordChecks(r, opts.focus ?? []),
+    ...sourceChecks(r),
+  ];
 }
 
 const PENALTY: Record<Level, number> = { error: 40, warn: 15, tip: 4, info: 0, ok: 0 };
 
 /** Nota de 0 a 100 a partir de las comprobaciones. */
 export const snippetScore = (checks: Check[]) => Math.max(0, 100 - checks.reduce((n, c) => n + PENALTY[c.level], 0));
+
+/** Desde qué nota se pinta en verde (good) o en ámbar (fair); por debajo, en rojo (poor). */
+export const SCORE_TONES = { good: 85, fair: 60 } as const;
+export type ScoreTone = 'good' | 'fair' | 'poor';
+
+/** Color de una nota (insignia, punto de cada idioma, informe). */
+export const scoreTone = (score: number): ScoreTone =>
+  score >= SCORE_TONES.good ? 'good' : score >= SCORE_TONES.fair ? 'fair' : 'poor';
 
 /** Texto de la URL tal como lo pinta Google: «https://mariakokulina.com › es › bodas». */
 export const breadcrumbUrl = (url: string) => {

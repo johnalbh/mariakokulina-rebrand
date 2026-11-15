@@ -1,8 +1,50 @@
 ---
+// /retrit-po-retushi/ — landing independiente (en ruso) del ретрит по ретуши para fotógrafos.
+// Fuera del esquema /<lang>/: canonical propio y sin hreflang (Layout `standalone`), con su propio WhatsApp,
+// sus fotos (public/photos/retreat/) y su propio estilo (bloque <style> de abajo, clases rh-*).
+// Todos los textos están en las constantes de este bloque; el marcado solo los recorre.
 import Layout from '../layouts/Layout.astro';
 
-const WA = '380930375893';
-const waHref = `https://wa.me/${WA}?text=${encodeURIComponent('Здравствуйте! Хочу записаться на ретрит по ретуши. Подскажите детали.')}`;
+/** WhatsApp de inscripción al retiro (distinto del de las sesiones de fotos). */
+const RETREAT_WHATSAPP = '380930375893';
+const RETREAT_WA_MESSAGE = 'Здравствуйте! Хочу записаться на ретрит по ретуши. Подскажите детали.';
+const waHref = `https://wa.me/${RETREAT_WHATSAPP}?text=${encodeURIComponent(RETREAT_WA_MESSAGE)}`;
+const PHOTOS = '/photos/retreat';
+const INSTAGRAM = 'https://www.instagram.com/mariakokulina/';
+
+const seo = {
+  title: 'Ретрит по ретуши | Мария Кокулина, Фотограф в Малаге',
+  description: 'Клуб поддержки и ретрит по ретуши для фотографов. Старт: 11 марта. Группа до 5 человек. 1 месяц. Онлайн.',
+};
+
+const navLinks = [
+  { href: 'https://mariakokulina.com/portraits', label: 'Портфолио' },
+  { href: 'https://mariakokulina.com/education', label: 'Обучение' },
+];
+
+const heroBadges = [
+  { value: '11 марта', label: 'старт' },
+  { value: '≤ 5', label: 'человек' },
+  { value: '4', label: 'Zoom-встречи' },
+];
+
+const goals = [
+  { icon: '📁', title: 'Портфолио', text: 'Профессионально оформленное портфолио, которое привлекает клиентов.' },
+  { icon: '✦', title: 'Уникальный стиль', text: 'Ваш почерк, кадры, которые узнают среди тысяч других.' },
+  { icon: '⚡', title: 'Скорость', text: 'Ускоренный и комфортный процесс обработки без потери качества.' },
+];
+
+/** Tarjetas del bloque «Что вас ждёт» (la primera, destacada). */
+const features = [
+  { title: 'Трюки профессионалов', text: 'Простые методы обработки, которые сделают ваши фото дорогими и качественными.' },
+  { title: 'Секреты процесса', text: 'Быстрый отбор кадров, свой стиль, планирование ленты Instagram.' },
+  { title: 'Личная обратная связь', text: 'Разбор вашего портфолио и помощь в создании уникального стиля от Марии.' },
+];
+
+const stripPhotos = [
+  { src: `${PHOTOS}/img5.jpg`, alt: 'Результаты обучения ретуши' },
+  { src: `${PHOTOS}/img9.jpg`, alt: 'Навыки ретуши и обработки' },
+];
 
 const blocks = [
   {
@@ -16,7 +58,7 @@ const blocks = [
       'Как ускорить процесс с помощью ИИ',
       '2-часовой Zoom-звонок с разбором работ',
     ],
-    img: '/photos/retreat/img3.jpg',
+    img: `${PHOTOS}/img3.jpg`,
   },
   {
     num: '02',
@@ -29,7 +71,7 @@ const blocks = [
       'Как не выгорать в работе',
       '2-часовой Zoom-звонок, анализ ленты и новое планирование',
     ],
-    img: '/photos/retreat/img4.jpg',
+    img: `${PHOTOS}/img4.jpg`,
   },
   {
     num: '03',
@@ -41,15 +83,51 @@ const blocks = [
       'Анализ портфолио каждого участника',
       'Финальные ответы на вопросы',
     ],
-    img: '/photos/retreat/img7.jpg',
+    img: `${PHOTOS}/img7.jpg`,
   },
 ];
+
+const bonuses = [
+  '10 пресетов от Марии',
+  'Workbook по созданию своего стиля',
+  'Список приложений, которые ускорят процесс создания контента',
+];
+
+const formatSteps = [
+  'Закрытая Telegram-группа для общения и обмена опытом',
+  'Продолжительность курса, 1 месяц',
+  '4 Zoom-встречи, разбор ваших работ и создание вашего стиля',
+  'Группа до 5 человек, каждый получает внимание',
+];
+
+const results = [
+  'Творческие инсайты и общение в сообществе единомышленников',
+  'Яркое портфолио и профессиональная ретушь, которая продаёт',
+  'Чёткий шаг вперёд, от любителя к востребованному фотографу',
+];
+
+const bio = [
+  '15 лет в фотографии',
+  '2 года с Freepik как коммерческий фотограф',
+  '1 год ретушёром в крупной стоковой компании Испании',
+  'Более 500 семейных историй и 300 коммерческих съёмок',
+  'Съёмки для SYNLAB, CENTAURO, EXPANISH, AMAZON, ETSY и других брендов',
+];
+
+const faqs = [
+  { q: 'Когда начинается следующий поток?', a: 'Ближайший старт, 11 марта. Места ограничены, группа до 5 человек.' },
+  { q: 'Подходит ли курс для начинающих?', a: 'Да. Курс подходит как начинающим, так и фотографам с опытом, которые хотят систематизировать и улучшить стиль обработки.' },
+  { q: 'Как проходят занятия?', a: '4 Zoom-встречи в закрытой группе + Telegram-чат для вопросов и общения между встречами.' },
+  { q: 'Есть ли у вас вопросы?', a: 'Напишите мне в WhatsApp, отвечу в течение нескольких часов.' },
+];
+
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Layout
   lang="ru"
-  title="Ретрит по ретуши | Мария Кокулина, Фотограф в Малаге"
-  description="Клуб поддержки и ретрит по ретуши для фотографов. Старт: 11 марта. Группа до 5 человек. 1 месяц. Онлайн."
+  title={seo.title}
+  description={seo.description}
   path="retrit-po-retushi"
   standalone={{ ogLocale: 'ru_RU', waLabel: 'Написать' }}
   waHref={waHref}
@@ -60,8 +138,7 @@ const blocks = [
     <div class="rh-container rh-nav">
       <a class="rh-brand" href="/">Maria Kokulina</a>
       <nav class="rh-nav-links">
-        <a href="https://mariakokulina.com/portraits" target="_blank" rel="noopener">Портфолио</a>
-        <a href="https://mariakokulina.com/education" target="_blank" rel="noopener">Обучение</a>
+        {navLinks.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
       </nav>
       <a class="rh-btn rh-btn-gold" href={waHref} target="_blank" rel="noopener">Записаться</a>
     </div>
@@ -69,12 +146,10 @@ const blocks = [
 
   <main>
 
-    <!-- ══════════════════════════════════════
-         HERO, full-bleed split
-    ══════════════════════════════════════ -->
+    <!-- HERO, foto a sangre con el texto a la izquierda -->
     <section class="rh-hero">
       <div class="rh-hero-bg">
-        <img src="/photos/retreat/img1-main.jpg" alt="Мария Кокулина" />
+        <img src={`${PHOTOS}/img1-main.jpg`} alt="Мария Кокулина" />
         <div class="rh-hero-overlay"></div>
       </div>
       <div class="rh-container rh-hero-inner">
@@ -89,18 +164,12 @@ const blocks = [
             которое говорит само за себя.
           </p>
           <div class="rh-hero-badges">
-            <div class="rh-badge">
-              <strong>11 марта</strong>
-              <span>старт</span>
-            </div>
-            <div class="rh-badge">
-              <strong>≤ 5</strong>
-              <span>человек</span>
-            </div>
-            <div class="rh-badge">
-              <strong>4</strong>
-              <span>Zoom-встречи</span>
-            </div>
+            {heroBadges.map((b) => (
+              <div class="rh-badge">
+                <strong>{b.value}</strong>
+                <span>{b.label}</span>
+              </div>
+            ))}
           </div>
           <a class="rh-btn rh-btn-gold rh-btn-lg" href={waHref} target="_blank" rel="noopener">
             Записаться на ретрит
@@ -112,9 +181,7 @@ const blocks = [
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         ПОЧЕМУ, цитата + акцент
-    ══════════════════════════════════════ -->
+    <!-- ПОЧЕМУ: cita de Maria -->
     <section class="rh-why-section">
       <div class="rh-container">
         <blockquote class="rh-quote reveal">
@@ -128,9 +195,7 @@ const blocks = [
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         ЦЕЛИ, светлый блок
-    ══════════════════════════════════════ -->
+    <!-- ЦЕЛИ: bloque claro con 3 tarjetas -->
     <section class="rh-goals-section">
       <div class="rh-container">
         <div class="rh-goals-grid">
@@ -139,11 +204,7 @@ const blocks = [
             <h2>Результат,<br />который виден</h2>
           </div>
           <div class="rh-goals-cards">
-            {[
-              { icon: '📁', title: 'Портфолио', text: 'Профессионально оформленное портфолио, которое привлекает клиентов.' },
-              { icon: '✦', title: 'Уникальный стиль', text: 'Ваш почерк, кадры, которые узнают среди тысяч других.' },
-              { icon: '⚡', title: 'Скорость', text: 'Ускоренный и комфортный процесс обработки без потери качества.' },
-            ].map((c, i) => (
+            {goals.map((c, i) => (
               <article class="rh-goal-card reveal" style={`--i:${i}`}>
                 <span class="rh-goal-icon">{c.icon}</span>
                 <h3>{c.title}</h3>
@@ -155,9 +216,7 @@ const blocks = [
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         ЧТО ВАС ЖДЁТ, bento dark
-    ══════════════════════════════════════ -->
+    <!-- ЧТО ВАС ЖДЁТ: rejilla oscura (foto + 3 tarjetas) -->
     <section class="rh-features-section">
       <div class="rh-container">
         <div class="rh-section-head reveal">
@@ -166,38 +225,25 @@ const blocks = [
         </div>
         <div class="rh-bento">
           <div class="rh-bento-img reveal">
-            <img src="/photos/retreat/img2.png" alt="Что вас ждёт на ретрите" loading="lazy" />
+            <img src={`${PHOTOS}/img2.png`} alt="Что вас ждёт на ретрите" loading="lazy" />
           </div>
-          <article class="rh-bento-card rh-bento-card--accent reveal">
-            <span class="rh-bento-num">1</span>
-            <h3>Трюки профессионалов</h3>
-            <p>Простые методы обработки, которые сделают ваши фото дорогими и качественными.</p>
-          </article>
-          <article class="rh-bento-card reveal">
-            <span class="rh-bento-num">2</span>
-            <h3>Секреты процесса</h3>
-            <p>Быстрый отбор кадров, свой стиль, планирование ленты Instagram.</p>
-          </article>
-          <article class="rh-bento-card reveal">
-            <span class="rh-bento-num">3</span>
-            <h3>Личная обратная связь</h3>
-            <p>Разбор вашего портфолио и помощь в создании уникального стиля от Марии.</p>
-          </article>
+          {features.map((f, i) => (
+            <article class:list={['rh-bento-card', { 'rh-bento-card--accent': i === 0 }, 'reveal']}>
+              <span class="rh-bento-num">{i + 1}</span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         ФОТО-ПОЛОСА, full width
-    ══════════════════════════════════════ -->
+    <!-- Tira de 2 fotos a todo el ancho -->
     <div class="rh-photo-strip reveal">
-      <img src="/photos/retreat/img5.jpg" alt="Результаты обучения ретуши" loading="lazy" />
-      <img src="/photos/retreat/img9.jpg" alt="Навыки ретуши и обработки" loading="lazy" />
+      {stripPhotos.map((p) => <img src={p.src} alt={p.alt} loading="lazy" />)}
     </div>
 
-    <!-- ══════════════════════════════════════
-         ПРОГРАММА КУРСА
-    ══════════════════════════════════════ -->
+    <!-- ПРОГРАММА: 3 bloques (foto y texto alternando lado) + bonos -->
     <section class="rh-program-section">
       <div class="rh-container">
         <div class="rh-section-head reveal">
@@ -206,7 +252,7 @@ const blocks = [
         </div>
         <div class="rh-program-list">
           {blocks.map((b, i) => (
-            <div class={`rh-program-item reveal ${i % 2 === 1 ? 'rh-program-item--flip' : ''}`} style={`--i:${i}`}>
+            <div class:list={['rh-program-item', 'reveal', { 'rh-program-item--flip': i % 2 === 1 }]} style={`--i:${i}`}>
               <div class="rh-program-img">
                 <img src={b.img} alt={b.title} loading="lazy" />
                 <span class="rh-program-badge">{b.num}</span>
@@ -215,7 +261,7 @@ const blocks = [
                 <h3>{b.title}</h3>
                 <p class="rh-program-desc">{b.desc}</p>
                 <ul class="rh-program-ul">
-                  {b.items.map(item => <li>{item}</li>)}
+                  {b.items.map((item) => <li>{item}</li>)}
                 </ul>
               </div>
             </div>
@@ -230,14 +276,10 @@ const blocks = [
           </div>
           <div class="rh-bonuses-inner">
             <div class="rh-bonuses-img">
-              <img src="/photos/retreat/img6.png" alt="Бонусы ретрита" loading="lazy" />
+              <img src={`${PHOTOS}/img6.png`} alt="Бонусы ретрита" loading="lazy" />
             </div>
             <ul class="rh-bonuses-list">
-              {[
-                '10 пресетов от Марии',
-                'Workbook по созданию своего стиля',
-                'Список приложений, которые ускорят процесс создания контента',
-              ].map(item => (
+              {bonuses.map((item) => (
                 <li>
                   <span class="rh-bonus-star">★</span>
                   <span>{item}</span>
@@ -249,27 +291,20 @@ const blocks = [
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         КАК ПРОХОДИТ, тёмный блок
-    ══════════════════════════════════════ -->
+    <!-- КАК ПРОХОДИТ: bloque oscuro con los pasos numerados -->
     <section class="rh-format-section">
       <div class="rh-container">
         <div class="rh-format-inner">
           <div class="rh-format-img reveal">
-            <img src="/photos/retreat/img8.png" alt="Формат ретрита" loading="lazy" />
+            <img src={`${PHOTOS}/img8.png`} alt="Формат ретрита" loading="lazy" />
           </div>
           <div class="rh-format-content">
             <span class="rh-eyebrow rh-eyebrow--light">Организация</span>
             <h2 class="reveal">Как проходит<br />ретрит</h2>
             <ol class="rh-format-ol">
-              {[
-                'Закрытая Telegram-группа для общения и обмена опытом',
-                'Продолжительность курса, 1 месяц',
-                '4 Zoom-встречи, разбор ваших работ и создание вашего стиля',
-                'Группа до 5 человек, каждый получает внимание',
-              ].map((item, i) => (
+              {formatSteps.map((item, i) => (
                 <li class="reveal" style={`--i:${i}`}>
-                  <span class="rh-ol-num">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="rh-ol-num">{pad(i + 1)}</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -279,9 +314,7 @@ const blocks = [
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         РЕЗУЛЬТАТ, кремовый
-    ══════════════════════════════════════ -->
+    <!-- РЕЗУЛЬТАТ: bloque crema -->
     <section class="rh-results-section">
       <div class="rh-container">
         <div class="rh-section-head reveal">
@@ -289,40 +322,28 @@ const blocks = [
           <h2>Какой результат<br />вы получите?</h2>
         </div>
         <div class="rh-results-grid">
-          {[
-            { num: '01', text: 'Творческие инсайты и общение в сообществе единомышленников' },
-            { num: '02', text: 'Яркое портфолио и профессиональная ретушь, которая продаёт' },
-            { num: '03', text: 'Чёткий шаг вперёд, от любителя к востребованному фотографу' },
-          ].map((r, i) => (
+          {results.map((text, i) => (
             <div class="rh-result-item reveal" style={`--i:${i}`}>
-              <span class="rh-result-num">{r.num}</span>
-              <p>{r.text}</p>
+              <span class="rh-result-num">{pad(i + 1)}</span>
+              <p>{text}</p>
             </div>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         ОПЫТ МАРИИ, big portrait
-    ══════════════════════════════════════ -->
+    <!-- ОПЫТ МАРИИ: retrato + trayectoria -->
     <section class="rh-bio-section">
       <div class="rh-container">
         <div class="rh-bio-inner">
           <div class="rh-bio-img reveal">
-            <img src="/photos/retreat/img10.jpg" alt="Мария Кокулина, фотограф и ретушёр" loading="lazy" />
+            <img src={`${PHOTOS}/img10.jpg`} alt="Мария Кокулина, фотограф и ретушёр" loading="lazy" />
           </div>
           <div class="rh-bio-text">
             <span class="rh-eyebrow">Ваш наставник</span>
             <h2 class="reveal">Мария Кокулина</h2>
             <ul class="rh-bio-ul">
-              {[
-                '15 лет в фотографии',
-                '2 года с Freepik как коммерческий фотограф',
-                '1 год ретушёром в крупной стоковой компании Испании',
-                'Более 500 семейных историй и 300 коммерческих съёмок',
-                'Съёмки для SYNLAB, CENTAURO, EXPANISH, AMAZON, ETSY и других брендов',
-              ].map((item, i) => (
+              {bio.map((item, i) => (
                 <li class="reveal" style={`--i:${i}`}>{item}</li>
               ))}
             </ul>
@@ -331,9 +352,7 @@ const blocks = [
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         FAQ
-    ══════════════════════════════════════ -->
+    <!-- FAQ -->
     <section class="rh-faq-section">
       <div class="rh-container">
         <div class="rh-section-head reveal">
@@ -341,12 +360,7 @@ const blocks = [
           <h2>Остались вопросы?</h2>
         </div>
         <div class="rh-faq-list">
-          {[
-            { q: 'Когда начинается следующий поток?', a: 'Ближайший старт, 11 марта. Места ограничены, группа до 5 человек.' },
-            { q: 'Подходит ли курс для начинающих?', a: 'Да. Курс подходит как начинающим, так и фотографам с опытом, которые хотят систематизировать и улучшить стиль обработки.' },
-            { q: 'Как проходят занятия?', a: '4 Zoom-встречи в закрытой группе + Telegram-чат для вопросов и общения между встречами.' },
-            { q: 'Есть ли у вас вопросы?', a: 'Напишите мне в WhatsApp, отвечу в течение нескольких часов.' },
-          ].map((faq, i) => (
+          {faqs.map((faq, i) => (
             <details class="rh-faq-item reveal" style={`--i:${i}`}>
               <summary>{faq.q}</summary>
               <p>{faq.a}</p>
@@ -356,12 +370,10 @@ const blocks = [
       </div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         CTA FINAL
-    ══════════════════════════════════════ -->
+    <!-- CTA final -->
     <section class="rh-cta-section">
       <div class="rh-cta-bg">
-        <img src="/photos/retreat/img1-main.jpg" alt="" aria-hidden="true" />
+        <img src={`${PHOTOS}/img1-main.jpg`} alt="" aria-hidden="true" />
         <div class="rh-cta-overlay"></div>
       </div>
       <div class="rh-container rh-cta-inner">
@@ -372,7 +384,7 @@ const blocks = [
             Записаться в WhatsApp
           </a>
           <a class="rh-btn rh-btn-outline-white rh-btn-lg"
-            href="https://www.instagram.com/mariakokulina/" target="_blank" rel="noopener">
+            href={INSTAGRAM} target="_blank" rel="noopener">
             Instagram
           </a>
         </div>
@@ -406,9 +418,6 @@ const blocks = [
     --rh-radius: 1.25rem;
     --rh-section: clamp(4rem, 8vw, 7rem);
   }
-
-  /* Global overrides for this page */
-  .retreat-page-root { background: var(--rh-cream); color: var(--rh-text-dark); }
 
   /* Container */
   .rh-container {

@@ -1,7 +1,7 @@
 // Cómo se ve una página en los resultados de Google (ordenador o móvil) + la lista de comprobaciones.
 // Autónomo (estilos propios con prefijo gp-): se usa en /keystatic, /admin y /admin/seo.
 import { useEffect, useState } from 'react';
-import { breadcrumbUrl, type Check, type Level } from '../../lib/seo/snippet';
+import { breadcrumbUrl, scoreTone, type Check, type Level } from '../../lib/seo/snippet';
 import { SITE_NAME } from '../../lib/seo/urls';
 
 export type Device = 'desktop' | 'mobile';
@@ -52,9 +52,11 @@ export function CheckList({ checks, compact = false }: { checks: Check[]; compac
 
 /** Nota 0–100 con color. */
 export function ScoreBadge({ score }: { score: number }) {
-  const tone = score >= 85 ? 'good' : score >= 60 ? 'fair' : 'poor';
-  return <span className={`gp-score gp-score--${tone}`} title="Nota SEO del título y la descripción"><GpStyles />{score}</span>;
+  return <span className={`gp-score gp-score--${scoreTone(score)}`} title="Nota SEO del título y la descripción"><GpStyles />{score}</span>;
 }
+
+/** Fuente con la que Google pinta los títulos (y con la que se mide su ancho). */
+const GOOGLE_TITLE_FONT = '20px Arial, sans-serif';
 
 /** Ancho del título en px con la fuente de Google (20 px Arial). null fuera del navegador. */
 export function useTitleWidth(title: string): number | null {
@@ -62,7 +64,7 @@ export function useTitleWidth(title: string): number | null {
   useEffect(() => {
     const ctx = document.createElement('canvas').getContext('2d');
     if (!ctx) return;
-    ctx.font = '20px Arial, sans-serif';
+    ctx.font = GOOGLE_TITLE_FONT;
     setPx(Math.round(ctx.measureText(title).width));
   }, [title]);
   return px;

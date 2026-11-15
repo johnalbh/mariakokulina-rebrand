@@ -1,14 +1,12 @@
 // Editor del título y la descripción para Google en ES · EN · UK, con la vista previa en vivo
 // y las comprobaciones. Lo usan el campo de Keystatic (src/lib/seo/keystatic.tsx) y el editor de álbumes.
 import { useId, useState } from 'react';
-import { LANGS, type Lang } from '../../i18n';
+import { LANGS, LANG_META, type Lang } from '../../i18n';
 import {
-  LIMITS, checkSnippet, resolveSnippet, snippetScore,
+  LIMITS, checkSnippet, resolveSnippet, scoreTone, snippetScore,
   type Check, type Fallback, type Keyword, type SnippetText, type SnippetValue,
 } from '../../lib/seo/snippet';
 import { CheckList, GooglePreview, ScoreBadge, useTitleWidth, type Device } from './GooglePreview';
-
-const LANG_LABEL: Record<Lang, string> = { es: 'Español', en: 'English', uk: 'Українська' };
 
 export interface SnippetEditorProps {
   value: SnippetValue | null | undefined;
@@ -38,9 +36,12 @@ export default function SnippetEditor(props: SnippetEditorProps) {
   const id = useId();
 
   const resolvedFor = (l: Lang) => resolveSnippet(value, l, fallback, auto?.(l));
+  /** Comprobaciones de un idioma (el ancho real del título solo se conoce en el idioma abierto). */
+  const checksFor = (l: Lang, titlePx?: number) =>
+    [...checkSnippet(resolvedFor(l), { focus: focus?.(l), titlePx }), ...(extraChecks?.(l) ?? [])];
   const r = resolvedFor(lang);
   const titlePx = useTitleWidth(r.title);
-  const checks = [...checkSnippet(r, { focus: focus?.(lang), titlePx: titlePx ?? undefined }), ...(extraChecks?.(lang) ?? [])];
+  const checks = checksFor(lang, titlePx ?? undefined);
   const score = snippetScore(checks);
 
   const set = (field: 'title' | 'description', text: string) =>
@@ -63,14 +64,11 @@ export default function SnippetEditor(props: SnippetEditorProps) {
       {hint && <p className="se-hint">{hint}</p>}
 
       <div className="se-tabs" role="tablist">
-        {LANGS.map((l) => {
-          const s = snippetScore([...checkSnippet(resolvedFor(l), { focus: focus?.(l) }), ...(extraChecks?.(l) ?? [])]);
-          return (
-            <button key={l} type="button" role="tab" aria-selected={l === lang} className={`se-tab${l === lang ? ' is-on' : ''}`} onClick={() => setLang(l)}>
-              <span className={`se-dot se-dot--${s >= 85 ? 'good' : s >= 60 ? 'fair' : 'poor'}`} />{LANG_LABEL[l]}
-            </button>
-          );
-        })}
+        {LANGS.map((l) => (
+          <button key={l} type="button" role="tab" aria-selected={l === lang} className={`se-tab${l === lang ? ' is-on' : ''}`} onClick={() => setLang(l)}>
+            <span className={`se-dot se-dot--${scoreTone(snippetScore(checksFor(l)))}`} />{LANG_META[l].name}
+          </button>
+        ))}
       </div>
 
       <label className="se-field" htmlFor={`${id}-t`}>
@@ -83,7 +81,7 @@ export default function SnippetEditor(props: SnippetEditorProps) {
       </label>
 
       <div className="se-preview-head">
-        <span className="se-label">Así se verá en Google · {LANG_LABEL[lang]}</span>
+        <span className="se-label">Así se verá en Google · {LANG_META[lang].name}</span>
         <span className="se-devices">
           {(['desktop', 'mobile'] as const).map((d) => (
             <button key={d} type="button" className={`se-device${device === d ? ' is-on' : ''}`} onClick={() => setDevice(d)}>{d === 'desktop' ? 'Ordenador' : 'Móvil'}</button>

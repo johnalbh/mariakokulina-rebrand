@@ -2,16 +2,21 @@
 // Selector de idioma: banderas en SVG (idénticas en Mac, Windows y móvil), orden fijo ES · EN · UA.
 // El idioma activo se marca sin cambiar de sitio; el enlace conserva la ruta actual (/es/bodas → /en/bodas).
 import { LANGS, LANG_META, type Lang } from '../../i18n';
+import { strings } from '../../i18n/strings';
 interface Props { lang: Lang; class?: string; }
 const { lang, class: cls } = Astro.props;
-const pathSuffix = Astro.url.pathname.replace(new RegExp(`^/(${LANGS.join('|')})(?=/|$)`), '') || '/';
+
+/** Ruta actual sin el prefijo de idioma: /es/bodas/ → /bodas/ · /es → / */
+const LANG_PREFIX = new RegExp(`^/(${LANGS.join('|')})(?=/|$)`);
+const pathSuffix = Astro.url.pathname.replace(LANG_PREFIX, '') || '/';
+
 const FLAGS: Record<Lang, string> = {
   es: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#AA151B"/><rect y="0.5" width="3" height="1" fill="#F1BF00"/></svg>',
   en: '<svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="7"/></svg>',
   uk: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="1" fill="#0057B7"/><rect y="1" width="3" height="1" fill="#FFD700"/></svg>',
 };
 ---
-<div class:list={['lang-switch', cls]} role="group" aria-label="Language">
+<div class:list={['lang-switch', cls]} role="group" aria-label={strings(lang).a11y.language}>
   {LANGS.map((l) => l === lang
     ? <span class="lang-btn active" aria-current="true" title={LANG_META[l].name}><span class="lang-flag" set:html={FLAGS[l]} />{LANG_META[l].label}</span>
     : <a class="lang-btn" href={`/${l}${pathSuffix}`} hreflang={l} lang={l} title={LANG_META[l].name} data-lang={l}><span class="lang-flag" set:html={FLAGS[l]} />{LANG_META[l].label}</a>

@@ -6,11 +6,12 @@ import Icon from '../ui/Icon.astro';
 import CmsText from '../ui/CmsText.astro';
 import { strings } from '../../i18n/strings';
 import { settings, cities, waDefault } from '../../lib/cms';
+import { PATHS, localPath } from '../../lib/seo/urls';
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const s = strings(lang);
-const home = `/${lang}/`;
+const home = localPath(lang);
 const waHref = waDefault(lang);
 ---
 <footer class="footer">
@@ -18,16 +19,16 @@ const waHref = waDefault(lang);
     <div class="footer-top">
       <a class="footer-brand" href={home}>Maria Kokulina</a>
       <CmsText as="p" class="footer-sub" field={settings.footerTagline} lang={lang} />
-      <nav class="footer-nav" aria-label="Footer">
+      <nav class="footer-nav" aria-label={s.a11y.footerNav}>
         <a href={`${home}#portfolio`}>{s.nav.portfolio}</a>
-        <a href={`/${lang}/bodas`}>{s.nav.weddings}</a>
-        <a href={`/${lang}/reservar`}>{s.nav.sessions}</a>
+        <a href={localPath(lang, PATHS.weddings)}>{s.nav.weddings}</a>
+        <a href={localPath(lang, PATHS.booking)}>{s.nav.sessions}</a>
         <a href={`${home}#about`}>{s.nav.about}</a>
         <a href={`${home}#inquire`}>{s.nav.contact}</a>
         <a href={waHref} target="_blank" rel="noopener">WhatsApp</a>
       </nav>
       <nav class="footer-cities" aria-label={s.footer.citiesLabel}>
-        {cities.map((c) => <a href={`/${lang}/fotografa/${c.slug}`}>{s.footer.photographerIn} {c.name}</a>)}
+        {cities.map((c) => <a href={localPath(lang, PATHS.city(c.slug))}>{s.footer.photographerIn} {c.name}</a>)}
       </nav>
       <div class="footer-social">
         <a href={settings.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" size={16} /></a>

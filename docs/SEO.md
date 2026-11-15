@@ -9,6 +9,7 @@ Objetivo: que Maria aparezca cuando alguien busca **«fotógrafa de bodas en Mar
 | Qué | Dónde | Regla |
 |---|---|---|
 | Idiomas publicados | `src/i18n/index.ts` (`LANGS`) | `es · en · uk`. Cada página existe en `/<lang>/…/` |
+| Rutas | `PATHS` en `src/lib/seo/urls.ts` | `bodas`, `reservar`, `fotografa/<ciudad>`, `portafolio/<álbum>`: las usan canonical, sitemap, migas y enlaces internos (`localPath()`) |
 | URL canónica | `pageUrl()` en `src/lib/seo/urls.ts` | Absoluta, con barra final: `https://mariakokulina.com/es/bodas/` |
 | hreflang | `alternates()` | Un `<link rel="alternate">` por idioma + `x-default` → inglés |
 | Raíz `/` | `src/pages/index.astro` | Redirige al idioma guardado o al del navegador; `noindex, follow` con enlaces a las 3 versiones |
@@ -29,7 +30,8 @@ Cada página pasa al `Layout` solo `title`, `description`, `path`, `image` y `sc
 
 ## 3. Datos estructurados (JSON-LD)
 
-Un solo `<script type="application/ld+json">` por página con `@graph` (`src/lib/seo/schema.ts`):
+Un solo `<script type="application/ld+json">` por página con `@graph` (`src/lib/seo/schema.ts`). Se serializa con
+`scriptJson()` (`src/lib/http.ts`), que escapa `<`: un título con «</script>» no puede romper la página.
 
 | Nodo | Páginas | Para qué |
 |---|---|---|
@@ -55,7 +57,9 @@ Un álbum nuevo de /admin o una ciudad nueva de /keystatic entran solos. `robots
 
 - Fotos de páginas: `astro:assets` genera WebP en varios anchos (`srcset` + `sizes`), nunca por encima del original,
   con `width/height` (sin saltos de diseño) y un fondo difuminado mientras cargan. Sin filtros.
-- La foto principal (LCP) de cada página se precarga (`preload`) y va con `fetchpriority="high"`.
+- La foto principal (LCP) de cada página se precarga (`preload`) y va con `fetchpriority="high"`. El `preload` lleva los
+  mismos `sizes` que su `<img>` (prop `preload.sizes` del Layout; 100vw por defecto): si no coinciden, el navegador
+  precarga otro ancho del `srcset` y descarga la foto dos veces.
 - `alt`: traducido. Álbumes → «Título, Lugar (3/25)» (`photoAlt()`); fotos de páginas → campo «Descripción» en Keystatic.
 
 ## 6. SEO local

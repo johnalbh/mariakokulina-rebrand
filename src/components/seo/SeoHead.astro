@@ -1,8 +1,8 @@
 ---
 // Todo el SEO del <head> en un sitio (ver docs/SEO.md):
 //   title · description · robots · canonical · hreflang (+ x-default) · Open Graph · Twitter · JSON-LD (@graph)
-import { LANG_META, LANGS, isLang } from '../../i18n';
-import { SITE_NAME, pageUrl, alternates, absoluteUrl } from '../../lib/seo/urls';
+import { LANG_META, LANGS, DEFAULT_LANG, isLang } from '../../i18n';
+import { SITE_NAME, pageUrl, standaloneUrl, alternates, absoluteUrl } from '../../lib/seo/urls';
 import { graph, siteNodes, type SchemaNode } from '../../lib/seo/schema';
 import { googleVerification } from '../../lib/seo/pages';
 
@@ -21,21 +21,27 @@ interface Props {
   /** Página fuera de /<lang>/ (p. ej. /retrit-po-retushi/): canonical propio y sin hreflang. */
   standalone?: { ogLocale: string };
 }
+
+const ROBOTS_INDEX = 'index, follow, max-image-preview:large';
+const ROBOTS_NOINDEX = 'noindex, nofollow';
+const DEFAULT_IMAGE_ALT = 'Maria Kokulina Photography · Málaga & Marbella';
+
 const { lang, title, description, path, image, noindex = false, schema = [], standalone } = Astro.props;
 const localized = !standalone && isLang(lang);
-const canonical = localized ? pageUrl(lang, path) : absoluteUrl(`/${path.replace(/^\/+|\/+$/g, '')}/`);
+const canonical = localized ? pageUrl(lang, path) : standaloneUrl(path);
 const imageUrl = absoluteUrl(image.src);
-const ogLocale = localized ? LANG_META[lang].ogLocale : standalone?.ogLocale ?? 'en_GB';
+const ogLocale = localized ? LANG_META[lang].ogLocale : standalone?.ogLocale ?? LANG_META[DEFAULT_LANG].ogLocale;
 const ogAlternates = localized ? LANGS.filter((l) => l !== lang).map((l) => LANG_META[l].ogLocale) : [];
+const hreflangs = localized && !noindex ? alternates(path) : [];
 const jsonLd = graph([...siteNodes(imageUrl), ...schema]);
 const verification = googleVerification();
 ---
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+<meta name="robots" content={noindex ? ROBOTS_NOINDEX : ROBOTS_INDEX} />
 <link rel="canonical" href={canonical} />
 {verification && <meta name="google-site-verification" content={verification} />}
-{localized && !noindex && alternates(path).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{hreflangs.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:type" content="website" />
@@ -45,7 +51,7 @@ const verification = googleVerification();
 <meta property="og:image" content={imageUrl} />
 {image.width && <meta property="og:image:width" content={String(image.width)} />}
 {image.height && <meta property="og:image:height" content={String(image.height)} />}
-<meta property="og:image:alt" content={image.alt ?? 'Maria Kokulina Photography · Málaga & Marbella'} />
+<meta property="og:image:alt" content={image.alt ?? DEFAULT_IMAGE_ALT} />
 <meta property="og:locale" content={ogLocale} />
 {ogAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
 

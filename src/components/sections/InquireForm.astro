@@ -1,0 +1,47 @@
+---
+// Formulario «Consulta tu fecha» de la home. src/scripts/home.ts lo convierte en un mensaje de WhatsApp
+// (bodas) o lleva a la reserva online (sesiones: pareja, familia, otro).
+import CmsText from '../ui/CmsText.astro';
+import Icon from '../ui/Icon.astro';
+import { CONNECTION_CALL_LINK } from '../../lib/booking/calcom';
+import { strings } from '../../i18n/strings';
+import type { CmsField } from '../../lib/cms';
+import type { Lang } from '../../i18n';
+interface Props {
+  lang: Lang;
+  /** Línea de confianza bajo el botón (content/home.yaml → inquire.trust). */
+  trust: CmsField;
+}
+const { lang, trust } = Astro.props;
+const s = strings(lang);
+
+const EVENT_TYPES = ['wedding', 'elopement', 'couple', 'family', 'other'] as const;
+const BUDGETS = ['< €1.500', '€1.500 – €2.500', '€2.500 – €4.000', '€4.000 +'];
+---
+<form class="avail-form" id="availForm">
+  <div class="avail-field">
+    <label for="avDate">{s.inquire.eventDate}</label>
+    <input type="date" id="avDate" name="date" />
+  </div>
+  <div class="avail-field">
+    <label for="avPlace">{s.inquire.place}</label>
+    <input type="text" id="avPlace" name="place" placeholder={s.inquire.placePlaceholder} />
+  </div>
+  <div class="avail-field">
+    <label for="avType">{s.inquire.type}</label>
+    <select id="avType" name="type">{EVENT_TYPES.map((v) => <option value={v}>{s.inquire.eventTypes[v]}</option>)}</select>
+  </div>
+  <div class="avail-field">
+    <label for="avBudget">{s.inquire.budget}</label>
+    <select id="avBudget" name="budget">
+      <option value="">{s.inquire.optional}</option>
+      {BUDGETS.map((b) => <option value={b}>{b}</option>)}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary" id="availBtn">
+    <Icon name="whatsapp" size={15} class="availBtn-wa" />
+    <span class="availBtn-label">{s.inquire.sendWhatsapp}</span>
+  </button>
+  <p class="avail-alt">{s.inquire.talkInstead} <a href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{s.inquire.videoCall}</a></p>
+  <CmsText as="p" class="avail-trust" field={trust} lang={lang} />
+</form>

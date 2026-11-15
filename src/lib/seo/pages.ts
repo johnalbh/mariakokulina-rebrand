@@ -5,6 +5,7 @@ import type { Lang } from '../../i18n';
 import { strings } from '../../i18n/strings';
 import { home, weddings, seoSettings, tr, type City } from '../cms';
 import { FOCUS, cityKeyword, resolveSnippet, type Keyword, type ResolvedSnippet } from './snippet';
+import { PATHS } from './urls';
 
 export interface PageSeo extends ResolvedSnippet {
   /** Ruta tras /<lang>/. */
@@ -14,13 +15,13 @@ export interface PageSeo extends ResolvedSnippet {
 
 export const homeSeo = (lang: Lang): PageSeo => ({
   ...resolveSnippet(home.seo.google, lang, 'es'),
-  path: '',
+  path: PATHS.home,
   focus: FOCUS.home[lang],
 });
 
 export const weddingsSeo = (lang: Lang): PageSeo => ({
   ...resolveSnippet(weddings.seo.google, lang, 'es'),
-  path: 'bodas',
+  path: PATHS.weddings,
   focus: FOCUS.weddings[lang],
 });
 
@@ -28,7 +29,7 @@ export const bookingSeo = (lang: Lang): PageSeo => {
   const s = strings(lang);
   return {
     ...resolveSnippet(seoSettings.booking, lang, 'auto', { title: s.booking.title, description: s.booking.description }),
-    path: 'reservar',
+    path: PATHS.booking,
     focus: FOCUS.booking[lang],
   };
 };
@@ -38,7 +39,7 @@ export const citySeo = (city: City, lang: Lang): PageSeo => {
   const inCity = tr(city.inCity, lang);
   return {
     ...resolveSnippet(city.seo?.google, lang, 'auto', { title: s.city.title(inCity), description: s.city.description(inCity) }),
-    path: `fotografa/${city.slug}`,
+    path: PATHS.city(city.slug),
     focus: [cityKeyword(city.name, inCity)],
   };
 };

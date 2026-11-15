@@ -6,6 +6,7 @@ import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/layout/Header.astro';
 import Footer from '../../../components/layout/Footer.astro';
 import PhotoStrip from '../../../components/sections/PhotoStrip.astro';
+import HeroIntro from '../../../components/sections/HeroIntro.astro';
 import Testimonials from '../../../components/sections/Testimonials.astro';
 import FaqSection from '../../../components/sections/FaqSection.astro';
 import NumberedSteps from '../../../components/sections/NumberedSteps.astro';
@@ -20,6 +21,7 @@ import { weddings as w, tr } from '../../../lib/cms';
 import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
 import { breadcrumbs, faqPage, photographyService } from '../../../lib/seo/schema';
 import { weddingsSeo } from '../../../lib/seo/pages';
+import { PATHS } from '../../../lib/seo/urls';
 import '../../../styles/booking.css';
 
 export const getStaticPaths = langPaths;
@@ -28,9 +30,14 @@ const lang = Astro.params.lang as Lang;
 const s = strings(lang);
 const t = (v: Parameters<typeof tr>[0]) => tr(v, lang);
 
+// Tira de portada: 6 fotos; las 3 primeras sin lazy-load y la primera, precargada (LCP) con los mismos `sizes`.
+const STRIP_SIZES = '(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw';
+const STRIP_EAGER = 3;
 const heroFrames = (await Promise.all(w.heroImages.map((p) => cmsImage(p, [480, 800, 1200])))).filter((x): x is CmsImage => Boolean(x));
 // Colecciones: el precio queda en el contenido pero NO se muestra.
 const faqs = w.faq.items.map((f) => ({ q: t(f.q), a: t(f.a) }));
+/** Idiomas en los que Maria trabaja (incluido el ruso, que no es idioma de la web). */
+const SPOKEN_LANGUAGES = ['English', 'Español', 'Русский', 'Українська'];
 
 const seo = weddingsSeo(lang);
 const title = seo.title;
@@ -38,7 +45,7 @@ const shareImage = await cmsShareImage(w.seo.image || w.heroImages[0]);
 const schema = [
   faqPage(faqs),
   photographyService({ name: title, serviceType: 'Wedding photography' }),
-  breadcrumbs(lang, [{ name: s.nav.weddings, path: 'bodas' }]),
+  breadcrumbs(lang, [{ name: s.nav.weddings, path: PATHS.weddings }]),
 ];
 ---
 
@@ -46,10 +53,10 @@ const schema = [
   lang={lang}
   title={title}
   description={seo.description}
-  path="bodas"
+  path={PATHS.weddings}
   image={shareImage && { ...shareImage, alt: title }}
   schema={schema}
-  preload={heroFrames[0] && { src: heroFrames[0].src, srcset: heroFrames[0].srcset }}
+  preload={heroFrames[0] && { src: heroFrames[0].src, srcset: heroFrames[0].srcset, sizes: STRIP_SIZES }}
   mobileCta="#reserve"
 >
   <Header lang={lang} />
@@ -59,23 +66,20 @@ const schema = [
       id="hero"
       images={heroFrames}
       label={s.weddings.heroLabel}
-      sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw"
+      sizes={STRIP_SIZES}
       firstAlt={title.replace(' | ', ' · ')}
-      eager={3}
+      eager={STRIP_EAGER}
       priority
     />
-    <section class="hero-intro">
-      <div class="container text-block reveal">
-        <span class="text-block-mark" aria-hidden="true"></span>
-        <CmsText as="p" class="label" field={w.hero.label} />
-        <CmsText as="h1" field={w.hero.title} kind="rich" />
-        <CmsText as="p" class="hero-style" field={w.hero.text} />
-        <div class="hero-actions">
-          <CmsText as="a" class="btn btn-primary" href="#reserve" field={w.hero.ctaPrimary} />
-          <a class="link-cta" href="#collections"><CmsText as="span" field={w.hero.ctaSecondary} /> →</a>
-        </div>
+    <HeroIntro>
+      <CmsText as="p" class="label" field={w.hero.label} />
+      <CmsText as="h1" field={w.hero.title} kind="rich" />
+      <CmsText as="p" class="hero-style" field={w.hero.text} />
+      <div class="hero-actions">
+        <CmsText as="a" class="btn btn-primary" href="#reserve" field={w.hero.ctaPrimary} />
+        <a class="link-cta" href="#collections"><CmsText as="span" field={w.hero.ctaSecondary} /> →</a>
       </div>
-    </section>
+    </HeroIntro>
 
     <!-- Colecciones + extras -->
     <section class="section container" id="collections" aria-labelledby="collTitle">
@@ -109,7 +113,7 @@ const schema = [
           <CmsText as="h2" id="destinoTitle" field={w.destination.title} kind="rich" />
           <CmsText as="p" field={w.destination.text} />
           <div class="destino-langs">
-            {['English', 'Español', 'Русский', 'Українська'].map((l) => <span class="destino-lang">{l}</span>)}
+            {SPOKEN_LANGUAGES.map((l) => <span class="destino-lang">{l}</span>)}
           </div>
         </div>
         <div class="destino-list reveal-right">

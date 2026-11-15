@@ -9,9 +9,10 @@ import AlbumCard from '../../../components/album/AlbumCard.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import { isLang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
-import { getAlbum, publishedAlbums } from '../../../lib/albums/store';
-import { cover, localized, photoAlt, photoSrcset } from '../../../lib/albums/types';
+import { publishedAlbums } from '../../../lib/albums/store';
+import { albumTile, cover, localized, photoAlt, photoSrcset } from '../../../lib/albums/types';
 import { pageUrl } from '../../../lib/seo/urls';
+import { scriptJson } from '../../../lib/http';
 import { breadcrumbs, imageGallery } from '../../../lib/seo/schema';
 import { albumPath, albumSnippet } from '../../../lib/seo/album';
 
@@ -19,8 +20,10 @@ export const prerender = false;
 
 const { lang, slug } = Astro.params;
 if (!isLang(lang)) return new Response(null, { status: 404 });
-const album = await getAlbum(slug ?? '');
-if (!album || !album.published || album.photos.length === 0) return new Response(null, { status: 404 });
+// Una sola lectura del almacén: el álbum pedido y los demás para «Sigue mirando».
+const live = await publishedAlbums();
+const album = live.find((a) => a.slug === slug);
+if (!album) return new Response(null, { status: 404 });
 
 const s = strings(lang);
 const category = s.categories[album.category];
@@ -32,11 +35,10 @@ const { title, description } = albumSnippet(album, lang);
 const meta = [s.album.album, category, loc.location, loc.date, `${photos.length} ${s.album.photos}`].filter(Boolean).join(' · ');
 
 // Otros álbumes para seguir mirando
-const more = (await publishedAlbums()).filter((a) => a.id !== album.id).slice(0, 3).map((a) => {
-  const c = cover(a)!;
-  const l = localized(a, lang);
-  return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h };
-});
+const MORE_ALBUMS = 3;
+/** Ancho de cada foto de la rejilla; el preload de la primera usa el mismo para no descargarla dos veces. */
+const GALLERY_SIZES = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px';
+const more = live.filter((a) => a.id !== album.id).slice(0, MORE_ALBUMS).map((a) => albumTile(a, lang));
 
 const schema = [
   imageGallery({ name: loc.title, description, url: pageUrl(lang, path), lang, photos }),
@@ -57,7 +59,7 @@ const lightbox = {
   path={path}
   image={{ src: coverPhoto.src, width: coverPhoto.w, height: coverPhoto.h, alt: loc.title }}
   schema={schema}
-  preload={{ src: photos[0].mid ?? photos[0].src, srcset: photoSrcset(photos[0]) }}
+  preload={{ src: photos[0].mid ?? photos[0].src, srcset: photoSrcset(photos[0]), sizes: GALLERY_SIZES }}
 >
   <Header lang={lang} compact />
 
@@ -73,7 +75,7 @@ const lightbox = {
     <div class="container album-gallery" id="albumGallery">
       {photos.map((p, i) => (
         <button type="button" class="album-photo" data-i={i} style={`--r:${(p.w / p.h).toFixed(4)}`} aria-label={`${i + 1} / ${photos.length}`}>
-          <img src={p.mid ?? p.src} srcset={photoSrcset(p)} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px" alt={p.alt} loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" width={p.w} height={p.h} />
+          <img src={p.mid ?? p.src} srcset={photoSrcset(p)} sizes={GALLERY_SIZES} alt={p.alt} loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" width={p.w} height={p.h} />
           <span class="alb-num">{String(i + 1).padStart(2, '0')}</span>
           {p.id === coverPhoto.id && <span class="album-cover-badge"><Icon name="cover" size={12} />{s.album.cover}</span>}
         </button>
@@ -98,7 +100,7 @@ const lightbox = {
   <AlbumLightbox lang={lang} />
   <Footer lang={lang} />
 
-  <script type="application/json" id="albumLightboxData" set:html={JSON.stringify(lightbox)} />
+  <script type="application/json" id="albumLightboxData" set:html={scriptJson(lightbox)} />
   <script>
     import '../../../scripts/album';
   </script>
