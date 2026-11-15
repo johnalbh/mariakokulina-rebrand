@@ -1,5 +1,5 @@
 // Un texto editable de la página (uno o varios elementos con el mismo data-cms) y cómo se le nombra a Maria.
-import type { TextKind } from '../../lib/cms/format';
+import { TEXT_KINDS, type TextKind } from '../../lib/cms/format';
 
 export interface Field {
   /** «archivo:ruta», p. ej. «home:hero.title» */
@@ -9,11 +9,40 @@ export interface Field {
   els: HTMLElement[];
 }
 
-export const kindOf = (el: HTMLElement): TextKind => (el.dataset.cmsKind as TextKind | undefined) ?? 'plain';
+export const kindOf = (el: HTMLElement): TextKind => {
+  const kind = el.dataset.cmsKind as TextKind | undefined;
+  return kind && TEXT_KINDS.includes(kind) ? kind : 'plain';
+};
 
+/** «home:hero.title» → { file: 'home', path: 'hero.title' } */
 export function parseRef(ref: string): { file: string; path: string } {
   const i = ref.indexOf(':');
   return { file: ref.slice(0, i), path: ref.slice(i + 1) };
+}
+
+/** { file: 'home', path: 'hero.title' } → «home:hero.title» (el data-cms de sus elementos) */
+export const refOf = ({ file, path }: { file: string; path: string }) => `${file}:${path}`;
+
+/** Los textos editables de la página, por referencia (un mismo texto puede salir en varios sitios). */
+export function collectFields(root: ParentNode): Map<string, Field> {
+  const fields = new Map<string, Field>();
+  for (const el of root.querySelectorAll<HTMLElement>('[data-cms]')) {
+    const ref = el.dataset.cms ?? '';
+    let field = fields.get(ref);
+    if (!field) fields.set(ref, (field = { ref, ...parseRef(ref), els: [] }));
+    field.els.push(el);
+  }
+  return fields;
+}
+
+/** Archivos con textos en todas las páginas (pie, testimonios): no dicen de qué página se trata. */
+const SHARED_FILES = new Set(['settings', 'testimonials']);
+
+/** El archivo de content/ con más textos en la página (para el enlace «Fotos y listas» de Keystatic). */
+export function mainFile(fields: Iterable<Field>): string | undefined {
+  const counts = new Map<string, number>();
+  for (const f of fields) if (!SHARED_FILES.has(f.file)) counts.set(f.file, (counts.get(f.file) ?? 0) + f.els.length);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
 const SECTIONS: Record<string, string> = {
@@ -33,9 +62,11 @@ const NAMES: Record<string, string> = {
   footerTagline: 'Frase del pie de página', footerLocation: 'Lugar del pie de página',
 };
 
-const FILES: Record<string, string> = { testimonials: 'Testimonios', settings: 'Pie de página' };
+const FILE_NAMES: Record<string, string> = { testimonials: 'Testimonios', settings: 'Pie de página' };
+const CITY_PREFIX = 'cities/';
 
 const isIndex = (s: string) => /^\d+$/.test(s);
+const capitalize = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 
 /** «Preguntas frecuentes · Pregunta nº 3», «Ciudad Malaga · Rincones favoritos · Descripción nº 2»… */
 export function fieldLabel(file: string, path: string): string {
@@ -43,9 +74,9 @@ export function fieldLabel(file: string, path: string): string {
   const name = [...segs].reverse().find((s) => !isIndex(s)) ?? path;
   const idx = segs.findLast(isIndex);
   const item = `${NAMES[name] ?? name}${idx === undefined ? '' : ` nº ${Number(idx) + 1}`}`;
-  const city = file.startsWith('cities/') ? `Ciudad ${file.slice('cities/'.length).replace(/^./, (c) => c.toUpperCase())}` : FILES[file];
+  const where = file.startsWith(CITY_PREFIX) ? `Ciudad ${capitalize(file.slice(CITY_PREFIX.length))}` : FILE_NAMES[file];
   const section = segs.length > 1 ? SECTIONS[segs[0]] : undefined;
-  return [city, section, item].filter(Boolean).join(' · ');
+  return [where, section, item].filter(Boolean).join(' · ');
 }
 
 export const HINTS: Record<TextKind, string> = {

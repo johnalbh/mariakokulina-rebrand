@@ -15,15 +15,24 @@ export type SeoSettings = Entry<KConfig['singletons']['seo']>;
 /** `seo` es opcional en los archivos de ciudad anteriores al bloque SEO. */
 export type City = Omit<Entry<KConfig['collections']['cities']>, 'seo'> & { slug: string; seo?: Partial<Entry<KConfig['collections']['cities']>['seo']> };
 
-export { tr, esc, rich, paragraphs, type T, type CmsField, type TextKind } from './format';
+export { tr, esc, rich, paragraphs, textHtml, isLocalized, type T, type CmsField, type TextKind } from './format';
 export { plain } from '../seo/snippet';
 
+const CONTENT_DIR = '/content/';
+const CITIES = 'cities/';
+
 const files = import.meta.glob('/content/**/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+
+/** 'cities/malaga' → '/content/cities/malaga.yaml' */
+const pathOf = (file: string) => `${CONTENT_DIR}${file}.yaml`;
+/** '/content/cities/malaga.yaml' → 'cities/malaga' */
+const fileId = (path: string) => path.slice(CONTENT_DIR.length, -'.yaml'.length);
 
 // ── Referencias para el modo edición ──
 // Cada campo traducido lleva, sin que se vea (símbolo no enumerable), de dónde sale: «home:hero.title»,
 // «cities/malaga:spots.2.name». <CmsText> la pinta como data-cms y el editor de la web guarda ahí.
 const REF = Symbol.for('mk.cmsRef');
+type Tagged = { [REF]?: string };
 
 function tagRefs(node: unknown, file: string, path: string[]): void {
   if (!node || typeof node !== 'object') return;
@@ -37,10 +46,7 @@ function tagRefs(node: unknown, file: string, path: string[]): void {
 
 /** «archivo:ruta» del campo, si viene de content/*.yaml. */
 export const cmsRef = (field: unknown): string | undefined =>
-  field && typeof field === 'object' ? (field as { [REF]?: string })[REF] : undefined;
-
-/** '/content/cities/malaga.yaml' → 'cities/malaga' */
-const fileId = (path: string) => path.slice('/content/'.length, -'.yaml'.length);
+  field && typeof field === 'object' ? (field as Tagged)[REF] : undefined;
 
 const parse = (path: string): unknown => {
   const raw = files[path];
@@ -55,17 +61,17 @@ const load = <X>(path: string): X => {
 };
 
 /** Copia sin marcar del archivo tal como va dentro de la web (modo edición sin acceso a GitHub). */
-export const bundledContent = (file: string): unknown => (files[`/content/${file}.yaml`] === undefined ? undefined : parse(`/content/${file}.yaml`));
+export const bundledContent = (file: string): unknown => (files[pathOf(file)] === undefined ? undefined : parse(pathOf(file)));
 
-export const settings = load<Settings>('/content/settings.yaml');
-export const home = load<Home>('/content/home.yaml');
-export const weddings = load<Weddings>('/content/weddings.yaml');
-export const testimonials = load<Testimonials>('/content/testimonials.yaml');
-export const seoSettings = load<SeoSettings>('/content/seo.yaml');
+export const settings = load<Settings>(pathOf('settings'));
+export const home = load<Home>(pathOf('home'));
+export const weddings = load<Weddings>(pathOf('weddings'));
+export const testimonials = load<Testimonials>(pathOf('testimonials'));
+export const seoSettings = load<SeoSettings>(pathOf('seo'));
 
 export const cities: City[] = Object.keys(files)
-  .filter((p) => p.startsWith('/content/cities/'))
-  .map((p) => ({ ...load<Omit<City, 'slug'>>(p), slug: fileId(p).slice('cities/'.length) }))
+  .filter((p) => p.startsWith(`${CONTENT_DIR}${CITIES}`))
+  .map((p) => ({ ...load<Omit<City, 'slug'>>(p), slug: fileId(p).slice(CITIES.length) }))
   .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
 
 export const getCity = (slug: string) => cities.find((c) => c.slug === slug);
