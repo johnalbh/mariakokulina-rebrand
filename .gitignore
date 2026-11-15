@@ -12,3 +12,8 @@ pnpm-lock.yaml
 
 # Hero source originals (large; optimized derivatives committed in public/photos/hero/)
 hero-src/
+
+# Tests
+coverage/
+test-results/
+playwright-report/
