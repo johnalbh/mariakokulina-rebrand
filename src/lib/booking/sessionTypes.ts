@@ -1,6 +1,29 @@
-// Booking, transactional session catalogue (SPEC §5 seed, Phase 1 static).
-// Later this moves to the `session_types` table in Supabase.
-import type { SessionType } from './types';
+// Catálogo de sesiones que se reservan online (semilla de SPEC §5; estático en la fase 1).
+// Más adelante pasará a la tabla `session_types` de Supabase.
+import { localized } from './i18n';
+import type { Lang, SessionType } from './types';
+
+/** Moneda de todos los precios del catálogo (y de los cobros en Stripe). */
+export const CURRENCY = 'eur';
+
+/** Boda: sesión consultiva. Se muestra «desde» y la señal (retainer) se cierra tras la videollamada. */
+export const WEDDING_SESSION: SessionType = {
+  id: 'wedding',
+  slug: 'boda',
+  name_i18n: { es: 'Boda', en: 'Wedding', uk: 'Весілля' },
+  blurb_i18n: {
+    es: 'Cobertura editorial de tu día. Colecciones desde €1500.',
+    en: 'Editorial coverage of your day. Collections from €1500.',
+    uk: 'Editorial-зйомка вашого дня. Колекції від €1500.',
+  },
+  category: 'consultative',
+  duration_min: 0,
+  base_price: 1500, // «colecciones desde», el precio final se cierra en la llamada
+  deposit_amount: 500, // retainer (señal de boda)
+  requires_connection_call: true,
+  slots_remaining: null,
+  photo: '/photos/portfolio/w5.jpg',
+};
 
 export const SESSION_TYPES: SessionType[] = [
   {
@@ -88,29 +111,14 @@ export const SESSION_TYPES: SessionType[] = [
     slots_remaining: null,
     photo: '/photos/portfolio/w4.jpg',
   },
-  {
-    id: 'wedding',
-    slug: 'boda',
-    name_i18n: { es: 'Boda', en: 'Wedding', uk: 'Весілля' },
-    blurb_i18n: {
-      es: 'Cobertura editorial de tu día. Colecciones desde €1500.',
-      en: 'Editorial coverage of your day. Collections from €1500.',
-      uk: 'Editorial-зйомка вашого дня. Колекції від €1500.',
-    },
-    category: 'consultative',
-    duration_min: 0,
-    base_price: 1500, // "colecciones desde", el precio final se cierra en la llamada
-    deposit_amount: 500, // retainer (señal de boda)
-    requires_connection_call: true,
-    slots_remaining: null,
-    photo: '/photos/portfolio/w5.jpg',
-  },
+  WEDDING_SESSION,
 ];
-
-export const WEDDING_SESSION = SESSION_TYPES.find((s) => s.slug === 'boda')!;
 
 export function getSessionBySlug(slug: string): SessionType | undefined {
   return SESSION_TYPES.find((s) => s.slug === slug);
 }
 
+/** Las que se reservan y pagan directamente en /reservar (la boda va por /bodas). */
 export const TRANSACTIONAL_SESSIONS = SESSION_TYPES.filter((s) => s.category === 'transactional');
+
+export const sessionName = (session: SessionType, lang: Lang): string => localized(session.name_i18n, lang);

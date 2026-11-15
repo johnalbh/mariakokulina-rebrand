@@ -1,37 +1,41 @@
+// POST /api/checkout — valida la reserva, la guarda y devuelve adónde ir a pagar la señal
+// (Stripe Checkout, o la confirmación simulada sin claves).
 import type { APIRoute } from 'astro';
-import { getSessionBySlug } from '../../lib/booking/sessionTypes';
 import { saveBooking } from '../../lib/booking/supabase';
 import { createDepositCheckout } from '../../lib/booking/stripe';
-import type { CheckoutRequest } from '../../lib/booking/types';
+import { CHECKOUT_ERRORS, validateCheckout } from '../../lib/booking/validation';
+import type { CheckoutResponse } from '../../lib/booking/types';
 import { json, publicOrigin } from '../../lib/http';
-import { isLang } from '../../i18n';
 
 export const prerender = false;
 
+const reply = (body: CheckoutResponse, status = 200) => json(body, status);
+
 export const POST: APIRoute = async ({ request }) => {
+  let body: unknown;
   try {
-    const body = (await request.json()) as CheckoutRequest;
-    const session = getSessionBySlug(body.sessionSlug);
-    if (!session) return json({ error: 'Unknown session' }, 400);
+    body = await request.json();
+  } catch {
+    return reply({ error: CHECKOUT_ERRORS.invalidBody }, 400);
+  }
 
-    const client = body.client;
-    if (!client?.name?.trim() || !client?.email?.trim() || !client?.phone_whatsapp?.trim()) {
-      return json({ error: 'Missing client fields' }, 400);
-    }
+  const result = validateCheckout(body);
+  if (!result.ok) return reply({ error: result.error }, 400);
+  const { session, lang, client, answers } = result.value;
 
-    const bookingId = await saveBooking({ session, client, answers: body.answers ?? {} });
+  try {
+    const bookingId = await saveBooking({ session, client, answers });
     const url = await createDepositCheckout({
       session,
-      lang: isLang(body.lang) ? body.lang : 'es',
+      lang,
       bookingId,
       origin: publicOrigin(request),
       customerEmail: client.email,
-      channel: client.channel ?? 'whatsapp',
+      channel: client.channel,
     });
-
-    return json({ url, bookingId });
+    return reply({ url, bookingId });
   } catch (e) {
     console.error('[checkout] error', e);
-    return json({ error: 'Checkout failed' }, 500);
+    return reply({ error: CHECKOUT_ERRORS.failed }, 500);
   }
 };

@@ -1,15 +1,19 @@
-// Automatic notifications (SPEC §7). Phase 1: logs (mock). Wire real senders when keys exist:
+// Notificaciones automáticas (SPEC §7). Fase 1: solo se registran (mock). Cuando haya claves:
 //   web      → Resend (email)
 //   whatsapp → Twilio / WhatsApp Cloud API
 //   telegram → Telegram Bot API
 import type { Channel } from './types';
 
-export async function notifyClient(opts: {
+export type NotifyEvent = 'deposit_paid' | 'retainer_paid' | 'reminder';
+
+export interface NotifyOptions {
   channel: Channel;
   bookingId: string;
-  event: 'deposit_paid' | 'retainer_paid' | 'reminder';
+  event: NotifyEvent;
   email?: string;
-}): Promise<void> {
-  // TODO Phase 2/5: dispatch through the chosen channel using the provider keys.
-  console.log('[notify]', opts);
+}
+
+export async function notifyClient(options: NotifyOptions): Promise<void> {
+  // TODO fases 2/5: enviar por el canal elegido con las claves del proveedor.
+  console.log('[notify]', options);
 }

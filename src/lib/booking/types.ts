@@ -1,6 +1,7 @@
-// Booking system — types (Phase 1 subset of SPEC §5)
+// Reservas — tipos (subconjunto de la fase 1 de docs/SPEC.md §5).
 import type { Lang } from '../../i18n';
 export type { Lang };
+
 export type Category = 'transactional' | 'consultative';
 
 export interface SessionType {
@@ -11,34 +12,43 @@ export interface SessionType {
   category: Category;
   duration_min: number;
   base_price: number; // EUR
-  deposit_amount: number; // EUR — "señal" paid now
+  deposit_amount: number; // EUR — «señal» que se paga al reservar
   requires_connection_call: boolean;
-  slots_remaining: number | null; // for mini sessions
+  slots_remaining: number | null; // plazas de las mini sesiones
   photo: string;
 }
 
-export type Channel = 'whatsapp' | 'web' | 'telegram';
+/** Canales por los que el cliente quiere recibir la confirmación (orden del selector). */
+export const CHANNELS = ['whatsapp', 'web', 'telegram'] as const;
+export type Channel = (typeof CHANNELS)[number];
 
 export interface ClientInput {
   name: string;
   email: string;
   phone_whatsapp: string;
   telegram?: string;
-  channel: Channel; // preferred confirmation/communication channel
+  channel: Channel; // canal preferido para confirmar y hablar
   language: Lang;
 }
 
-// Short per-session questionnaire (SPEC §4.1 step 3)
+/** Cuestionario breve (SPEC §4.1 paso 3). Las bodas añaden fecha, prioridades y presupuesto. */
 export interface QuestionnaireAnswers {
   people?: string;
   style?: string;
   location?: string;
   notes?: string;
+  date?: string;
+  priorities?: string;
+  budget?: string;
 }
 
+/** Cuerpo de POST /api/checkout. */
 export interface CheckoutRequest {
   sessionSlug: string;
   lang: Lang;
   client: ClientInput;
   answers: QuestionnaireAnswers;
 }
+
+/** Respuesta de POST /api/checkout: adónde redirigir, o el motivo del fallo. */
+export type CheckoutResponse = { url: string; bookingId: string } | { error: string };

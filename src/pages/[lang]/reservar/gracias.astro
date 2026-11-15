@@ -1,6 +1,6 @@
 ---
 // Confirmación tras pagar la señal (noindex). ?ch=whatsapp|telegram|web muestra el canal elegido;
-// ?call=1 (bodas) ofrece la videollamada de conexión.
+// ?call=1 (bodas) ofrece la videollamada de conexión (src/lib/booking/thanks.ts).
 import Layout from '../../../layouts/Layout.astro';
 import { langPaths, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
@@ -46,9 +46,7 @@ const telegramHref = import.meta.env.PUBLIC_TELEGRAM_LINK || 'https://t.me/maria
   </main>
 
   <script>
-    const query = new URLSearchParams(location.search);
-    const channel = query.get('ch');
-    if (channel) document.querySelector<HTMLElement>(`[data-channel="${CSS.escape(channel)}"]`)?.removeAttribute('hidden');
-    if (query.get('call') === '1') document.getElementById('connectionCall')?.removeAttribute('hidden');
+    import { revealNextSteps } from '../../../lib/booking/thanks';
+    revealNextSteps(document, location.search);
   </script>
 </Layout>
