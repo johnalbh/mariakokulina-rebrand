@@ -13,13 +13,14 @@ import FaqSection from '../../components/sections/FaqSection.astro';
 import NumberedSteps from '../../components/sections/NumberedSteps.astro';
 import SectionHead from '../../components/ui/SectionHead.astro';
 import CmsImg from '../../components/ui/CmsImg.astro';
+import CmsText from '../../components/ui/CmsText.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { CONNECTION_CALL_LINK } from '../../lib/booking/calcom';
 import { langPaths, type Lang } from '../../i18n';
 import { strings } from '../../i18n/strings';
 import { publishedAlbums } from '../../lib/albums/store';
 import { cover, localized } from '../../lib/albums/types';
-import { home as h, cities, settings, tr, rich, paragraphs, WA } from '../../lib/cms';
+import { home as h, cities, settings, tr, WA } from '../../lib/cms';
 import { cmsImage, cmsImageAt, cmsShareImage, type CmsImage } from '../../lib/cms/image';
 import { faqPage } from '../../lib/seo/schema';
 import { homeSeo } from '../../lib/seo/pages';
@@ -57,7 +58,7 @@ const tiles: AlbumTile[] = (await publishedAlbums()).map((a) => {
 const SERVICE_LINKS: Record<string, string> = { bodas: `/${lang}/bodas`, reservar: bookingUrl, inquire: '#inquire' };
 const services = await Promise.all(h.services.items.map(async (x) => ({
   img: await cmsImage(x.image, [480, 960]),
-  title: t(x.title), style: t(x.style), body: t(x.body), cta: t(x.cta),
+  title: x.title, style: x.style, body: x.body, cta: x.cta, alt: t(x.title),
   from: (x.from ?? '').trim(),
   href: SERVICE_LINKS[x.link] ?? bookingUrl,
 })));
@@ -66,10 +67,9 @@ const services = await Promise.all(h.services.items.map(async (x) => ({
 const destinations = await Promise.all(cities.filter((c) => c.home.show).map(async (c) => ({
   slug: c.slug,
   img: await cmsImage(c.home.image || c.photos[0], [480, 960, 1200]),
-  pre: t(c.home.pre), title: t(c.home.title), text: t(c.home.text),
+  pre: c.home.pre, title: c.home.title, text: c.home.text, alt: t(c.home.title),
 })));
 
-const steps = h.process.steps.map((x) => ({ title: t(x.title), body: t(x.body) }));
 const faqs = h.faq.items.map((f) => ({ q: t(f.q), a: t(f.a) }));
 const igPhotos = (await Promise.all(h.instagram.photos.map((p) => cmsImage(p, [240, 480])))).filter(isImage);
 const igHandle = settings.instagramHandle || '@mariakokulina';
@@ -118,11 +118,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </picture>
       )}
       <div class="hero-main-text">
-        <p class="label">{t(h.hero.label)}</p>
-        <h1 id="heroTitle" set:html={rich(t(h.hero.title))} />
+        <CmsText as="p" class="label" field={h.hero.label} />
+        <CmsText as="h1" id="heroTitle" field={h.hero.title} kind="rich" />
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#inquire">{t(h.hero.ctaPrimary)}</a>
-          <a class="link-cta" href="#portfolio">{t(h.hero.ctaSecondary)}</a>
+          <CmsText as="a" class="btn btn-primary" href="#inquire" field={h.hero.ctaPrimary} />
+          <CmsText as="a" class="link-cta" href="#portfolio" field={h.hero.ctaSecondary} />
         </div>
       </div>
     </section>
@@ -141,9 +141,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="hero-intro">
       <div class="container text-block reveal">
         <span class="text-block-mark" aria-hidden="true"></span>
-        <p class="label">{t(h.intro.label)}</p>
-        <p class="hero-style">{t(h.intro.text)}</p>
-        <p class="label bottom-label">{h.intro.highlights.map((x) => <span>{t(x)}</span>)}</p>
+        <CmsText as="p" class="label" field={h.intro.label} />
+        <CmsText as="p" class="hero-style" field={h.intro.text} />
+        <p class="label bottom-label">{h.intro.highlights.map((x) => <CmsText as="span" field={x} />)}</p>
       </div>
     </section>
 
@@ -156,11 +156,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
           </div>
         )}
         <div class="about-block-text reveal">
-          <p class="label">{t(h.about.label)}</p>
-          <h2 id="aboutTitle" set:html={rich(t(h.about.title))} />
-          {paragraphs(t(h.about.body)).map((p) => <p>{p}</p>)}
-          {t(h.about.credentials) && <p class="about-credentials">{t(h.about.credentials)}</p>}
-          <a class="link-cta" href="#inquire">{t(h.about.cta)} →</a>
+          <CmsText as="p" class="label" field={h.about.label} />
+          <CmsText as="h2" id="aboutTitle" field={h.about.title} kind="rich" />
+          <CmsText as="div" field={h.about.body} kind="paras" />
+          <CmsText as="p" class="about-credentials" field={h.about.credentials} />
+          <a class="link-cta" href="#inquire"><CmsText as="span" field={h.about.cta} /> →</a>
           <br />
           <a class="about-ig" href={settings.instagram} target="_blank" rel="noopener">{igHandle}</a>
         </div>
@@ -169,7 +169,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <!-- Portafolio: un cuadro por álbum; pestañas que filtran; «Cargar más» -->
     <section class="portfolio" id="portfolio" aria-labelledby="pfTitle">
-      <SectionHead id="pfTitle" label={t(h.portfolio.label)} title={t(h.portfolio.title)} />
+      <SectionHead id="pfTitle" label={h.portfolio.label} title={h.portfolio.title} />
       <div class="pf-tabs reveal" role="tablist">
         {tabs.map((tab, i) => (
           <button class:list={['pf-tab', { active: i === 0 }]} data-cat={tab.id} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{tab.label}</button>
@@ -191,22 +191,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <!-- Servicios -->
     <section class="section container" id="services" aria-labelledby="svcTitle" data-carousel="cards">
-      <SectionHead id="svcTitle" label={t(h.services.label)} title={t(h.services.title)} subtitle={t(h.services.subtitle)} />
+      <SectionHead id="svcTitle" label={h.services.label} title={h.services.title} subtitle={h.services.subtitle} />
       <div class="services-track">
         <div class="services-grid" data-track>
           {services.map((x, i) => (
             <a class="svc-card reveal" style={`--i:${i}`} href={x.href}>
               <div class="svc-card-photo">
-                {x.img && <CmsImg image={x.img} alt={x.title} sizes="(max-width: 480px) 92vw, (max-width: 900px) 46vw, 290px" />}
+                {x.img && <CmsImg image={x.img} alt={x.alt} sizes="(max-width: 480px) 92vw, (max-width: 900px) 46vw, 290px" />}
               </div>
-              <h3>{x.title}</h3>
-              <p class="svc-card-style">{x.style}</p>
-              <p>{x.body}</p>
+              <CmsText as="h3" field={x.title} />
+              <CmsText as="p" class="svc-card-style" field={x.style} />
+              <CmsText as="p" field={x.body} />
               <div class="svc-card-foot">
                 {x.from
                   ? <span class="svc-card-from">{s.common.from}<b>{x.from}</b></span>
                   : <span class="svc-card-from">{s.common.onRequest}</span>}
-                <span class="svc-card-cta">{x.cta} →</span>
+                <span class="svc-card-cta"><CmsText as="span" field={x.cta} /> →</span>
               </div>
             </a>
           ))}
@@ -223,19 +223,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <!-- Destinos: carrusel foto + texto que enlaza a las páginas de ciudad -->
     <section class="section" id="destinos" aria-labelledby="destTitle" style="padding-bottom:0">
-      <SectionHead id="destTitle" label={t(h.destinations.label)} title={t(h.destinations.title)} />
+      <SectionHead id="destTitle" label={h.destinations.label} title={h.destinations.title} />
       <div class="dest container" data-carousel="pages">
         <div class="dest-underlay" aria-hidden="true"></div>
         <div class="dest-track" data-track>
           {destinations.map((x) => (
             <article class="dest-slide">
               <div class="dest-img">
-                {x.img && <CmsImg image={x.img} alt={x.title} sizes="(max-width: 760px) 92vw, 560px" />}
+                {x.img && <CmsImg image={x.img} alt={x.alt} sizes="(max-width: 760px) 92vw, 560px" />}
               </div>
               <div class="dest-text">
-                <p class="label">{x.pre}</p>
-                <h3>{x.title}</h3>
-                <p>{x.text}</p>
+                <CmsText as="p" class="label" field={x.pre} />
+                <CmsText as="h3" field={x.title} />
+                <CmsText as="p" field={x.text} />
                 <a class="link-cta" href={`/${lang}/fotografa/${x.slug}`}>{s.common.readMore} →</a>
               </div>
             </article>
@@ -257,24 +257,24 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
     <!-- Cómo funciona -->
     <section class="section container" id="process" aria-labelledby="processTitle">
-      <SectionHead id="processTitle" label={t(h.process.label)} title={t(h.process.title)} subtitle={t(h.process.subtitle)} />
-      <NumberedSteps steps={steps} />
+      <SectionHead id="processTitle" label={h.process.label} title={h.process.title} subtitle={h.process.subtitle} />
+      <NumberedSteps steps={h.process.steps} />
       <div class="pf-foot reveal">
-        <a class="link-cta" href="#inquire">{t(h.hero.ctaPrimary)} →</a>
+        <a class="link-cta" href="#inquire"><CmsText as="span" field={h.hero.ctaPrimary} /> →</a>
       </div>
     </section>
 
     <hr class="divider" />
 
-    <FaqSection label={t(h.faq.label)} title={t(h.faq.title)} items={faqs} />
+    <FaqSection label={h.faq.label} title={h.faq.title} items={h.faq.items} />
 
     <!-- Consulta tu fecha (banda oscura): bodas → WhatsApp · sesiones → reserva online -->
     <section class="section availability band-dark" id="inquire" aria-labelledby="availTitle">
       <div class="container avail-inner">
-        <p class="label">{t(h.inquire.label)}</p>
-        <h2 id="availTitle" set:html={rich(t(h.inquire.title))} />
-        {t(h.inquire.scarcity) && <p class="avail-scarcity">{t(h.inquire.scarcity)}</p>}
-        {t(h.inquire.sub) && <p class="avail-sub">{t(h.inquire.sub)}</p>}
+        <CmsText as="p" class="label" field={h.inquire.label} />
+        <CmsText as="h2" id="availTitle" field={h.inquire.title} kind="rich" />
+        <CmsText as="p" class="avail-scarcity" field={h.inquire.scarcity} />
+        <CmsText as="p" class="avail-sub" field={h.inquire.sub} />
         <form class="avail-form" id="availForm">
           <div class="avail-field">
             <label for="avDate">{s.inquire.eventDate}</label>
@@ -300,7 +300,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <span class="availBtn-label">{s.inquire.sendWhatsapp}</span>
           </button>
           <p class="avail-alt">{s.inquire.talkInstead} <a href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{s.inquire.videoCall}</a></p>
-          {t(h.inquire.trust) && <p class="avail-trust">{t(h.inquire.trust)}</p>}
+          <CmsText as="p" class="avail-trust" field={h.inquire.trust} />
         </form>
       </div>
     </section>
@@ -308,7 +308,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <!-- Instagram -->
     <section class="ig-strip" aria-label="Instagram">
       <div class="ig-head reveal">
-        <p class="label">{t(h.instagram.label)}</p>
+        <CmsText as="p" class="label" field={h.instagram.label} />
         <a href={settings.instagram} target="_blank" rel="noopener">{igHandle}</a>
       </div>
       <div class="ig-strip-grid">

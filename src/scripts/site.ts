@@ -57,8 +57,19 @@ function mobileCtaBar() {
   sync();
 }
 
+/**
+ * Modo edición de textos para Maria (/es/?editar, o ya activado en esta pestaña). Va en un archivo aparte
+ * que solo se descarga entonces: los visitantes no cargan nada de más.
+ */
+function inlineEditor() {
+  let on = false;
+  try { on = new URLSearchParams(location.search).has('editar') || sessionStorage.getItem('mk-edit') === '1'; } catch { /* sin storage */ }
+  if (on) import('./inline-edit').catch((e) => console.error('[editar]', e));
+}
+
 stickyHeader();
 revealOnScroll();
 footerYear();
 trackConversions();
 mobileCtaBar();
+inlineEditor();

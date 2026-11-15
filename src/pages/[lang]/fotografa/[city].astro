@@ -7,6 +7,7 @@ import Footer from '../../../components/layout/Footer.astro';
 import PhotoStrip from '../../../components/sections/PhotoStrip.astro';
 import NumberedSteps from '../../../components/sections/NumberedSteps.astro';
 import SectionHead from '../../../components/ui/SectionHead.astro';
+import CmsText from '../../../components/ui/CmsText.astro';
 import { LANGS, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
 import { cities, getCity, testimonials, tr, rich, waLink, type City } from '../../../lib/cms';
@@ -26,7 +27,7 @@ const inCity = t(city.inCity);
 const path = `fotografa/${city.slug}`;
 
 const heroFrames = (await Promise.all(city.photos.map((p) => cmsImage(p, [480, 800, 1200])))).filter((x): x is CmsImage => Boolean(x));
-const spots = city.spots.map((x) => ({ title: t(x.name), body: t(x.blurb) }));
+const spots = city.spots.map((x) => ({ title: x.name, body: x.blurb }));
 const quote = testimonials.items[0];
 const waHref = waLink(s.city.waMessage(inCity));
 const seo = citySeo(city, lang);
@@ -72,7 +73,7 @@ const schema = [
     </section>
 
     <section class="statement">
-      <p class="reveal">{t(city.intro)}</p>
+      <CmsText as="p" class="reveal" field={city.intro} />
     </section>
 
     <!-- Rincones favoritos -->
@@ -84,8 +85,8 @@ const schema = [
     {quote && (
       <section class="proof" aria-label={s.city.testimonial}>
         <figure class="proof-quote container--narrow reveal">
-          <blockquote>{t(quote.quote)}</blockquote>
-          <figcaption>{t(quote.name)} · {t(quote.tag)}</figcaption>
+          <CmsText as="blockquote" field={quote.quote} />
+          <figcaption><CmsText as="span" field={quote.name} /> · <CmsText as="span" field={quote.tag} /></figcaption>
         </figure>
       </section>
     )}

@@ -1,19 +1,21 @@
 ---
 // Cabecera de sección: rótulo pequeño + título (con *énfasis* bronce) + subtítulo opcional.
-import { rich } from '../../lib/cms';
+// Acepta campos del CMS (editables en la web con ?editar) o textos fijos de src/i18n/strings.ts.
+import CmsText from './CmsText.astro';
+import type { CmsField } from '../../lib/cms';
 interface Props {
-  label: string;
-  title: string;
+  label: CmsField;
+  title: CmsField;
   /** id del título, para aria-labelledby de la sección. */
   id: string;
-  subtitle?: string;
+  subtitle?: CmsField;
   centered?: boolean;
 }
 const { label, title, id, subtitle, centered = false } = Astro.props;
 ---
 <div class:list={['section-head', 'reveal', { 'section-head--center': centered }]}>
-  {label && <p class="label">{label}</p>}
-  <h2 id={id} set:html={rich(title)} />
-  {subtitle && <p>{subtitle}</p>}
+  <CmsText as="p" class="label" field={label} />
+  <CmsText as="h2" id={id} field={title} kind="rich" />
+  <CmsText as="p" field={subtitle} />
   <slot />
 </div>

@@ -1,7 +1,8 @@
 ---
 // Testimonios (content/testimonials.yaml), compartidos por la home y la página de bodas.
 import SectionHead from '../ui/SectionHead.astro';
-import { testimonials, tr } from '../../lib/cms';
+import CmsText from '../ui/CmsText.astro';
+import { testimonials } from '../../lib/cms';
 import type { Lang } from '../../i18n';
 interface Props {
   lang: Lang;
@@ -10,17 +11,16 @@ interface Props {
   showRating?: boolean;
 }
 const { lang, centered = false, showRating = false } = Astro.props;
-const rating = tr(testimonials.rating, lang);
 ---
 <section class="section container" aria-labelledby="testiTitle">
-  <SectionHead id="testiTitle" label={tr(testimonials.label, lang)} title={tr(testimonials.title, lang)} centered={centered} />
+  <SectionHead id="testiTitle" label={testimonials.label} title={testimonials.title} centered={centered} />
   <div class="testi-grid">
     {testimonials.items.map((x, i) => (
       <figure class="testi-card reveal" style={`--i:${i}`}>
-        <blockquote class="testi-quote">{tr(x.quote, lang)}</blockquote>
-        <figcaption class="testi-foot"><span class="testi-name">{tr(x.name, lang)}</span><span class="testi-tag">{tr(x.tag, lang)}</span></figcaption>
+        <CmsText as="blockquote" class="testi-quote" field={x.quote} lang={lang} />
+        <figcaption class="testi-foot"><CmsText as="span" class="testi-name" field={x.name} lang={lang} /><CmsText as="span" class="testi-tag" field={x.tag} lang={lang} /></figcaption>
       </figure>
     ))}
   </div>
-  {showRating && rating && <p class="testi-rating reveal">{rating}</p>}
+  {showRating && <CmsText as="p" class="testi-rating reveal" field={testimonials.rating} lang={lang} />}
 </section>

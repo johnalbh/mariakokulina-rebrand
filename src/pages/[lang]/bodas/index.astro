@@ -10,12 +10,13 @@ import Testimonials from '../../../components/sections/Testimonials.astro';
 import FaqSection from '../../../components/sections/FaqSection.astro';
 import NumberedSteps from '../../../components/sections/NumberedSteps.astro';
 import SectionHead from '../../../components/ui/SectionHead.astro';
+import CmsText from '../../../components/ui/CmsText.astro';
 import WeddingFlow from '../../../components/booking/WeddingFlow.tsx';
 import { WEDDING_SESSION } from '../../../lib/booking/sessionTypes';
 import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
 import { langPaths, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
-import { weddings as w, tr, rich } from '../../../lib/cms';
+import { weddings as w, tr } from '../../../lib/cms';
 import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
 import { breadcrumbs, faqPage, photographyService } from '../../../lib/seo/schema';
 import { weddingsSeo } from '../../../lib/seo/pages';
@@ -29,9 +30,6 @@ const t = (v: Parameters<typeof tr>[0]) => tr(v, lang);
 
 const heroFrames = (await Promise.all(w.heroImages.map((p) => cmsImage(p, [480, 800, 1200])))).filter((x): x is CmsImage => Boolean(x));
 // Colecciones: el precio queda en el contenido pero NO se muestra.
-const collections = w.collections.items.map((c) => ({ name: t(c.name), tagline: t(c.tagline), featured: c.featured, features: c.features.map(t) }));
-const addons = w.collections.addons.map((a) => ({ title: t(a.title), text: t(a.text) }));
-const steps = w.process.steps.map((x) => ({ title: t(x.title), body: t(x.body) }));
 const faqs = w.faq.items.map((f) => ({ q: t(f.q), a: t(f.a) }));
 
 const seo = weddingsSeo(lang);
@@ -69,34 +67,34 @@ const schema = [
     <section class="hero-intro">
       <div class="container text-block reveal">
         <span class="text-block-mark" aria-hidden="true"></span>
-        <p class="label">{t(w.hero.label)}</p>
-        <h1 set:html={rich(t(w.hero.title))} />
-        {t(w.hero.text) && <p class="hero-style">{t(w.hero.text)}</p>}
+        <CmsText as="p" class="label" field={w.hero.label} />
+        <CmsText as="h1" field={w.hero.title} kind="rich" />
+        <CmsText as="p" class="hero-style" field={w.hero.text} />
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#reserve">{t(w.hero.ctaPrimary)}</a>
-          <a class="link-cta" href="#collections">{t(w.hero.ctaSecondary)} →</a>
+          <CmsText as="a" class="btn btn-primary" href="#reserve" field={w.hero.ctaPrimary} />
+          <a class="link-cta" href="#collections"><CmsText as="span" field={w.hero.ctaSecondary} /> →</a>
         </div>
       </div>
     </section>
 
     <!-- Colecciones + extras -->
     <section class="section container" id="collections" aria-labelledby="collTitle">
-      <SectionHead id="collTitle" label={t(w.collections.label)} title={t(w.collections.title)} subtitle={t(w.collections.text)} />
+      <SectionHead id="collTitle" label={w.collections.label} title={w.collections.title} subtitle={w.collections.text} />
       <div class="collections-grid">
-        {collections.map((c, i) => (
+        {w.collections.items.map((c, i) => (
           <article class:list={['coll-card', 'reveal', { 'coll-card--featured': c.featured }]} style={`--i:${i}`}>
-            {c.featured && <span class="coll-badge">{t(w.collections.badge)}</span>}
-            <h3 class="coll-name">{c.name}</h3>
-            <p class="coll-tagline">{c.tagline}</p>
-            <ul class="coll-features">{c.features.map((f) => <li>{f}</li>)}</ul>
-            <a class:list={['btn', 'btn-block', c.featured ? 'btn-primary' : 'btn-secondary']} href="#reserve">{t(w.collections.cta)}</a>
+            {c.featured && <CmsText as="span" class="coll-badge" field={w.collections.badge} />}
+            <CmsText as="h3" class="coll-name" field={c.name} />
+            <CmsText as="p" class="coll-tagline" field={c.tagline} />
+            <ul class="coll-features">{c.features.map((f) => <CmsText as="li" field={f} />)}</ul>
+            <CmsText as="a" class={`btn btn-block ${c.featured ? 'btn-primary' : 'btn-secondary'}`} href="#reserve" field={w.collections.cta} />
           </article>
         ))}
       </div>
       <div class="addons">
-        <p class="label">{t(w.collections.addonsLabel)}</p>
+        <CmsText as="p" class="label" field={w.collections.addonsLabel} />
         <div class="addons-grid">
-          {addons.map((a) => (<div class="addon"><b>{a.title}</b><span>{a.text}</span></div>))}
+          {w.collections.addons.map((a) => (<div class="addon"><CmsText as="b" field={a.title} /><CmsText as="span" field={a.text} /></div>))}
         </div>
       </div>
     </section>
@@ -107,15 +105,15 @@ const schema = [
     <section class="section destino" id="destino" aria-labelledby="destinoTitle">
       <div class="container destino-inner">
         <div class="destino-body reveal">
-          <p class="label">{t(w.destination.label)}</p>
-          <h2 id="destinoTitle" set:html={rich(t(w.destination.title))} />
-          {t(w.destination.text) && <p>{t(w.destination.text)}</p>}
+          <CmsText as="p" class="label" field={w.destination.label} />
+          <CmsText as="h2" id="destinoTitle" field={w.destination.title} kind="rich" />
+          <CmsText as="p" field={w.destination.text} />
           <div class="destino-langs">
             {['English', 'Español', 'Русский', 'Українська'].map((l) => <span class="destino-lang">{l}</span>)}
           </div>
         </div>
         <div class="destino-list reveal-right">
-          {w.destination.points.map((x) => (<div class="destino-list-item"><b>{t(x.title)}</b><span>{t(x.text)}</span></div>))}
+          {w.destination.points.map((x) => (<div class="destino-list-item"><CmsText as="b" field={x.title} /><CmsText as="span" field={x.text} /></div>))}
         </div>
       </div>
     </section>
@@ -123,8 +121,8 @@ const schema = [
     <hr class="divider" />
 
     <section class="section container" id="process" aria-labelledby="processTitle">
-      <SectionHead id="processTitle" label={t(w.process.label)} title={t(w.process.title)} />
-      <NumberedSteps steps={steps} />
+      <SectionHead id="processTitle" label={w.process.label} title={w.process.title} />
+      <NumberedSteps steps={w.process.steps} />
     </section>
 
     <hr class="divider" />
@@ -133,12 +131,12 @@ const schema = [
 
     <hr class="divider" />
 
-    <FaqSection label={t(w.faq.label)} title={t(w.faq.title)} items={faqs} centered />
+    <FaqSection label={w.faq.label} title={w.faq.title} items={w.faq.items} centered />
 
     <!-- Reserva tu fecha -->
     <section class="section availability" id="reserve" aria-labelledby="reserveTitle">
-      <SectionHead id="reserveTitle" label={t(w.reserve.label)} title={t(w.reserve.title)} centered>
-        {t(w.reserve.scarcity) && <p class="avail-scarcity">{t(w.reserve.scarcity)}</p>}
+      <SectionHead id="reserveTitle" label={w.reserve.label} title={w.reserve.title} centered>
+        <CmsText as="p" class="avail-scarcity" field={w.reserve.scarcity} />
       </SectionHead>
       <WeddingFlow client:load lang={lang} calLink={CONNECTION_CALL_LINK} session={WEDDING_SESSION} />
     </section>

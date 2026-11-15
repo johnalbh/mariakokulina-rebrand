@@ -1,5 +1,5 @@
 ---
-// Punto de entrada único para Maria: un enlace para guardar en favoritos con los dos paneles.
+// Punto de entrada único para Maria: un enlace para guardar en favoritos con todas las formas de editar la web.
 // noindex + Disallow en robots.txt; no está enlazado desde la web.
 import Layout from '../layouts/Layout.astro';
 ---
@@ -10,6 +10,13 @@ import Layout from '../layouts/Layout.astro';
       <h1>¿Qué quieres <em>cambiar</em> hoy?</h1>
 
       <div class="panel-grid">
+        <a class="panel-card panel-card--main" href="/es/?editar">
+          <span class="label">Textos</span>
+          <b>Editar textos en la web</b>
+          <span>Abre tu web, pulsa cualquier texto con borde y escríbelo encima: títulos, servicios, preguntas, testimonios… Al pulsar un texto ves también su versión en los otros idiomas.</span>
+          <span class="panel-when">Al guardar, la web se actualiza sola en <b>1–2 minutos</b>.</span>
+          <span class="panel-cta">Editar en la web →</span>
+        </a>
         <a class="panel-card" href="/admin">
           <span class="label">Portafolio</span>
           <b>Proyectos y álbumes</b>
@@ -19,10 +26,10 @@ import Layout from '../layouts/Layout.astro';
         </a>
         <a class="panel-card" href="/keystatic">
           <span class="label">Contenido</span>
-          <b>Textos y fotos de las páginas</b>
-          <span>Portada, sobre mí, servicios y precios «desde», bodas, ciudades, preguntas, testimonios, WhatsApp e Instagram. En español, inglés y ucraniano.</span>
+          <b>Fotos, listas y ajustes</b>
+          <span>Cambiar las fotos de las páginas, añadir o quitar preguntas, testimonios o servicios, precios «desde», ciudades, WhatsApp e Instagram. También todos los textos, en formulario.</span>
           <span class="panel-when">Al guardar, la web se actualiza sola en <b>1–2 minutos</b>.</span>
-          <span class="panel-cta">Abrir textos →</span>
+          <span class="panel-cta">Abrir Keystatic →</span>
         </a>
         <a class="panel-card" href="/admin/seo">
           <span class="label">SEO</span>
@@ -38,11 +45,12 @@ import Layout from '../layouts/Layout.astro';
   </main>
   <style>
     .panel { min-height: 100svh; display: grid; place-items: center; padding: 3rem 0; background: var(--paper-2); }
-    .panel-inner { max-width: 76rem; text-align: center; }
+    .panel-inner { max-width: 60rem; text-align: center; }
     .panel h1 { margin: 0.8rem 0 2.4rem; }
-    .panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; text-align: left; }
+    .panel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem; text-align: left; }
     .panel-card { display: flex; flex-direction: column; gap: 0.7rem; padding: 1.8rem 1.7rem; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: border-color 0.25s var(--ease), transform 0.25s var(--ease); }
     .panel-card:hover, .panel-card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+    .panel-card--main { border-color: var(--ink); }
     .panel-card b { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
     .panel-card > span:not(.label) { color: var(--gray-2); font-size: 0.95rem; line-height: 1.55; }
     .panel-card .panel-when { color: var(--ink); }

@@ -12,6 +12,10 @@ export const GET: APIRoute = async ({ request }) =>
 export const POST: APIRoute = async ({ request }) => {
   const body = (await request.json().catch(() => ({}))) as { password?: string };
   const token = login(body.password ?? '');
-  if (!token) return json({ error: 'Contraseña incorrecta' }, 401);
+  if (!token) {
+    // Frena los intentos a ciegas: ese token también guarda textos en el repositorio (modo edición).
+    await new Promise((r) => setTimeout(r, 1000));
+    return json({ error: 'Contraseña incorrecta' }, 401);
+  }
   return json({ token });
 };

@@ -1,0 +1,26 @@
+---
+// Un texto del CMS dentro de su etiqueta: <CmsText as="h2" field={h.about.title} kind="rich" />.
+// Si el campo sale de content/*.yaml lleva data-cms="archivo:ruta" para el modo edición de la web (?editar);
+// con un texto fijo (string, de src/i18n/strings.ts) se pinta igual, sin marca. Vacío → no pinta nada.
+//   kind: plain (por defecto) · rich (título: *énfasis* bronce + saltos de línea) · paras (un <p> por párrafo)
+import type { HTMLTag, Polymorphic } from 'astro/types';
+import { cmsRef, tr, esc, rich, paragraphs, type CmsField, type TextKind } from '../../lib/cms';
+import { isLang, DEFAULT_LANG, type Lang } from '../../i18n';
+
+type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag }> & {
+  field: CmsField;
+  kind?: TextKind;
+  /** Por defecto, el de la ruta /[lang]/. */
+  lang?: Lang;
+};
+
+const { as, field, kind = 'plain', lang: langProp, ...attrs } = Astro.props;
+const Tag: HTMLTag = as ?? 'span';
+const lang = langProp ?? (isLang(Astro.params.lang) ? Astro.params.lang : DEFAULT_LANG);
+const text = typeof field === 'string' ? field.trim() : tr(field, lang);
+const ref = typeof field === 'string' ? undefined : cmsRef(field);
+const mark = ref ? { 'data-cms': ref, 'data-cms-kind': kind } : {};
+// El editor de la web pinta con las mismas funciones (src/lib/cms/format.ts).
+const html = kind === 'rich' ? rich(text) : kind === 'paras' ? paragraphs(text).map((p) => `<p>${esc(p)}</p>`).join('') : esc(text);
+---
+{text && <Tag {...attrs} {...mark} set:html={html} />}

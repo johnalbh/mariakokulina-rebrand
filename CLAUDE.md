@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Marketing site for **Maria Kokulina Photography** (spelled *Maria*, Ukrainian transliteration) — wedding, couple, family,
 vacation and personal-brand photography in Málaga, Marbella and the Costa del Sol. **Astro 5** (static pages + a few
 on-demand routes) on **Vercel** (https://mariakokulina.com). Published languages: **ES · EN · UK** (`src/i18n/index.ts`).
-Maria edits the site herself: **`/keystatic`** (page text + page photos), **`/admin`** (portfolio albums) and
-**`/admin/seo`** (every page as it shows in Google, with score + tips), all linked from **`/panel`**. Her guide: `docs/GUIA-MARIA.md`.
+Maria edits the site herself: **`/es/?editar`** (edit mode: page texts typed directly on the site), **`/keystatic`**
+(page photos, lists, settings — and every text as a form), **`/admin`** (portfolio albums) and **`/admin/seo`** (every
+page as it shows in Google, with score + tips), all linked from **`/panel`**. Her guide: `docs/GUIA-MARIA.md`.
 
 ## Commands
 
@@ -20,9 +21,11 @@ Maria edits the site herself: **`/keystatic`** (page text + page photos), **`/ad
   — bulk-import a folder as an album (EXIF order, 1600/960/480 px, no grading). Goes to Supabase when
   `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are exported, else to the local store.
 - `node scripts/migrate-albums-to-supabase.mjs [--dry-run]` — one-off: local albums → Supabase (idempotent).
+- Port 4321 may be taken by another local project: `npm run dev -- --port 4400`.
 - `node scripts/gen-fonts.mjs` — re-download self-hosted fonts · `scripts/gen-logo*.py` — brand logo/avatars.
 - **Production env (Vercel):** `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (+ run
-  `supabase/migrations/20260906120000_albums.sql` once), `PUBLIC_KEYSTATIC_CLOUD_PROJECT`. See `.env.example`.
+  `supabase/migrations/20260906120000_albums.sql` once), `PUBLIC_KEYSTATIC_CLOUD_PROJECT`, `GITHUB_CONTENT_TOKEN` +
+  `GITHUB_CONTENT_REPO` (edit mode). See `.env.example`.
 
 ## Source layout
 
@@ -32,7 +35,9 @@ keystatic.config.ts      Keystatic schema (every translatable field = { es, en, 
 src/
   i18n/index.ts          LANGS, Lang, DEFAULT_LANG, LANG_META, isLang, langPaths
   i18n/strings.ts        UI microcopy dictionary (nav, buttons, form labels, SEO templates) → strings(lang)
-  lib/cms/               content loader (tr, rich, plain, paragraphs, waLink…) + image helpers (cmsImage…)
+  lib/cms/               content loader (index.ts: tags every { es, en, uk } field with its ref) · format.ts (tr, rich,
+                         paragraphs — shared with the browser) · image.ts · edit.ts + content-store.ts (edit-mode
+                         saves: validate, apply, write to disk or commit to GitHub) · keystatic-url.ts
   lib/seo/               urls.ts (pageUrl, alternates, absoluteUrl) · schema.ts (JSON-LD builders)
   lib/albums/            album model (types.ts: localized, cover, photoSrcset, photoAlt), store (Supabase/local), auth
   lib/booking/           booking flow: session catalogue, Stripe, Supabase, Cal.com, notifications
@@ -41,10 +46,11 @@ src/
   components/layout/     Header (+ side menu), Footer, LangSwitch
   components/seo/        SeoHead (all <head> SEO)
   components/sections/   PhotoStrip, Testimonials, FaqSection, NumberedSteps
-  components/ui/         Icon, HeartMark, CmsImg, SectionHead
+  components/ui/         Icon, HeartMark, CmsImg, CmsText (CMS text + data-cms ref), SectionHead
   components/album/      AlbumCard, AlbumLightbox · components/admin|booking — React islands
                          (admin/albums/: AlbumList, AlbumEditor, PhotoGrid, Sortable = dnd-kit drag & drop)
-  scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard
+  scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard,
+                         inline-edit/ (edit mode, lazy-loaded)
   styles/index.css       imports the partials in cascade order (tokens → base → header → sections → footer →
                          pages → responsive → album → lightbox). admin.css / booking.css are page-specific.
   pages/                 [lang]/{index, bodas, fotografa/[city], portafolio/[slug], reservar}, panel, admin,
@@ -61,6 +67,15 @@ docs/                    SEO.md · GUIA-MARIA.md · ESTRATEGIA-BODAS.md · histo
   `PUBLIC_KEYSTATIC_CLOUD_PROJECT` → Keystatic Cloud, `PUBLIC_KEYSTATIC_GITHUB_REPO` → GitHub, else local (dev only).
   Every production save is a git commit → redeploy. `astro.config.mjs` excludes `@keystatic/astro/api` from Vite's
   dep pre-bundling (it imports `astro:env/server`).
+- **Edit mode (`?editar`)** — every CMS text is rendered with `<CmsText as="h2" field={h.about.title} kind="rich" />`
+  (`kind`: plain · rich · paras), which adds `data-cms="home:about.title"` (file:path, from a non-enumerable symbol
+  set by the loader). `src/scripts/site.ts` lazy-imports `src/scripts/inline-edit/` only with `?editar` (or the
+  per-tab `mk-edit` flag): Maria logs in with the `/admin` token, clicks a text (contentEditable plaintext-only, raw
+  `*em*`/newlines), edits the other languages in a side panel; pending edits live in `localStorage` until «Guardar» →
+  `POST /api/admin/content`. The server only changes **existing `{ es, en, uk }` leaves** (no blocks), checks `base`
+  for conflicts (409 → Maria picks), and writes with `js-yaml` `dump()` defaults = Keystatic's format: local disk in
+  dev, one GitHub commit (Git Data API, `GITHUB_CONTENT_TOKEN`) in production. Never pass pre-translated strings for
+  CMS text to components — pass the field so it stays editable.
 - **UI microcopy** (menu, buttons, form labels, category names, city/album SEO templates) lives in
   `src/i18n/strings.ts`: `const s = strings(lang); s.nav.menu; s.city.title(inCity)`. Add a key there, in all three
   languages, instead of inline ternaries.

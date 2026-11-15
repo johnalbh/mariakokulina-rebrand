@@ -2,6 +2,7 @@
 // de Google, las comprobaciones, una nota y dónde editarla. Lo sirve /api/admin/seo.
 import { LANGS, type Lang } from '../../i18n';
 import { cities } from '../cms';
+import { keystaticUrl } from '../cms/keystatic-url';
 import { listAlbums } from '../albums/store';
 import { cover, type Album } from '../albums/types';
 import { albumChecks, albumFocus, albumPath, albumSnippet } from './album';
@@ -33,10 +34,6 @@ export interface SeoPageReport {
 }
 
 export interface SeoReport { generatedAt: string; pages: SeoPageReport[] }
-
-// Keystatic en GitHub / Cloud abre las rutas bajo /keystatic/branch/<rama>/…
-const remote = import.meta.env.PUBLIC_KEYSTATIC_CLOUD_PROJECT || import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO;
-const KS = remote ? `/keystatic/branch/${encodeURIComponent(import.meta.env.PUBLIC_KEYSTATIC_BRANCH || 'master')}` : '/keystatic';
 
 const langReport = (lang: Lang, seo: PageSeo & { extra?: Check[] }): SeoLangReport => {
   const checks = [...checkSnippet(seo, { focus: seo.focus }), ...(seo.extra ?? [])];
@@ -82,14 +79,14 @@ function markDuplicates(pages: SeoPageReport[]) {
 
 export async function buildSeoReport(): Promise<SeoReport> {
   const pages: SeoPageReport[] = [
-    { key: 'home', kind: 'page', label: 'Inicio', editUrl: `${KS}/singleton/home`, editIn: 'keystatic', langs: perLang(homeSeo) },
-    { key: 'weddings', kind: 'page', label: 'Bodas', editUrl: `${KS}/singleton/weddings`, editIn: 'keystatic', langs: perLang(weddingsSeo) },
-    { key: 'booking', kind: 'page', label: 'Reservar sesión', editUrl: `${KS}/singleton/seo`, editIn: 'keystatic', langs: perLang(bookingSeo) },
+    { key: 'home', kind: 'page', label: 'Inicio', editUrl: keystaticUrl('home'), editIn: 'keystatic', langs: perLang(homeSeo) },
+    { key: 'weddings', kind: 'page', label: 'Bodas', editUrl: keystaticUrl('weddings'), editIn: 'keystatic', langs: perLang(weddingsSeo) },
+    { key: 'booking', kind: 'page', label: 'Reservar sesión', editUrl: keystaticUrl('seo'), editIn: 'keystatic', langs: perLang(bookingSeo) },
     ...cities.map((c): SeoPageReport => ({
       key: `city:${c.slug}`,
       kind: 'city',
       label: `Ciudad · ${c.name}`,
-      editUrl: `${KS}/collection/cities/item/${encodeURIComponent(c.slug)}`,
+      editUrl: keystaticUrl(`cities/${c.slug}`),
       editIn: 'keystatic',
       langs: perLang((lang) => citySeo(c, lang)),
     })),

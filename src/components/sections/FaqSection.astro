@@ -1,10 +1,12 @@
 ---
 // Preguntas frecuentes en acordeón (<details>). Su JSON-LD (FAQPage) lo añade la página con faqPage().
 import SectionHead from '../ui/SectionHead.astro';
+import CmsText from '../ui/CmsText.astro';
+import type { CmsField } from '../../lib/cms';
 interface Props {
-  label: string;
-  title: string;
-  items: { q: string; a: string }[];
+  label: CmsField;
+  title: CmsField;
+  items: readonly { q: CmsField; a: CmsField }[];
   centered?: boolean;
 }
 const { label, title, items, centered = false } = Astro.props;
@@ -12,6 +14,6 @@ const { label, title, items, centered = false } = Astro.props;
 <section class:list={['section', 'container', { faq: centered }]} id="faq" aria-labelledby="faqTitle">
   <SectionHead id="faqTitle" label={label} title={title} centered={centered} />
   <div class="faq-list reveal">
-    {items.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+    {items.map((f) => (<details><summary><CmsText as="span" field={f.q} /></summary><CmsText as="p" field={f.a} /></details>))}
   </div>
 </section>

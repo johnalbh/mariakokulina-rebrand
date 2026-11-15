@@ -2,13 +2,41 @@
 
 Guarda este enlace en favoritos: **https://mariakokulina.com/panel**
 
-Desde ahí tienes tres botones:
+Desde ahí tienes cuatro botones:
 
 | Quiero… | Dónde | Cuándo se ve en la web |
 |---|---|---|
+| Cambiar un texto que veo en la web (títulos, servicios, preguntas, testimonios, pie de página…) | **Editar textos en la web** (`/es/?editar`) | 1–2 minutos después de pulsar **Guardar** |
 | Crear un proyecto / álbum, subir fotos, elegir portada, ordenar, publicar u ocultar | **Proyectos y álbumes** (`/admin`) | Al momento |
-| Cambiar textos, la foto de portada, la tira de 6 fotos, la foto de «Sobre mí», servicios y precios «desde», bodas, ciudades, preguntas, testimonios, WhatsApp, Instagram | **Textos y fotos de las páginas** (`/keystatic`) | 1–2 minutos después de pulsar **Save** |
+| Cambiar las fotos de las páginas, añadir o quitar preguntas, testimonios, servicios o ciudades, precios «desde», WhatsApp, Instagram | **Fotos, listas y ajustes** (`/keystatic`) | 1–2 minutos después de pulsar **Save** |
 | Ver cómo sale cada página y álbum en Google, con una nota y consejos | **Cómo te ve Google** (`/admin/seo`) | — |
+
+Los textos que cambias en la web y los de Keystatic son **los mismos**: si cambias un título en la web, lo ves cambiado
+también en Keystatic, y al revés.
+
+---
+
+## Editar textos en la web (`/es/?editar`)
+
+1. Pulsa **Editar textos en la web** y entra con tu contraseña (la misma de los álbumes).
+2. Los textos que puedes cambiar tienen un **borde punteado**. Pulsa uno y escribe encima, como en un documento.
+   - En los títulos, la palabra entre `*asteriscos*` sale en color bronce, e **Intro** parte la línea.
+   - En los textos largos, deja una **línea en blanco** (Intro dos veces) para empezar otro párrafo.
+   - En los textos de una línea, **Intro** termina. **Esc** deshace lo que acabas de escribir en ese texto.
+3. Junto al texto aparece una ficha con **ese mismo texto en los otros dos idiomas**: corrígelos ahí mismo, sin cambiar
+   de página. Si pone **⚠ sin traducir**, en ese idioma se está viendo el español.
+4. Abajo, la barra cuenta tus **cambios sin guardar**. Puedes cambiar de página con el menú (o con las banderas de
+   idioma): los cambios no se pierden, ni aunque cierres el navegador.
+5. Pulsa **Guardar**. En 1–2 minutos la web pública está actualizada. **Deshacer todo** vuelve a lo último guardado.
+6. Pulsa **Salir** para volver a ver la web normal.
+
+Qué **no** se cambia aquí (está en **Fotos, listas y ajustes**, botón «Fotos y listas de esta página ↗» de la barra):
+las fotos y sus descripciones, añadir/quitar/ordenar elementos (preguntas, testimonios, servicios…), el SEO de Google,
+el mensaje de WhatsApp, el precio «desde», las frases opcionales que hoy están vacías (no se ven, así que no se pueden
+pulsar) y el nombre de la ciudad dentro de los títulos de las páginas de ciudad. Los textos del menú, de los
+formularios y botones como «Leer más» son fijos de la web: pídeselos a John.
+
+Si alguien cambió en Keystatic el mismo texto mientras tú editabas, al guardar la barra te pregunta cuál se queda.
 
 ---
 
@@ -50,7 +78,7 @@ Reglas fáciles:
 4. **Los tres idiomas**: si dejas uno vacío, Google ve el español (o el texto automático).
 5. En los álbumes, rellena siempre el **Lugar**.
 
-## Textos y fotos de las páginas (`/keystatic`)
+## Fotos, listas y ajustes (`/keystatic`)
 
 - A la izquierda: **Página de inicio**, **Página de bodas**, **Ciudades**, **Testimonios** y **Ajustes y contacto**.
 - Cada texto tiene tres casillas: **Español · English · Українська**.
