@@ -16,6 +16,10 @@ page as it shows in Google, with score + tips), all linked from **`/panel`**. He
 - `npm run dev` — dev server (http://localhost:4321; Keystatic writes to the files on disk in dev)
 - `npm run build` — production build · `npm run preview` — serve it
 - `npm run check` — `astro check` (TypeScript + .astro). **Must report 0 errors.**
+- `npm test` — Vitest unit tests (`tests/unit/<area>/`, ~1300, ~6 s) · `npm run test:watch` · `npm run test:coverage`
+- `npm run test:e2e` — Playwright (`tests/e2e/`, desktop + Pixel 7). Starts its own `astro dev` on port 4410 with
+  `E2E=1` (dev toolbar off), no keys: Stripe mock, local stores, panel password `admin`. Saves are intercepted with
+  `page.route` — E2E never write to `content/` or `src/data/`. First time: `npx playwright install chromium`.
 - `vercel --prod` — deploy (the Vercel project is not yet connected to GitHub; Keystatic in production needs it)
 - `node scripts/import-album.mjs --src "<folder>" --title "<title>" [--category wedding] [--location …] [--date …] [--slug …] [--cover N] [--draft] [--limit N]`
   — bulk-import a folder as an album (EXIF order, 1600/960/480 px, no grading). Goes to Supabase when
@@ -38,24 +42,31 @@ src/
   lib/cms/               content loader (index.ts: tags every { es, en, uk } field with its ref) · format.ts (tr, rich,
                          paragraphs — shared with the browser) · image.ts · edit.ts + content-store.ts (edit-mode
                          saves: validate, apply, write to disk or commit to GitHub) · keystatic-url.ts
-  lib/seo/               urls.ts (pageUrl, alternates, absoluteUrl) · schema.ts (JSON-LD builders)
-  lib/albums/            album model (types.ts: localized, cover, photoSrcset, photoAlt), store (Supabase/local), auth
-  lib/booking/           booking flow: session catalogue, Stripe, Supabase, Cal.com, notifications
-  lib/http.ts            json(), CDN cache headers, publicOrigin() for /api routes
+  lib/seo/               urls.ts (pageUrl, alternates, absoluteUrl, PATHS) · schema.ts (JSON-LD builders) · snippet.ts
+  lib/albums/            album model (types.ts: localized, cover, photoSrcset, photoAlt, albumTile, slugify), store.ts
+                         (picks backend.ts impl: supabase-store.ts / local-store.ts), normalize.ts (POST validation),
+                         images.ts (sharp sizes), auth.ts (HMAC token, isAdmin), api.ts (shared route responses)
+  lib/booking/           booking flow: session catalogue, validation/contact (checkout input), Stripe, Supabase,
+                         Cal.com, notifications · booking UI copy: components/booking/copy.ts
+  lib/http.ts            json(), CDN cache headers, publicOrigin() (trusted origin only), scriptJson()
   layouts/Layout.astro   document shell: SeoHead, fonts, WhatsApp float, mobile CTA, site script
   components/layout/     Header (+ side menu), Footer, LangSwitch
   components/seo/        SeoHead (all <head> SEO)
-  components/sections/   PhotoStrip, Testimonials, FaqSection, NumberedSteps
+  components/sections/   PhotoStrip, Testimonials, FaqSection, NumberedSteps, HeroIntro, CtaBand, CarouselNav,
+                         InquireForm, InstagramStrip
   components/ui/         Icon, HeartMark, CmsImg, CmsText (CMS text + data-cms ref), SectionHead
   components/album/      AlbumCard, AlbumLightbox · components/admin|booking — React islands
-                         (admin/albums/: AlbumList, AlbumEditor, PhotoGrid, Sortable = dnd-kit drag & drop)
+                         (admin/albums/: AlbumList, AlbumEditor + EditorParts/hooks/helpers, PhotoGrid,
+                         Sortable = dnd-kit drag & drop, upload.ts = resize + upload pool)
   scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard,
-                         inline-edit/ (edit mode, lazy-loaded)
+                         inline-edit/ (edit mode, lazy-loaded: editor.ts wires inline.ts, save.ts, values.ts,
+                         page.ts, store.ts, bar.ts, panel.ts, api.ts; index.ts is the entry)
   styles/index.css       imports the partials in cascade order (tokens → base → header → sections → footer →
                          pages → responsive → album → lightbox). admin.css / booking.css are page-specific.
   pages/                 [lang]/{index, bodas, fotografa/[city], portafolio/[slug], reservar}, panel, admin,
                          api/*, sitemap.xml.ts, index (root redirect), retrit-po-retushi (standalone RU landing)
 docs/                    SEO.md · GUIA-MARIA.md · ESTRATEGIA-BODAS.md · historical briefs/specs
+tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
 ```
 
 ## Architecture
@@ -118,4 +129,14 @@ hreflang (+ x-default → en), Open Graph (1200 px JPG with dimensions), Twitter
 - **Positioning** (`docs/ESTRATEGIA-BODAS.md`): *multilingual + emotional* — "photographed in the language of your
   emotions". Lead with weddings + vacation.
 - New languages: add to `LANGS`/`LANG_META`, to every entry in `strings.ts`, and a field in `keystatic.config.ts`'s `t()`.
-- Run `npm run check` and `npm run build` before committing.
+- **Inline JSON in `<script>`** (JSON-LD, page data for scripts) goes through `scriptJson()` from `src/lib/http.ts`
+  (escapes `<`, so a CMS/album text with `</script>` can't break out). Never `JSON.stringify` straight into `set:html`.
+- **LCP preload:** pass `preload.sizes` to `Layout` equal to the `sizes` of the image it preloads, or the browser
+  downloads the photo twice.
+- **Edit mode stays out of visitors' pages:** `inline-edit` is a dynamic import and its CSS is injected as text
+  (`?inline`); a plain `import './x.css'` there would be linked on every page.
+- **Tests:** every bug fix gets a test that fails without it. Unit tests per area in `tests/unit/{albums,admin,booking,
+  cms,edit-mode,i18n,seo,site}` (DOM tests start with `// @vitest-environment happy-dom`; `.astro` via the Container
+  API); `tests/unit/cms/content-integrity.test.ts` validates every `content/*.yaml` against the Keystatic schema
+  (an odd number of `*` in a text fails it).
+- Run `npm test`, `npm run check` and `npm run build` before committing (`npm run test:e2e` for UI changes).

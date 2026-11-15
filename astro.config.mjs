@@ -7,6 +7,8 @@ import keystatic from '@keystatic/astro';
 // only the booking/admin API routes and Keystatic (/keystatic, /api/keystatic) run on demand.
 export default defineConfig({
   site: 'https://mariakokulina.com',
+  // Los E2E (playwright.config.ts → E2E=1) van sin la barra de desarrollo: sus paneles tienen <h1> y botones propios.
+  devToolbar: { enabled: !process.env.E2E },
   integrations: [react(), keystatic()],
   adapter: vercel({
     webAnalytics: { enabled: true },
