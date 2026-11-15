@@ -12,6 +12,9 @@ export default defineConfig({
   integrations: [react(), keystatic()],
   adapter: vercel({
     webAnalytics: { enabled: true },
+    // Sin Supabase, las rutas SSR (álbumes, sitemap, /api/albums) leen src/data/albums.json con una ruta que
+    // Vercel no puede adivinar (createLocalStore(root)): hay que meterlo a mano en la función.
+    includeFiles: ['./src/data/albums.json'],
   }),
   build: {
     assets: '_assets',
