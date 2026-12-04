@@ -194,13 +194,17 @@ services:
       body:
         es: >-
           Pedidas, propuestas y aniversarios al atardecer, una dirección que se
-          siente como un paseo, no una sesión.
+          siente como un paseo, no una sesión. 30 min · €130 | 1 h · €200 | 2 h
+          · €350 | vídeo corto +€50.
         en: >-
           Engagements, proposals and anniversaries at sunset, direction that
-          feels like a walk, not a shoot.
+          feels like a walk, not a shoot. 30 min · €130 | 1 h · €200 | 2 h ·
+          €350 | short video +€50.
         uk: >-
           Заручини, освідчення та річниці на заході сонця: зйомка, схожа на
-          прогулянку.
+          прогулянку. 30 хв · €130 | 1 год · €200 | 2 год · €350 | відеоролик
+          +€50.
+      from: €130
       link: reservar
       cta:
         es: Consultar fecha
@@ -208,24 +212,27 @@ services:
         uk: Дізнатися дату
     - image: /src/assets/cms/home/services/items/2/image.jpg
       title:
-        es: Familia
-        en: Family
-        uk: Сімʼя
+        es: Familia y embarazo
+        en: Family & maternity
+        uk: Сімʼя та вагітність
       style:
         es: Momentos reales · luz natural
         en: Real moments · natural light
         uk: Справжні моменти · денне світло
       body:
         es: >-
-          Una hora de juego y conexión en la playa o el casco antiguo, antes de
-          que este capítulo termine.
+          Juego y conexión en la playa o el casco antiguo, antes de que este
+          capítulo termine. 30 min · €130 | 1 h · €200 | 2 h · €350 | vídeo
+          corto +€50.
         en: >-
-          An hour of play and connection on the beach or in the old town, before
-          this chapter ends.
+          Play and connection on the beach or in the old town, before this
+          chapter ends. 30 min · €130 | 1 h · €200 | 2 h · €350 | short video
+          +€50.
         uk: >-
-          Година гри та близькості на пляжі чи в старому місті, поки цей розділ
-          не скінчився.
-      from: €200
+          Гра та близькість на пляжі чи в старому місті, поки цей розділ не
+          скінчився. 30 хв · €130 | 1 год · €200 | 2 год · €350 | відеоролик
+          +€50.
+      from: €130
       link: reservar
       cta:
         es: Consultar fecha
