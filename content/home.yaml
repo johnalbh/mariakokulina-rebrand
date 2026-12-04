@@ -201,7 +201,6 @@ services:
         uk: >-
           Заручини, освідчення та річниці на заході сонця: зйомка, схожа на
           прогулянку.
-      from: €110
       link: reservar
       cta:
         es: Consultar fecha
@@ -251,7 +250,6 @@ services:
         uk: >-
           Індивідуальні портрети та імідж особистого бренду, які говорять за
           вас.
-      from: €150
       link: reservar
       cta:
         es: Consultar fecha

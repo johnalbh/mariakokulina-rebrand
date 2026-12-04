@@ -129,8 +129,8 @@ export default config({
         ),
         priceRange: fields.text({ label: 'Rango de precios (para Google)', description: 'Ej.: €110–€560' }),
         showPrices: fields.checkbox({
-          label: 'Mostrar precios en la web',
-          description: 'Apagado: la web no enseña ningún precio y todas las reservas van por WhatsApp (sin pago online).',
+          label: 'Reserva online con pago',
+          description: 'Apagado: sin pago online ni precios de bodas; todas las reservas van por WhatsApp. Los precios «desde» de las tarjetas de servicios se ven si están escritos.',
           defaultValue: false,
         }),
         googleReviews: fields.url({ label: 'Enlace a tus reseñas de Google', description: 'Ficha de Google Maps. La línea de valoración de los testimonios enlaza aquí.' }),
@@ -217,7 +217,7 @@ export default config({
                 title: t('Título'),
                 style: t('Estilo (línea bronce)'),
                 body: t('Texto', { multiline: true }),
-                from: fields.text({ label: 'Precio «desde»', description: 'Ej.: €110. Solo se ve si «Mostrar precios en la web» está encendido (Ajustes y contacto).' }),
+                from: fields.text({ label: 'Precio «desde»', description: 'Ej.: €200. Si lo escribes, sale «Desde €200» en la tarjeta; vacío = sin precio.' }),
                 link: fields.select({
                   label: 'Al pulsar la tarjeta, ir a…',
                   options: [

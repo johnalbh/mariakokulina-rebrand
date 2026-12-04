@@ -68,7 +68,8 @@ const SERVICE_LINKS: Record<string, string> = { bodas: weddingsUrl, reservar: SH
 const services = await Promise.all(h.services.items.map(async (x) => ({
   img: await cmsImage(x.image, [480, 960]),
   title: x.title, style: x.style, body: x.body, cta: x.cta, alt: t(x.title),
-  from: SHOW_PRICES ? (x.from ?? '').trim() : '',
+  // Precio «desde» de la tarjeta: sale si está escrito en Keystatic (hoy solo Familia).
+  from: (x.from ?? '').trim(),
   href: SERVICE_LINKS[x.link] ?? SERVICE_LINKS.reservar,
 })));
 
@@ -209,9 +210,9 @@ const shareImage = await cmsShareImage(h.seo.image || h.hero.image);
               <CmsText as="p" class="svc-card-style" field={x.style} />
               <CmsText as="p" field={x.body} />
               <div class="svc-card-foot">
-                {SHOW_PRICES && (x.from
+                {x.from
                   ? <span class="svc-card-from">{s.common.from}<b>{x.from}</b></span>
-                  : <span class="svc-card-from">{s.common.onRequest}</span>)}
+                  : SHOW_PRICES && <span class="svc-card-from">{s.common.onRequest}</span>}
                 <span class="svc-card-cta"><CmsText as="span" field={x.cta} /> →</span>
               </div>
             </a>
