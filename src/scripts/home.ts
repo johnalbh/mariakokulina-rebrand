@@ -128,7 +128,8 @@ function inquireForm() {
   const type = document.getElementById('avType') as HTMLSelectElement | null;
   const button = document.getElementById('availBtn');
   if (!form || !type || !button) return;
-  const isSession = () => SESSION_TYPES.includes(type.value);
+  /** Sesión con reserva online (solo si la web enseña precios: config.bookingUrl no vacío). */
+  const isSession = () => Boolean(config.bookingUrl) && SESSION_TYPES.includes(type.value);
   const { labels } = config;
 
   const syncButton = () => {

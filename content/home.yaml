@@ -149,12 +149,14 @@ services:
     uk: Оберіть свою *історію*
   subtitle:
     es: >-
-      Precios de partida claros, todo acordado de antemano, y siempre en tu
-      idioma.
+      Cada historia es distinta: escríbeme, te cuento todo personalmente y lo
+      acordamos de antemano, siempre en tu idioma.
     en: >-
-      Clear starting prices, everything agreed upfront, and always in your
-      language.
-    uk: Зрозумілі стартові ціни, все узгоджено заздалегідь, і завжди вашою мовою.
+      Every story is different: message me, I'll tell you everything personally
+      and we agree it all upfront, always in your language.
+    uk: >-
+      Кожна історія особлива: напишіть мені, я все розповім особисто, і ми
+      домовимося заздалегідь, завжди вашою мовою.
   items:
     - image: /src/assets/cms/home/services/items/0/image.jpg
       title:
@@ -202,9 +204,9 @@ services:
       from: €110
       link: reservar
       cta:
-        es: Reservar online
-        en: Book online
-        uk: Забронювати
+        es: Consultar fecha
+        en: Check your date
+        uk: Дізнатися дату
     - image: /src/assets/cms/home/services/items/2/image.jpg
       title:
         es: Familia
@@ -227,9 +229,9 @@ services:
       from: €200
       link: reservar
       cta:
-        es: Reservar online
-        en: Book online
-        uk: Забронювати
+        es: Consultar fecha
+        en: Check your date
+        uk: Дізнатися дату
     - image: /src/assets/cms/home/services/items/3/image.jpg
       title:
         es: Retrato y marca
@@ -252,9 +254,9 @@ services:
       from: €150
       link: reservar
       cta:
-        es: Reservar online
-        en: Book online
-        uk: Забронювати
+        es: Consultar fecha
+        en: Check your date
+        uk: Дізнатися дату
     - image: /src/assets/cms/home/services/items/4/image.jpg
       title:
         es: Sesiones comerciales

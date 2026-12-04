@@ -110,9 +110,10 @@ describe('content/ frente al esquema de Keystatic', () => {
 });
 
 describe('textos', () => {
-  /** Tarjetas de ciudades que no salen en la home: pueden ir vacías. */
+  /** Tarjetas de ciudades que no salen en la home, y el «tipo · lugar» de un testimonio: pueden ir vacíos. */
   const optional = (file: string, path: string, doc: Record<string, unknown>) =>
-    file.startsWith('cities/') && path.startsWith('home.') && !(doc.home as { show?: boolean } | undefined)?.show;
+    (file.startsWith('cities/') && path.startsWith('home.') && !(doc.home as { show?: boolean } | undefined)?.show) ||
+    (file === 'testimonials' && /^items\.\d+\.tag$/.test(path));
 
   it.each(FILES)('%s: cada texto tiene español (el modo edición no deja vaciarlo)', (file) => {
     const doc = load(file);

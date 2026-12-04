@@ -123,6 +123,12 @@ const DICTIONARY = {
   },
   weddings: {
     heroLabel: t('Bodas', 'Weddings', 'Весілля'),
+    /** Mensaje de WhatsApp del botón «Reserva tu fecha» de /bodas (cuando la web no enseña precios). */
+    waMessage: t(
+      '¡Hola Maria! Nos casamos y nos gustaría saber si tienes libre nuestra fecha: ',
+      'Hi Maria! Weʼre getting married and would love to know if youʼre free on our date: ',
+      'Привіт, Маріє! Ми одружуємося і хочемо дізнатися, чи вільна у вас наша дата: ',
+    ),
   },
   city: {
     locations: t('Localizaciones', 'Locations', 'Локації'),
@@ -131,7 +137,7 @@ const DICTIONARY = {
     createTogether: t('Lo que podemos crear juntos', 'What we can create together', 'Що ми можемо створити разом'),
     weddingsSub: t('Colecciones de día completo, en tu idioma', 'Full-day collections, in your language', 'Колекції на весь день, вашою мовою'),
     sessions: t('Sesiones de pareja, familia y retrato', 'Couple, family & portrait sessions', 'Парні, сімейні та портретні зйомки'),
-    sessionsSub: t('Desde €110, reserva online en dos minutos', 'From €110, book online in two minutes', 'Від €110, онлайн-бронь за дві хвилини'),
+    sessionsSub: t('Escríbeme y lo organizamos juntos, en tu idioma', 'Message me and weʼll plan it together, in your language', 'Напишіть мені, і ми все сплануємо разом, вашою мовою'),
     ctaSub: t('Dime tu fecha y te respondo personalmente, normalmente en unas horas.', 'Tell me your date and Iʼll reply personally, usually within a few hours.', 'Напишіть вашу дату, відповім особисто, зазвичай за кілька годин.'),
     writeWhatsapp: t('Escribir por WhatsApp', 'Write on WhatsApp', 'Написати у WhatsApp'),
     orForm: t('O usa el formulario', 'Or use the form', 'Або через форму'),

@@ -1,26 +1,38 @@
 ---
 // Testimonios (content/testimonials.yaml), compartidos por la home y la página de bodas.
+// Carrusel de tarjetas (foto redonda opcional + texto + tipo de sesión) con flechas y contador.
 import SectionHead from '../ui/SectionHead.astro';
 import CmsText from '../ui/CmsText.astro';
-import { testimonials } from '../../lib/cms';
+import CmsImg from '../ui/CmsImg.astro';
+import CarouselNav from './CarouselNav.astro';
+import { testimonials, settings, tr } from '../../lib/cms';
+import { cmsImage } from '../../lib/cms/image';
 import type { Lang } from '../../i18n';
 interface Props {
   lang: Lang;
   centered?: boolean;
-  /** Línea de valoración bajo las tarjetas (5.0 · 47 reseñas…). */
+  /** Línea de valoración bajo las tarjetas (5.0 · 47 reseñas en Google), enlazada a Google si hay enlace. */
   showRating?: boolean;
 }
 const { lang, centered = false, showRating = false } = Astro.props;
+const items = await Promise.all(testimonials.items.map(async (x) => ({ ...x, img: await cmsImage(x.photo, [120, 240]) })));
+const reviewsUrl = (settings.googleReviews ?? '').trim();
 ---
-<section class="section container" aria-labelledby="testiTitle">
+<section class="section container" aria-labelledby="testiTitle" data-carousel="cards">
   <SectionHead id="testiTitle" label={testimonials.label} title={testimonials.title} centered={centered} />
-  <div class="testi-grid">
-    {testimonials.items.map((x, i) => (
-      <figure class="testi-card reveal" style={`--i:${i}`}>
-        <CmsText as="blockquote" class="testi-quote" field={x.quote} lang={lang} />
-        <figcaption class="testi-foot"><CmsText as="span" class="testi-name" field={x.name} lang={lang} /><CmsText as="span" class="testi-tag" field={x.tag} lang={lang} /></figcaption>
-      </figure>
-    ))}
+  <div class="testi-track">
+    <div class="testi-grid" data-track>
+      {items.map((x, i) => (
+        <figure class="testi-card reveal" style={`--i:${i}`}>
+          {x.img && <div class="testi-photo"><CmsImg image={x.img} alt={tr(x.name, lang)} sizes="72px" /></div>}
+          <CmsText as="blockquote" class="testi-quote" field={x.quote} lang={lang} />
+          <figcaption class="testi-foot"><CmsText as="span" class="testi-name" field={x.name} lang={lang} /><CmsText as="span" class="testi-tag" field={x.tag} lang={lang} /></figcaption>
+        </figure>
+      ))}
+    </div>
   </div>
-  {showRating && <CmsText as="p" class="testi-rating reveal" field={testimonials.rating} lang={lang} />}
+  {items.length > 1 && <CarouselNav lang={lang} count={items.length} class="testi-nav" />}
+  {showRating && (reviewsUrl
+    ? <a class="testi-rating reveal" href={reviewsUrl} target="_blank" rel="noopener"><CmsText as="span" field={testimonials.rating} lang={lang} /> →</a>
+    : <CmsText as="p" class="testi-rating reveal" field={testimonials.rating} lang={lang} />)}
 </section>

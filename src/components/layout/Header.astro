@@ -6,7 +6,7 @@ import LangSwitch from './LangSwitch.astro';
 import HeartMark from '../ui/HeartMark.astro';
 import Icon from '../ui/Icon.astro';
 import { strings } from '../../i18n/strings';
-import { settings, waDefault } from '../../lib/cms';
+import { settings, waDefault, SHOW_PRICES } from '../../lib/cms';
 import { PATHS, localPath } from '../../lib/seo/urls';
 import type { Lang } from '../../i18n';
 interface Props { lang: Lang; compact?: boolean; }
@@ -46,7 +46,7 @@ const waHref = waDefault(lang);
       <a class="menu-nav-primary" href={`${home}#portfolio`}>{s.nav.portfolio}</a>
       <a class="menu-nav-primary" href={weddings}>{s.nav.weddings}</a>
       <div class="menu-nav-sub">
-        <a href={localPath(lang, PATHS.booking)}>{s.nav.sessions}</a>
+        <a href={SHOW_PRICES ? localPath(lang, PATHS.booking) : `${localPath(lang, PATHS.home)}#services`}>{s.nav.sessions}</a>
         <a href={`${weddings}#destino`}>{s.nav.destination}</a>
         <a href={`${weddings}#process`}>{s.nav.process}</a>
       </div>

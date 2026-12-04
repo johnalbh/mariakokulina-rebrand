@@ -7,7 +7,7 @@ import Gracias from '../../../src/pages/[lang]/reservar/gracias.astro';
 import { LANGS, type Lang } from '../../../src/i18n';
 import { strings } from '../../../src/i18n/strings';
 import { CONNECTION_CALL_LINK } from '../../../src/lib/booking/calcom';
-import { TRANSACTIONAL_SESSIONS, WEDDING_SESSION } from '../../../src/lib/booking/sessionTypes';
+import { TRANSACTIONAL_SESSIONS } from '../../../src/lib/booking/sessionTypes';
 
 let container: AstroContainer;
 beforeAll(async () => {
@@ -26,15 +26,14 @@ const render = (page: unknown, lang: Lang, path: string) =>
   });
 
 describe('/[lang]/reservar', () => {
-  it.each(LANGS)('%s: pinta el flujo de reserva (isla React) con todas las sesiones transaccionales', async (lang) => {
+  // content/settings.yaml → showPrices: false: la reserva online (con precios y pago) está apagada.
+  it.each(LANGS)('%s: sin precios en la web, lleva al formulario de consulta sin enseñar sesiones ni precios', async (lang) => {
     const html = await render(Reservar, lang, 'reservar');
-    expect(html).toContain('<astro-island');
-    expect(html).toContain('client="load"');
-    expect(html.match(/class="bk2-card"/g)).toHaveLength(TRANSACTIONAL_SESSIONS.length); // SSR de las tarjetas
-    for (const s of TRANSACTIONAL_SESSIONS) expect(html).toContain(s.name_i18n[lang]);
-    expect(html).not.toContain(WEDDING_SESSION.photo); // la boda se reserva en /bodas
-    expect(html).toContain(`href="/${lang}/"`);
-    expect(html).not.toMatch(/noindex/);
+    expect(html).not.toContain('<astro-island');
+    expect(html).not.toMatch(/€/);
+    for (const s of TRANSACTIONAL_SESSIONS) expect(html).not.toContain(s.name_i18n[lang]);
+    expect(html).toContain(`url=/${lang}/#inquire`);
+    expect(html).toMatch(/noindex/);
   });
 });
 
