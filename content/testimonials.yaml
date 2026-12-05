@@ -7,51 +7,290 @@ title:
   en: What Clients Feel
   uk: Що відчувають клієнти
 rating:
-  es: 5.0 · 47 reseñas · Fearless Photographers · ISPWP
-  en: 5.0 · 47 reviews · Fearless Photographers · ISPWP
-  uk: 5.0 · 47 відгуків · Fearless Photographers · ISPWP
+  es: 5.0 · 47 reseñas en Google
+  en: 5.0 · 47 reviews on Google
+  uk: 5.0 · 47 відгуків у Google
 items:
-  - quote:
-      es: '"No fue una sesión de fotos. Fue la mejor tarde familiar en Marbella."'
-      en: >-
-        "It didn't feel like a photoshoot. It felt like the best family evening
-        in Marbella."
-      uk: «Це була не фотосесія. Це був найкращий сімейний вечір у Марбельї.»
-    name:
-      es: Anna K.
-      en: Anna K.
-      uk: Анна К.
-    tag:
-      es: Familia · Marbella
-      en: Family · Marbella
-      uk: Сім'я · Марбелья
-  - quote:
-      es: '"Reservamos desde el extranjero y todo fue perfecto en ruso e inglés."'
-      en: >-
-        "We booked from abroad and everything was smooth in Russian and
-        English."
-      uk: >-
-        «Ми бронювали з іншої країни, все було дуже зручно українською та
-        англійською.»
-    name:
-      es: Olga y Dmitri
-      en: Olga & Dmitri
-      uk: Ольга та Дмитро
-    tag:
-      es: Pareja · Málaga
-      en: Couple · Malaga
-      uk: Пара · Малага
-  - quote:
+  - photo: /src/assets/cms/testimonials/items/0/photo.jpg
+    quote:
       es: >-
-        "Las fotos tienen un look editorial pero siguen siendo completamente
-        naturales."
-      en: '"The photos look editorial but still completely natural."'
-      uk: «Фото виглядають як editorial, але залишаються живими та справжніми.»
+        «Todas son preciosas — estamos muy felices, con lágrimas en los ojos.
+        Qué alegría haberte elegido como fotógrafa. Seguro que, cuando
+        necesitemos fotos del bautizo de nuestro bebé, volveremos a elegirte.»
+      en: >-
+        “All of them are so beautiful — we are very happy, with tears in our
+        eyes. We’re so glad we decided to contact you to be our photographer.
+        I’m sure when we need photos for our baby’s baptism, we will definitely
+        choose you again.”
+      uk: >-
+        «Усі фото такі гарні — ми дуже щасливі, аж сльози на очах. Так радіємо,
+        що обрали саме вас нашим фотографом. Упевнені: коли знадобляться фото з
+        хрестин нашого малюка, ми знову звернемося до вас.»
     name:
-      es: James W.
-      en: James W.
-      uk: James W.
+      es: Boda
+      en: Wedding
+      uk: Весілля
     tag:
-      es: Marca · Marbella
-      en: Brand · Marbella
-      uk: Бренд · Марбелья
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/1/photo.jpg
+    quote:
+      es: >-
+        «Maria, no paro de mirar las fotos — son pequeñas obras maestras. He
+        tenido muchas sesiones, pero cómo nos viste tú… Tantas emociones que no
+        encuentro palabras para todo lo que siento.»
+      en: >-
+        “Maria, I keep looking through the photos — they are little
+        masterpieces. I’ve had many photo shoots, but the way you saw us… So
+        many emotions that I can’t put into words everything I feel.”
+      uk: >-
+        «Маріє, я все переглядаю фото — це маленькі шедеври. У мене було багато
+        фотосесій, але те, як ви нас побачили… Стільки емоцій, що словами не
+        передати все, що я відчуваю.»
+    name:
+      es: Familia
+      en: Family
+      uk: Сімʼя
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/2/photo.jpg
+    quote:
+      es: >-
+        «Salgo de la clase de yoga, abro el móvil y el álbum me está esperando.
+        Vuelvo a casa emocionada, miro las primeras fotos con mis hijos… luego
+        me siento y sigo mirando, asombrada de la mujer en la que me he
+        convertido. Maria, trabajar contigo ha sido un sueño.»
+      en: >-
+        “I get out of yoga class, open my phone, and the album is waiting for
+        me. I walk home with giddiness and look through the first images with my
+        kids… then I sit down and scroll through some more — in awe of the woman
+        I have become. Maria, you were a dream to work with!”
+      uk: >-
+        «Виходжу з йоги, відкриваю телефон — а там на мене чекає альбом. Іду
+        додому сама не своя від радості, дивлюся перші кадри з дітьми… потім
+        сідаю й гортаю далі — і захоплююся жінкою, якою я стала. Маріє,
+        працювати з вами — мрія!»
+    name:
+      es: Retrato
+      en: Portrait
+      uk: Портрет
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/3/photo.jpg
+    quote:
+      es: >-
+        «Son increíbles, de verdad. Se me llena el corazón al vernos así. ¡Ojalá
+        pudiera explicar con palabras cuánto calor y cuántas buenas sensaciones
+        me han dado esta mañana!»
+      en: >-
+        “They’re amazing, really. It fills my heart to see us that way. I wish I
+        could put into words how much warmth and good feeling they gave me this
+        morning!”
+      uk: >-
+        «Вони неймовірні, правда. Серце наповнюється, коли бачу нас такими.
+        Хотіла б я передати словами, скільки тепла й добрих почуттів вони
+        подарували мені цього ранку!»
+    name:
+      es: Pareja
+      en: Couple
+      uk: Пара
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/4/photo.jpg
+    quote:
+      es: >-
+        «Tus fotos son impresionantes — ¡estoy encantada! Trabajar contigo es un
+        placer. Ves el encuadre y atrapas el momento de una forma preciosa.
+        Cuánta ternura y cuánta vida en las fotos.»
+      en: >-
+        “Your photos are stunning — I’m thrilled! Working with you is pure
+        pleasure. You see the frame and catch the moment so beautifully. So much
+        tenderness and life in the photos.”
+      uk: >-
+        «Ваші фото приголомшливі — я в захваті! Працювати з вами — суцільне
+        задоволення. Ви так гарно бачите кадр і ловите момент. Стільки ніжності
+        й життя у фотографіях.»
+    name:
+      es: Retrato
+      en: Portrait
+      uk: Портрет
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/5/photo.jpg
+    quote:
+      es: >-
+        «¡Dios mío, Maria, me he quedado sin palabras! Preciosas. Las voy viendo
+        una a una y no dejo de enamorarme de tu trabajo. ¡Gracias!»
+      en: >-
+        “OMG, Maria, I’m speechless! Beautiful. I’m seeing them one by one and I
+        can’t stop falling in love with your work. Thank you!”
+      uk: >-
+        «Боже мій, Маріє, я не маю слів! Це прекрасно. Переглядаю фото одне за
+        одним і закохуюся у вашу роботу дедалі більше. Дякую!»
+    name:
+      es: Embarazo
+      en: Maternity
+      uk: Вагітність
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/6/photo.jpg
+    quote:
+      es: >-
+        «¡De verdad, un trabajo increíble! A nuestros amigos les encanta la luz
+        — todos parecen brillar. ¡Qué recuerdos tan bonitos!»
+      en: >-
+        “Honestly such a great job! Our friends love how you’ve done the
+        lighting — it made everyone look like they’re glowing. Such amazing
+        memories!”
+      uk: >-
+        «Чесно, чудова робота! Нашим друзям дуже подобається світло — усі ніби
+        сяють. Які чудові спогади!»
+    name:
+      es: Pareja
+      en: Couple
+      uk: Пара
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/7/photo.jpg
+    quote:
+      es: >-
+        «¡Gracias por las fotos tan bonitas! Nos encantan a todos. Las miramos
+        una y otra vez. Transmiten tanta felicidad.»
+      en: >-
+        “Thanks for the great photos! We all love them. We are looking at them
+        over and over again. The feeling in the photos is so happy.”
+      uk: >-
+        «Дякуємо за чудові фото! Вони подобаються всім нам. Ми переглядаємо їх
+        знову і знову. Від них віє таким щастям.»
+    name:
+      es: Familia
+      en: Family
+      uk: Сімʼя
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/8/photo.jpg
+    quote:
+      es: >-
+        «¡Has hecho un trabajo fantástico con estas fotos! Fue un placer
+        conocerte y una experiencia preciosa. ¡Ojalá hagamos más sesiones en el
+        futuro!»
+      en: >-
+        “We think you did a fantastic job with these photos! It was lovely to
+        meet you and it was a great experience. Hopefully we can do more shoots
+        in the future!”
+      uk: >-
+        «Ви чудово впоралися з цими фото! Було дуже приємно познайомитися, і це
+        був прекрасний досвід. Сподіваємося, у майбутньому буде ще багато
+        зйомок!»
+    name:
+      es: Pareja
+      en: Couple
+      uk: Пара
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/9/photo.jpg
+    quote:
+      es: >-
+        «¡Nos encanta! ¡Estamos felicísimos! Increíble, como siempre. ¡Seguro
+        que volveremos a escribirte!»
+      en: >-
+        “We really love it! We are so, so happy! Amazing, as always. We will
+        contact you again in the future for sure!”
+      uk: >-
+        «Нам дуже подобається! Ми такі, такі щасливі! Неймовірно, як завжди.
+        Обов’язково звернемося до вас знову!»
+    name:
+      es: Embarazo
+      en: Maternity
+      uk: Вагітність
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/10/photo.jpg
+    quote:
+      es: >-
+        «¡Maria! ¡Las fotos son increíbles! Muchísimas gracias — estamos felices
+        con ellas y no sabemos cómo agradecértelo.»
+      en: >-
+        “Omg Maria! The pictures are amazing! Thank you so much — we are so
+        happy with them and can’t thank you enough.”
+      uk: >-
+        «Маріє! Фото неймовірні! Щиро дякуємо — ми такі щасливі й не знаємо, як
+        вам віддячити.»
+    name:
+      es: Pareja
+      en: Couple
+      uk: Пара
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/11/photo.jpg
+    quote:
+      es: «Fotos increíbles — me encanto en tus fotos. Gracias de todo corazón.»
+      en: >-
+        “Incredible photos — I love myself so much in your pictures. Thank you
+        from the bottom of my heart.”
+      uk: >-
+        «Неймовірні фото — я так подобаюся собі на ваших знімках. Дякую від
+        щирого серця.»
+    name:
+      es: Retrato
+      en: Portrait
+      uk: Портрет
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/12/photo.jpg
+    quote:
+      es: «A mí también me encantó — me hiciste sentir tan segura y tranquila.»
+      en: “I really enjoyed it too — you made me feel so safe and relaxed.”
+      uk: >-
+        «Мені теж дуже сподобалося — поруч із вами я почувалася в безпеці й
+        зовсім розслаблено.»
+    name:
+      es: Retrato
+      en: Portrait
+      uk: Портрет
+    tag:
+      es: ''
+      en: ''
+      uk: ''
+  - photo: /src/assets/cms/testimonials/items/13/photo.jpg
+    quote:
+      es: >-
+        «Muchísimas gracias — ¡son preciosas de verdad! Gracias por un trabajo
+        tan bonito.»
+      en: >-
+        “Thank you so much — they are really, really beautiful! Thanks a lot for
+        the great work.”
+      uk: >-
+        «Щиро дякуємо — фото справді дуже гарні! Велике спасибі за чудову
+        роботу.»
+    name:
+      es: Boda
+      en: Wedding
+      uk: Весілля
+    tag:
+      es: ''
+      en: ''
+      uk: ''

@@ -24,19 +24,19 @@ hero:
     en: Maria Kokulina, seaside portrait in natural light, Costa del Sol
     uk: Марія Кокуліна, портрет біля моря в природному світлі, Коста-дель-Соль
   label:
-    es: Fotógrafa de bodas y familias · Málaga · Marbella
-    en: Wedding & family photographer · Málaga · Marbella
-    uk: Весільний і сімейний фотограф · Málaga · Marbella
+    es: Emociones reales, sin poses · en tu idioma
+    en: Real emotions, no stiff posing · in your language
+    uk: Справжні емоції без позування · вашою мовою
   title:
     es: |-
-      En el *idioma*
-      de tus emociones
+      Fotografía de *bodas* y familias
+      en Málaga, Marbella y toda Europa
     en: |-
-      In the *language*
-      of your emotions
+      *Wedding* & family photography
+      in Málaga, Marbella and across Europe
     uk: |-
-      Мовою *ваших*
-      емоцій
+      *Весільна* і сімейна фотографія
+      у Малазі, Марбельї та по всій Європі
   ctaPrimary:
     es: Consulta tu fecha
     en: Check your date
@@ -149,12 +149,14 @@ services:
     uk: Оберіть свою *історію*
   subtitle:
     es: >-
-      Precios de partida claros, todo acordado de antemano, y siempre en tu
-      idioma.
+      Cada historia es distinta: escríbeme, te cuento todo personalmente y lo
+      acordamos de antemano, siempre en tu idioma.
     en: >-
-      Clear starting prices, everything agreed upfront, and always in your
-      language.
-    uk: Зрозумілі стартові ціни, все узгоджено заздалегідь, і завжди вашою мовою.
+      Every story is different: message me, I'll tell you everything personally
+      and we agree it all upfront, always in your language.
+    uk: >-
+      Кожна історія особлива: напишіть мені, я все розповім особисто, і ми
+      домовимося заздалегідь, завжди вашою мовою.
   items:
     - image: /src/assets/cms/home/services/items/0/image.jpg
       title:
@@ -192,44 +194,50 @@ services:
       body:
         es: >-
           Pedidas, propuestas y aniversarios al atardecer, una dirección que se
-          siente como un paseo, no una sesión.
+          siente como un paseo, no una sesión. 30 min · €130 | 1 h · €200 | 2 h
+          · €350 | vídeo corto +€50.
         en: >-
           Engagements, proposals and anniversaries at sunset, direction that
-          feels like a walk, not a shoot.
+          feels like a walk, not a shoot. 30 min · €130 | 1 h · €200 | 2 h ·
+          €350 | short video +€50.
         uk: >-
           Заручини, освідчення та річниці на заході сонця: зйомка, схожа на
-          прогулянку.
-      from: €110
+          прогулянку. 30 хв · €130 | 1 год · €200 | 2 год · €350 | відеоролик
+          +€50.
+      from: €130
       link: reservar
       cta:
-        es: Reservar online
-        en: Book online
-        uk: Забронювати
+        es: Consultar fecha
+        en: Check your date
+        uk: Дізнатися дату
     - image: /src/assets/cms/home/services/items/2/image.jpg
       title:
-        es: Familia
-        en: Family
-        uk: Сімʼя
+        es: Familia y embarazo
+        en: Family & maternity
+        uk: Сімʼя та вагітність
       style:
         es: Momentos reales · luz natural
         en: Real moments · natural light
         uk: Справжні моменти · денне світло
       body:
         es: >-
-          Una hora de juego y conexión en la playa o el casco antiguo, antes de
-          que este capítulo termine.
+          Juego y conexión en la playa o el casco antiguo, antes de que este
+          capítulo termine. 30 min · €130 | 1 h · €200 | 2 h · €350 | vídeo
+          corto +€50.
         en: >-
-          An hour of play and connection on the beach or in the old town, before
-          this chapter ends.
+          Play and connection on the beach or in the old town, before this
+          chapter ends. 30 min · €130 | 1 h · €200 | 2 h · €350 | short video
+          +€50.
         uk: >-
-          Година гри та близькості на пляжі чи в старому місті, поки цей розділ
-          не скінчився.
-      from: €200
+          Гра та близькість на пляжі чи в старому місті, поки цей розділ не
+          скінчився. 30 хв · €130 | 1 год · €200 | 2 год · €350 | відеоролик
+          +€50.
+      from: €130
       link: reservar
       cta:
-        es: Reservar online
-        en: Book online
-        uk: Забронювати
+        es: Consultar fecha
+        en: Check your date
+        uk: Дізнатися дату
     - image: /src/assets/cms/home/services/items/3/image.jpg
       title:
         es: Retrato y marca
@@ -249,12 +257,11 @@ services:
         uk: >-
           Індивідуальні портрети та імідж особистого бренду, які говорять за
           вас.
-      from: €150
       link: reservar
       cta:
-        es: Reservar online
-        en: Book online
-        uk: Забронювати
+        es: Consultar fecha
+        en: Check your date
+        uk: Дізнатися дату
     - image: /src/assets/cms/home/services/items/4/image.jpg
       title:
         es: Sesiones comerciales

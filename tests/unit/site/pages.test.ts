@@ -89,8 +89,9 @@ describe.each(LANGS)('Home en «%s»', (lang) => {
 
   it('carruseles con flechas traducidas y contador', async () => {
     const html = await render(Home, `/${lang}/`, { lang });
-    expect(html.match(new RegExp(`data-prev aria-label="${s.common.previous}"`, 'g'))).toHaveLength(2);
-    expect(html.match(new RegExp(`data-next aria-label="${s.common.next}"`, 'g'))).toHaveLength(2);
+    // servicios, destinos y testimonios
+    expect(html.match(new RegExp(`data-prev aria-label="${s.common.previous}"`, 'g'))).toHaveLength(3);
+    expect(html.match(new RegExp(`data-next aria-label="${s.common.next}"`, 'g'))).toHaveLength(3);
     expect(html).toContain(`01 / ${String(home.services.items.length).padStart(2, '0')}`);
     if (lang !== 'en') expect(html).not.toMatch(/aria-label="(Previous|Next)"/);
   });
@@ -102,7 +103,7 @@ describe.each(LANGS)('Home en «%s»', (lang) => {
 
   it('datos para home.ts: idioma, WhatsApp, reserva, textos del formulario y fotos de la tira', async () => {
     const config = homeConfig(await render(Home, `/${lang}/`, { lang }));
-    expect(config).toMatchObject({ lang, bookingUrl: `/${lang}/reservar`, labels: { sendWhatsapp: s.inquire.sendWhatsapp, waIntro: s.inquire.waIntro } });
+    expect(config).toMatchObject({ lang, bookingUrl: '' /* sin precios no hay reserva online */, labels: { sendWhatsapp: s.inquire.sendWhatsapp, waIntro: s.inquire.waIntro } });
     expect(config.whatsapp).toMatch(/^\d+$/);
     expect(config.strip.photos.length).toBe(home.strip.length);
     expect(config.categories.family).toBe(s.categories.family);

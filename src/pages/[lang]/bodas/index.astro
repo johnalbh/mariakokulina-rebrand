@@ -17,8 +17,9 @@ import { WEDDING_SESSION } from '../../../lib/booking/sessionTypes';
 import { CONNECTION_CALL_LINK } from '../../../lib/booking/calcom';
 import { langPaths, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
-import { weddings as w, tr } from '../../../lib/cms';
+import { weddings as w, tr, waLink, SHOW_PRICES } from '../../../lib/cms';
 import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
+import Icon from '../../../components/ui/Icon.astro';
 import { breadcrumbs, faqPage, photographyService } from '../../../lib/seo/schema';
 import { weddingsSeo } from '../../../lib/seo/pages';
 import { PATHS } from '../../../lib/seo/urls';
@@ -142,7 +143,16 @@ const schema = [
       <SectionHead id="reserveTitle" label={w.reserve.label} title={w.reserve.title} centered>
         <CmsText as="p" class="avail-scarcity" field={w.reserve.scarcity} />
       </SectionHead>
-      <WeddingFlow client:load lang={lang} calLink={CONNECTION_CALL_LINK} session={WEDDING_SESSION} />
+      {SHOW_PRICES
+        ? <WeddingFlow client:load lang={lang} calLink={CONNECTION_CALL_LINK} session={WEDDING_SESSION} />
+        : (
+          <div class="avail-form wedding-contact reveal">
+            <a class="btn btn-primary" href={waLink(s.weddings.waMessage)} target="_blank" rel="noopener">
+              <Icon name="whatsapp" size={15} /> <span>{s.city.writeWhatsapp}</span>
+            </a>
+            <p class="avail-alt">{s.inquire.talkInstead} <a href={CONNECTION_CALL_LINK} target="_blank" rel="noopener">{s.inquire.videoCall}</a></p>
+          </div>
+        )}
     </section>
   </main>
 

@@ -80,3 +80,6 @@ export const getCity = (slug: string) => cities.find((c) => c.slug === slug);
 export const WA = settings.whatsapp;
 export const waLink = (message?: string) => `https://wa.me/${WA}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
 export const waDefault = (lang: Lang) => waLink(tr(settings.whatsappMessage, lang));
+
+/** Precios y reserva online con pago (Ajustes → «Mostrar precios en la web»). Apagado: sin precios, todo por WhatsApp. */
+export const SHOW_PRICES = settings.showPrices === true;

@@ -67,9 +67,12 @@ rather than trend-driven. Background and competitor study: `docs/ESTRATEGIA-BODA
 
 Confirmed real by the user (2026-11-15):
 - **5.0 rating · 47 Google reviews** (`content/settings.yaml`, `content/testimonials.yaml`).
-- **Fearless Photographers** and **ISPWP** recognition.
-- Three client testimonials: Anna K. (family, Marbella), Olga & Dmitri (couple, Málaga), James W. (brand, Marbella)
-  — `content/testimonials.yaml`.
+- 14 real client testimonials (with small client photos) from Maria's «Kind words» collection — `content/testimonials.yaml`.
+  Maria is **not** a Fearless Photographers / ISPWP member: never mention them (2026-12-04).
+- **No wedding prices on the site** (Maria's decision, 2026-12-04): `settings.showPrices` is off, so online paid
+  booking (`/reservar`, `WeddingFlow`) and `priceRange` are hidden and every enquiry goes to WhatsApp. Couples and
+  Family & maternity cards show «from €130» and the options 30 min €130 · 1 h €200 · 2 h €350 · short video +€50
+  (same prices for family, love story and maternity).
 - Real portfolio albums in `src/data/albums.json` / Supabase; Maria's about photo and story in `content/home.yaml`.
 
 Do not invent further testimonials, award names, press features, client counts or prices beyond these.

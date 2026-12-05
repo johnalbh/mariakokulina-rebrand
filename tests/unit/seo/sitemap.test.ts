@@ -48,11 +48,11 @@ describe('GET /sitemap.xml', () => {
     for (const lang of LANGS) {
       expect(locs).toContain(`https://mariakokulina.com/${lang}/`);
       expect(locs).toContain(`https://mariakokulina.com/${lang}/bodas/`);
-      expect(locs).toContain(`https://mariakokulina.com/${lang}/reservar/`);
+      expect(locs).not.toContain(`https://mariakokulina.com/${lang}/reservar/`); // sin precios: reserva online apagada
       for (const c of cities) expect(locs).toContain(`https://mariakokulina.com/${lang}/fotografa/${c.slug}/`);
     }
     expect(new Set(locs).size).toBe(locs.length);
-    expect(locs).toHaveLength(LANGS.length * (3 + cities.length) + 1);
+    expect(locs).toHaveLength(LANGS.length * (2 + cities.length) + 1);
   });
 
   it('no incluye páginas privadas ni de agradecimiento', async () => {

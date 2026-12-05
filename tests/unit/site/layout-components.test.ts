@@ -38,7 +38,7 @@ describe.each(LANGS)('Header en «%s»', (lang) => {
 
   it('enlaces del menú a cada sección en el idioma', async () => {
     const links = hrefs(await render(Header, lang));
-    for (const href of [`/${lang}/`, `/${lang}/#portfolio`, `/${lang}/bodas`, `/${lang}/reservar`, `/${lang}/bodas#destino`, `/${lang}/bodas#process`, `/${lang}/#about`, `/${lang}/#inquire`, `/${lang}/#faq`, settings.instagram]) {
+    for (const href of [`/${lang}/`, `/${lang}/#portfolio`, `/${lang}/bodas`, `/${lang}/#services`, `/${lang}/bodas#destino`, `/${lang}/bodas#process`, `/${lang}/#about`, `/${lang}/#inquire`, `/${lang}/#faq`, settings.instagram]) {
       expect(links).toContain(href);
     }
     expect(links).toContain(waDefault(lang));
@@ -65,7 +65,7 @@ describe.each(LANGS)('Footer en «%s»', (lang) => {
     const html = await render(Footer, lang);
     expect(attr(html, /<nav class="footer-nav"/, 'aria-label')).toBe(s.a11y.footerNav);
     const links = hrefs(html);
-    for (const href of [`/${lang}/`, `/${lang}/#portfolio`, `/${lang}/bodas`, `/${lang}/reservar`, `/${lang}/#about`, `/${lang}/#inquire`]) expect(links).toContain(href);
+    for (const href of [`/${lang}/`, `/${lang}/#portfolio`, `/${lang}/bodas`, `/${lang}/#services`, `/${lang}/#about`, `/${lang}/#inquire`]) expect(links).toContain(href);
   });
 
   it('un enlace de SEO local por ciudad', async () => {

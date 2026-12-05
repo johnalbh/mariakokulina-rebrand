@@ -22,4 +22,6 @@ footerLocation:
 rating:
   value: '5'
   count: 47
-priceRange: €110–€560
+priceRange: ''
+showPrices: false
+googleReviews: https://maps.app.goo.gl/ktc8fPMPxr3AAyHTA

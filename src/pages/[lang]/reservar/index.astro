@@ -4,7 +4,7 @@ import Layout from '../../../layouts/Layout.astro';
 import BookingFlow from '../../../components/booking/BookingFlow.tsx';
 import { langPaths, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
-import { waLink } from '../../../lib/cms';
+import { waLink, SHOW_PRICES } from '../../../lib/cms';
 import { breadcrumbs } from '../../../lib/seo/schema';
 import { bookingSeo } from '../../../lib/seo/pages';
 import { TRANSACTIONAL_SESSIONS } from '../../../lib/booking/sessionTypes';
@@ -15,18 +15,33 @@ export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const s = strings(lang);
 const seo = bookingSeo(lang);
+// Sin precios en la web (Ajustes → «Mostrar precios»), la reserva online con pago está apagada:
+// esta dirección lleva al formulario de consulta de la home y no se indexa.
 ---
 
-<Layout
-  lang={lang}
-  title={seo.title}
-  description={seo.description}
-  path="reservar"
-  waHref={waLink()}
-  schema={[breadcrumbs(lang, [{ name: s.nav.sessions, path: 'reservar' }])]}
->
-  <main class="bk-page">
-    <a href={`/${lang}/`} class="brand bk-page-brand">Maria Kokulina</a>
-    <BookingFlow client:load lang={lang} sessions={TRANSACTIONAL_SESSIONS} />
-  </main>
-</Layout>
+{SHOW_PRICES ? (
+  <Layout
+    lang={lang}
+    title={seo.title}
+    description={seo.description}
+    path="reservar"
+    waHref={waLink()}
+    schema={[breadcrumbs(lang, [{ name: s.nav.sessions, path: 'reservar' }])]}
+  >
+    <main class="bk-page">
+      <a href={`/${lang}/`} class="brand bk-page-brand">Maria Kokulina</a>
+      <BookingFlow client:load lang={lang} sessions={TRANSACTIONAL_SESSIONS} />
+    </main>
+  </Layout>
+) : (
+  <html lang={lang}>
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="robots" content="noindex, follow" />
+      <meta http-equiv="refresh" content={`0; url=/${lang}/#inquire`} />
+      <link rel="canonical" href={`/${lang}/`} />
+      <title>Maria Kokulina</title>
+    </head>
+    <body><a href={`/${lang}/#inquire`}>Maria Kokulina</a></body>
+  </html>
+)}

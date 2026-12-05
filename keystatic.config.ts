@@ -128,6 +128,12 @@ export default config({
           { label: 'Reseñas (para Google)', layout: [6, 6] },
         ),
         priceRange: fields.text({ label: 'Rango de precios (para Google)', description: 'Ej.: €110–€560' }),
+        showPrices: fields.checkbox({
+          label: 'Reserva online con pago',
+          description: 'Apagado: sin pago online ni precios de bodas; todas las reservas van por WhatsApp. Los precios «desde» de las tarjetas de servicios se ven si están escritos.',
+          defaultValue: false,
+        }),
+        googleReviews: fields.url({ label: 'Enlace a tus reseñas de Google', description: 'Ficha de Google Maps. La línea de valoración de los testimonios enlaza aquí.' }),
       },
     }),
 
@@ -211,7 +217,7 @@ export default config({
                 title: t('Título'),
                 style: t('Estilo (línea bronce)'),
                 body: t('Texto', { multiline: true }),
-                from: fields.text({ label: 'Precio «desde»', description: 'Ej.: €110. Vacío = «A medida».' }),
+                from: fields.text({ label: 'Precio «desde»', description: 'Ej.: €200. Si lo escribes, sale «Desde €200» en la tarjeta; vacío = sin precio.' }),
                 link: fields.select({
                   label: 'Al pulsar la tarjeta, ir a…',
                   options: [
@@ -334,12 +340,13 @@ export default config({
       schema: {
         label: t('Rótulo pequeño'),
         title: t('Título'),
-        rating: t('Línea de valoración', { description: 'Ej.: 5.0 · 47 reseñas · Fearless Photographers' }),
+        rating: t('Línea de valoración', { description: 'Ej.: 5.0 · 47 reseñas en Google. Enlaza a tus reseñas de Google (Ajustes y contacto).' }),
         items: fields.array(
           fields.object({
+            photo: photo('Foto (opcional)', 'testimonials', 'Foto pequeña del cliente: sale en un círculo encima del testimonio. Cuadrada (240 px basta).'),
             quote: t('Testimonio', { multiline: true }),
             name: t('Nombre', { description: 'Puede ser el mismo en los tres idiomas.' }),
-            tag: t('Tipo · lugar', { description: 'Ej.: Familia · Marbella' }),
+            tag: t('Tipo · lugar (opcional)', { description: 'Ej.: Familia · Marbella. Puede quedar vacío.' }),
           }),
           { label: 'Testimonios', itemLabel: (p) => tLabel(p.fields.name), description: 'Salen en inicio y bodas. El primero también en cada ciudad: pon arriba el mejor (arrastra ⠿).' },
         ),

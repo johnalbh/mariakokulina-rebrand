@@ -12,7 +12,7 @@ import SectionHead from '../../../components/ui/SectionHead.astro';
 import CmsText from '../../../components/ui/CmsText.astro';
 import { LANGS, type Lang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
-import { cities, getCity, testimonials, tr, rich, waLink } from '../../../lib/cms';
+import { cities, getCity, testimonials, tr, rich, waLink, SHOW_PRICES } from '../../../lib/cms';
 import { cmsImage, cmsShareImage, type CmsImage } from '../../../lib/cms/image';
 import { breadcrumbs, photographyService } from '../../../lib/seo/schema';
 import { citySeo } from '../../../lib/seo/pages';
@@ -105,10 +105,10 @@ const schema = [
           <span>{s.city.weddingsSub}</span>
           <span class="city-link-cta">{s.common.viewCollections}</span>
         </a>
-        <a class="city-link" href={localPath(lang, PATHS.booking)}>
+        <a class="city-link" href={SHOW_PRICES ? localPath(lang, PATHS.booking) : `${localPath(lang, PATHS.home)}#inquire`}>
           <b>{s.city.sessions}</b>
           <span>{s.city.sessionsSub}</span>
-          <span class="city-link-cta">{s.common.bookOnline}</span>
+          <span class="city-link-cta">{SHOW_PRICES ? s.common.bookOnline : s.nav.inquire}</span>
         </a>
       </div>
     </section>

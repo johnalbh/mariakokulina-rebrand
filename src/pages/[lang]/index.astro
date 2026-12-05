@@ -23,7 +23,7 @@ import { langPaths, type Lang } from '../../i18n';
 import { strings } from '../../i18n/strings';
 import { publishedAlbums } from '../../lib/albums/store';
 import { CATEGORIES, albumTile, type AlbumTile } from '../../lib/albums/types';
-import { home as h, settings, cities, tr, WA } from '../../lib/cms';
+import { home as h, settings, cities, tr, WA, SHOW_PRICES } from '../../lib/cms';
 import { cmsImage, cmsImageAt, cmsShareImage, type CmsImage } from '../../lib/cms/image';
 import { scriptJson } from '../../lib/http';
 import { faqPage } from '../../lib/seo/schema';
@@ -63,12 +63,14 @@ const EMPTY_TILE: AlbumTile = { slug: '', title: '', cat: CATEGORIES[0], loc: ''
 const templateTile = tiles[0] ?? EMPTY_TILE;
 
 // ── Servicios ──
-const SERVICE_LINKS: Record<string, string> = { bodas: weddingsUrl, reservar: bookingUrl, inquire: '#inquire' };
+// Sin precios (SHOW_PRICES apagado) no hay reserva online: «Reserva online» lleva al formulario de consulta.
+const SERVICE_LINKS: Record<string, string> = { bodas: weddingsUrl, reservar: SHOW_PRICES ? bookingUrl : '#inquire', inquire: '#inquire' };
 const services = await Promise.all(h.services.items.map(async (x) => ({
   img: await cmsImage(x.image, [480, 960]),
   title: x.title, style: x.style, body: x.body, cta: x.cta, alt: t(x.title),
+  // Precio «desde» de la tarjeta: sale si está escrito en Keystatic (hoy solo Familia).
   from: (x.from ?? '').trim(),
-  href: SERVICE_LINKS[x.link] ?? bookingUrl,
+  href: SERVICE_LINKS[x.link] ?? SERVICE_LINKS.reservar,
 })));
 
 // ── Destinos: ciudades con «Mostrar en la home» (content/cities) ──
@@ -86,7 +88,7 @@ const igHandle = settings.instagramHandle || '@mariakokulina';
 const homeConfig = {
   lang,
   whatsapp: WA,
-  bookingUrl,
+  bookingUrl: SHOW_PRICES ? bookingUrl : '',
   categories: s.categories,
   strip: {
     title: 'Maria Kokulina',
@@ -189,6 +191,11 @@ const shareImage = await cmsShareImage(h.seo.image || h.hero.image);
 
     <hr class="divider" />
 
+    <!-- Testimonios: justo después del portafolio, para que se vean pronto -->
+    <Testimonials lang={lang} showRating />
+
+    <hr class="divider" />
+
     <!-- Servicios -->
     <section class="section container" id="services" aria-labelledby="svcTitle" data-carousel="cards">
       <SectionHead id="svcTitle" label={h.services.label} title={h.services.title} subtitle={h.services.subtitle} />
@@ -205,7 +212,7 @@ const shareImage = await cmsShareImage(h.seo.image || h.hero.image);
               <div class="svc-card-foot">
                 {x.from
                   ? <span class="svc-card-from">{s.common.from}<b>{x.from}</b></span>
-                  : <span class="svc-card-from">{s.common.onRequest}</span>}
+                  : SHOW_PRICES && <span class="svc-card-from">{s.common.onRequest}</span>}
                 <span class="svc-card-cta"><CmsText as="span" field={x.cta} /> →</span>
               </div>
             </a>
@@ -240,10 +247,6 @@ const shareImage = await cmsShareImage(h.seo.image || h.hero.image);
         <CarouselNav lang={lang} count={destinations.length} />
       </div>
     </section>
-
-    <hr class="divider" />
-
-    <Testimonials lang={lang} showRating />
 
     <hr class="divider" />
 

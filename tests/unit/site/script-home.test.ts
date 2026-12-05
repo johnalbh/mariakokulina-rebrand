@@ -181,18 +181,15 @@ describe('formulario «Consulta tu fecha»', () => {
   const label = () => document.querySelector('.availBtn-label')!.textContent;
   const waIcon = () => document.querySelector<SVGElement>('.availBtn-wa')!;
 
-  it('bodas: botón de WhatsApp; sesiones (pareja, familia, otro): reserva online', async () => {
+  // La web no enseña precios (content/settings.yaml → showPrices: false): no hay reserva online y todo va a WhatsApp.
+  it('sin precios: todos los tipos (también pareja, familia, otro) envían por WhatsApp', async () => {
     await loadHome('es');
     const s = strings('es');
-    expect(label()).toBe(s.inquire.sendWhatsapp);
-    for (const type of ['couple', 'family', 'other']) {
+    for (const type of ['wedding', 'couple', 'family', 'other', 'elopement']) {
       choose(type);
-      expect(label()).toBe(s.inquire.bookOnline);
-      expect(waIcon().style.display).toBe('none');
+      expect(label()).toBe(s.inquire.sendWhatsapp);
+      expect(waIcon().style.display).toBe('');
     }
-    choose('elopement');
-    expect(label()).toBe(s.inquire.sendWhatsapp);
-    expect(waIcon().style.display).toBe('');
   });
 
   it('bodas: abre WhatsApp con los datos rellenados, una línea por dato', async () => {
@@ -219,7 +216,7 @@ describe('formulario «Consulta tu fecha»', () => {
     expect(decodeURIComponent(String(open.mock.calls[0][0]).split('?text=')[1])).toBe(`${s.inquire.waIntro}\n${s.inquire.type}: ${s.inquire.eventTypes.wedding}`);
   });
 
-  it('sesiones: lleva a la reserva online del idioma sin abrir WhatsApp', async () => {
+  it('sin precios: una sesión abre WhatsApp, no la reserva online', async () => {
     await loadHome('uk');
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     choose('family');
@@ -233,7 +230,7 @@ describe('formulario «Consulta tu fecha»', () => {
       Object.defineProperty(window, 'location', { value: original, configurable: true });
     }
     expect(submitEvent.defaultPrevented).toBe(true);
-    expect(assign).toHaveBeenCalledWith('/uk/reservar');
-    expect(open).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
+    expect(String(open.mock.calls[0][0])).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);
   });
 });

@@ -5,7 +5,7 @@
 //   · páginas independientes sin versión por idioma (landing del retiro)
 import type { APIRoute } from 'astro';
 import { LANGS, type Lang } from '../i18n';
-import { cities } from '../lib/cms';
+import { cities, SHOW_PRICES } from '../lib/cms';
 import { publishedAlbums } from '../lib/albums/store';
 import { localized, photoAlt, type Album } from '../lib/albums/types';
 import { CDN_HOUR_CACHE } from '../lib/http';
@@ -15,7 +15,8 @@ import { PATHS, alternates, pageUrl, absoluteUrl, standaloneUrl } from '../lib/s
 export const prerender = false;
 
 /** Rutas bajo /<lang>/ que existen en los tres idiomas. */
-const STATIC_PATHS = [PATHS.home, PATHS.weddings, PATHS.booking];
+// Sin precios la reserva online no se enlaza desde la web: tampoco va al sitemap.
+const STATIC_PATHS = SHOW_PRICES ? [PATHS.home, PATHS.weddings, PATHS.booking] : [PATHS.home, PATHS.weddings];
 /** Páginas fuera de /<lang>/ (sin hreflang). */
 const STANDALONE_PATHS = ['retrit-po-retushi'];
 
