@@ -93,6 +93,8 @@ describe('página de álbum /[lang]/portafolio/[slug]', () => {
     const gallery = html.slice(html.indexOf('id="albumGallery"'), html.indexOf('id="albumFeedEnd"'));
     expect(gallery.match(/class="album-photo"/g)).toHaveLength(2);
     expect(gallery.match(/class="album-heart"/g)).toHaveLength(2);
+    // carrusel del móvil: tocar la foto la guarda; el botón de la esquina la abre en grande
+    expect(gallery).toMatch(/<button type="button" class="album-expand" data-i="1" aria-label="Enlarge photo \(2\)">/);
     // en el móvil, carrusel en el marco del álbum (la mediana: 2:3 de la primera y 3:2 de la segunda → 2:3) con
     // su barra: puntos, «♡ Me gusta» de la foto que se ve y «1 / 2»
     expect(gallery).toContain('style="--post-r:0.6667"');
@@ -119,7 +121,9 @@ describe('página de álbum /[lang]/portafolio/[slug]', () => {
     expect(feed.lang).toBe('es');
     expect(feed.next).toEqual(['otro-3', 'otro-4', 'otro-5', 'otro-2']);
     expect(feed.categories.wedding).toBe('Bodas');
-    expect(feed.labels).toEqual({ album: 'Álbum', photos: 'fotos', loading: 'Cargando el siguiente álbum…', seenAll: 'Has visto todos los álbumes' });
+    expect(feed.labels).toEqual({
+      album: 'Álbum', photos: 'fotos', loading: 'Cargando el siguiente álbum…', seenAll: 'Has visto todos los álbumes', tapToSave: 'Toca la foto para guardarla',
+    });
     expect(html).toMatch(/<section class="album-chapter" data-slug="boda">/);
     expect(html).toContain('<template id="albumChapterTpl">');
     expect(html).toMatch(/<div class="album-feed-end" id="albumFeedEnd">\s*<p class="label" role="status" data-status><\/p>/);

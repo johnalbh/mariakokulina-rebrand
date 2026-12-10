@@ -2,7 +2,9 @@
 // · cada foto abre el visor en su posición; su ♡ la guarda o la quita (un toque) sin abrir nada
 //   (src/scripts/selection/);
 // · en el móvil, cada álbum es como una publicación de Instagram (por defecto): sus fotos en un carrusel que se
-//   pasa de lado, con puntos debajo, «♡ Me gusta» para la foto que se ve y su número; o cuadrícula (se recuerda);
+//   pasa de lado, con puntos debajo, «♡ Me gusta» para la foto que se ve y su número; o cuadrícula (se recuerda).
+//   En el carrusel, tocar la foto la guarda en la preselección con un corazón que late (otro toque la quita), y
+//   el botón de la esquina la abre en grande. Al abrir el primer álbum, «Toca la foto para guardarla», una vez;
 // · «Sigue bajando»: aviso discreto abajo al abrir el álbum, que se va en cuanto se baja;
 // · al bajar hasta el final se carga debajo el siguiente álbum publicado (GET /api/albums/[slug], molde
 //   <template id="albumChapterTpl">), y así hasta verlos todos. La URL, el título de la pestaña y el selector
@@ -20,7 +22,7 @@ interface FeedConfig {
   /** Los demás álbumes publicados, empezando por el que va después de este. */
   next: string[];
   categories: Record<string, string>;
-  labels: { album: string; photos: string; loading: string; seenAll: string };
+  labels: { album: string; photos: string; loading: string; seenAll: string; tapToSave?: string };
 }
 
 interface ApiPhoto { src: string; thumb: string; mid?: string; w: number; h: number; alt: string }
@@ -30,8 +32,15 @@ interface ApiAlbum { slug: string; title: string; pageTitle?: string; category: 
 /** Un álbum pintado en la página: el de la URL o uno de los cargados debajo. `index`: la foto que se ve en su carrusel. */
 interface Chapter { slug: string; pageTitle: string; album: LightboxAlbum; el: HTMLElement; index: number }
 
-/** «Sigue bajando» aparece si en este tiempo (ms) no se ha empezado a bajar. */
-const SCROLL_HINT_DELAY_MS = 1200;
+/** «Sigue bajando» aparece si en este tiempo (ms) no se ha empezado a bajar (después de la pista del toque). */
+const SCROLL_HINT_DELAY_MS = 3000;
+/** Carrusel: la pista «Toca la foto para guardarla» se ve este tiempo (ms), una vez por visita al sitio. */
+const TAP_HINT_MS = 2600;
+const TAP_HINT_KEY = 'mk-album-tap-hint';
+/** Duración del corazón que late sobre la foto al guardarla (selection.css, sel-burst). */
+const BURST_MS = 900;
+/** Pantallas en las que la vista de fotos grandes es el carrusel (album.css). */
+const CAROUSEL_QUERY = '(max-width: 640px)';
 /** …y se va al bajar más de esto (px). */
 const SCROLL_HINT_GONE_PX = 40;
 /** El siguiente álbum se pide cuando el final de lo cargado está a esta distancia de la pantalla. */
@@ -58,6 +67,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const canObserve = () => typeof IntersectionObserver === 'function';
 
 const root = document.getElementById('albumFeed');
+/** Se ve el carrusel (móvil, vista de fotos grandes): tocar la foto la guarda en vez de abrirla. */
+const inCarousel = () =>
+  Boolean(root) && !root!.classList.contains('is-grid') && typeof matchMedia === 'function' && matchMedia(CAROUSEL_QUERY).matches;
 const chapters = new Map<Element, Chapter>();
 const chapterOf = (el: Element) => {
   const section = el.closest('.album-chapter');
@@ -65,6 +77,49 @@ const chapterOf = (el: Element) => {
 };
 
 // ── ♡ de la preselección ──
+
+/** Corazón grande que late sobre la foto (el mismo dibujo que el del visor, #albLbBurst). */
+function burst(photo: HTMLElement) {
+  const heart = document.getElementById('albLbBurst')?.querySelector('svg');
+  if (!heart) return;
+  photo.querySelector('.album-burst')?.remove();
+  const el = document.createElement('span');
+  el.className = 'album-burst';
+  el.setAttribute('aria-hidden', 'true');
+  el.append(heart.cloneNode(true));
+  photo.append(el);
+  setTimeout(() => el.remove(), BURST_MS);
+}
+
+/**
+ * Carrusel: la primera vez que se abre un álbum en la visita, el centro de la primera foto enseña un momento
+ * cómo guardarla (el corazón y «Toca la foto para guardarla»), como el visor.
+ */
+function tapHint(chapter: Chapter, text: string | undefined) {
+  const photo = chapter.el.querySelector<HTMLElement>('[data-gallery] .album-photo');
+  if (!photo || !text || !inCarousel()) return;
+  try {
+    if (sessionStorage.getItem(TAP_HINT_KEY)) return;
+    sessionStorage.setItem(TAP_HINT_KEY, '1');
+  } catch {
+    return;
+  }
+  const heart = document.getElementById('albLbCenter')?.querySelector('.alb-lb-center-heart');
+  const hint = document.createElement('span');
+  hint.className = 'album-tap-hint';
+  hint.setAttribute('aria-hidden', 'true');
+  if (heart) hint.append(heart.cloneNode(true));
+  const label = document.createElement('span');
+  label.className = 'album-tap-hint-text photo-label';
+  label.textContent = text;
+  hint.append(label);
+  photo.append(hint);
+  requestAnimationFrame(() => hint.classList.add('is-visible'));
+  setTimeout(() => {
+    hint.classList.remove('is-visible');
+    setTimeout(() => hint.remove(), 400);
+  }, TAP_HINT_MS);
+}
 
 // ── Carrusel del móvil: puntos, ♡ y nº de la foto que se ve ──
 
@@ -181,6 +236,13 @@ root?.addEventListener('click', (e) => {
     if (p) toggleLike(photoItem(p, post.album.title));
     return;
   }
+  // Botón de la esquina (carrusel): abrir la foto en grande
+  const expand = target.closest<HTMLElement>('.album-expand');
+  const expanded = expand ? chapterOf(expand) : undefined;
+  if (expand && expanded) {
+    openLightbox(expanded.album, Number(expand.dataset.i));
+    return;
+  }
   const heart = target.closest<HTMLElement>('.album-heart');
   const photo = target.closest<HTMLElement>('.album-photo');
   const hit = heart ?? photo;
@@ -190,7 +252,10 @@ root?.addEventListener('click', (e) => {
     const p = chapter.album.photos[Number(heart.dataset.i)];
     if (p) toggleLike(photoItem(p, chapter.album.title));
   } else if (photo) {
-    openLightbox(chapter.album, Number(photo.dataset.i));
+    const i = Number(photo.dataset.i);
+    const p = chapter.album.photos[i];
+    if (!inCarousel()) openLightbox(chapter.album, i);
+    else if (p && toggleLike(photoItem(p, chapter.album.title))) burst(photo); // guardada (otro toque la quita)
   }
 });
 
@@ -303,11 +368,10 @@ function fillCell(cell: HTMLElement, p: ApiPhoto, i: number, total: number): HTM
   }
   const num = cell.querySelector('.alb-num');
   if (num) num.textContent = pad(i + 1);
-  const heart = cell.querySelector<HTMLElement>('.album-heart');
-  if (heart) {
-    heart.dataset.i = String(i);
-    heart.setAttribute('aria-label', (heart.getAttribute('aria-label') ?? '').replace(/\(\d+\)$/, `(${i + 1})`));
-  }
+  cell.querySelectorAll<HTMLElement>('.album-heart, .album-expand').forEach((b) => {
+    b.dataset.i = String(i);
+    b.setAttribute('aria-label', (b.getAttribute('aria-label') ?? '').replace(/\(\d+\)$/, `(${i + 1})`));
+  });
   return cell;
 }
 
@@ -422,6 +486,7 @@ if (first && firstEl) {
   if (config) infiniteFeed(config);
 }
 views();
+if (firstChapter) tapHint(firstChapter, config?.labels.tapToSave); // después de views(): en la cuadrícula, no
 scrollHint();
 syncHearts();
 subscribe(syncHearts);

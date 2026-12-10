@@ -1,6 +1,7 @@
 ---
 // Una foto de la rejilla de un álbum: el botón que la abre en el visor y su ♡ de la preselección. En el carrusel
-// del móvil (album.css) el ♡ de cada foto se oculta: lo sustituye la barra de debajo (AlbumPostBar.astro).
+// del móvil (album.css) tocar la foto la guarda (con el corazón que late) y la abre en grande el botón de la
+// esquina (.album-expand); el ♡ de cada foto se oculta: lo sustituye la barra de debajo (AlbumPostBar.astro).
 // La página de álbum lo pinta por cada foto y una vez más dentro de <template id="albumChapterTpl">: el molde
 // con el que src/scripts/album.ts añade debajo los álbumes siguientes (ver fillCell en ese archivo).
 import Icon from '../ui/Icon.astro';
@@ -39,5 +40,9 @@ const s = strings(lang);
   <button type="button" class="album-heart" data-i={i} aria-pressed="false" aria-label={`${s.selection.like} (${i + 1})`}>
     <span class="sel-tip photo-label" aria-hidden="true" data-off={s.selection.like} data-on={s.selection.liked}>{s.selection.like}</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-fill" fill="url(#uaFlag)" d={HEART_PATH} /><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d={HEART_PATH} /></svg>
+  </button>
+  {/* Carrusel del móvil: abrir la foto en grande (tocarla la guarda) */}
+  <button type="button" class="album-expand" data-i={i} aria-label={`${s.portfolio.enlargePhoto} (${i + 1})`}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" /></svg>
   </button>
 </div>

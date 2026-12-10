@@ -111,10 +111,13 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   «Nuevo» badge (`scripts/seen-albums.ts`, localStorage `mk-albums-seen`; opening an album clears it). Album page
   (`scripts/album.ts`): on ≤640 px each album is an Instagram-style post: its photos in a horizontal scroll-snap
   carousel, all in one frame (`--post-r` = `postRatio()`, the median photo ratio clamped 2:3…3:2, photos contained),
-  with `AlbumPostBar.astro` below (windowed dots, «♡ Me gusta» for the photo in view, «n / total»); or a grid
-  (`.album-views` toggle, localStorage `mk-album-view`). A tap on a photo opens the viewer; «Sigue bajando»
-  (`#albumScrollHint`) shows if the visitor hasn't scrolled after 1.2 s and goes away
-  on the first scroll. Reaching the end loads the next
+  with `AlbumPostBar.astro` below (windowed dots, «♡ Me gusta» for the photo in view, «n / total»; a sideways
+  swipe on that bar also changes photo); or a grid (`.album-views` toggle, localStorage `mk-album-view`). In the
+  carousel one tap on a photo saves it (big heart `.album-burst`, another tap removes it) and the corner button
+  `.album-expand` opens the viewer; the first album of a visit shows «Toca la foto para guardarla» on its first
+  photo (`.album-tap-hint`, sessionStorage `mk-album-tap-hint`). In the grid and on wide screens a tap/click on a
+  photo opens the viewer. «Sigue bajando» (`#albumScrollHint`) shows if the visitor hasn't scrolled after 3 s and
+  goes away on the first scroll. Reaching the end loads the next
   published album below (`#albumFeedData` = the others in order, `GET /api/albums/[slug]` → `<template
   id="albumChapterTpl">`, 404s skipped, «Has visto todos los álbumes» at the end); the album in view sets the URL
   (`replaceState`), tab title (`pageTitle`), language links and fires `track('album_next')` once per album.
@@ -139,7 +142,9 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   `data-track/prev/next/counter`. Lightbox: `openLightbox({ title, meta, photos }, index)`. Custom analytics events
   go through `track()` (`scripts/analytics.ts`): `selection_add`, `selection_send`, `selection_copy`, `album_next`.
 - **Shortlist («preselección»)** — visitors save any photo with ♡ (one tap/click): on the album grid
-  (`.album-heart`) or in the viewer (the «♡ Me gusta» button, or a click/tap on the photo, which toggles it). It lives in `localStorage` (`scripts/selection/store.ts`)
+  (`.album-heart`), in the mobile carousel (a tap on the photo, or «♡ Me gusta» below) or in the viewer (the
+  «♡ Me gusta» button, or a click/tap on the photo, which toggles it). The bar appearing never moves the page
+  (`selection/bar.ts` compensates its height) and its first-save tip lets touches through. It lives in `localStorage` (`scripts/selection/store.ts`)
   and shows in a sticky top bar (`#selBar` in `Layout`, hidden while empty; `selectionBar` prop). `/[lang]/seleccion/`
   (SSR, noindex) is the editable view (per-photo note, name, message) whose WhatsApp button carries a
   `/[lang]/seleccion/?s=…` link: the whole shortlist is encoded in the link (`lib/selection/codec.ts`), no database.

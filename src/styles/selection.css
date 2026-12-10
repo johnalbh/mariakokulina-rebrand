@@ -163,6 +163,20 @@ html.has-sel-bar .alb-lb { top: var(--sel-bar-h); }
   70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
 }
+/* Carrusel del móvil (album.ts): el mismo corazón grande al guardar una foto con un toque, y la pista
+   «Toca la foto para guardarla» la primera vez, en el centro de la foto */
+.album-burst, .album-tap-hint { position: absolute; z-index: 2; top: 50%; left: 50%; pointer-events: none; }
+.album-burst { width: clamp(80px, 26vw, 120px); aspect-ratio: 1; animation: sel-burst 0.9s var(--ease) both; }
+.album-burst svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.35)); }
+.album-tap-hint {
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+  opacity: 0; transform: translate(-50%, -50%) scale(0.92); transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.album-tap-hint.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.album-tap-hint .heart-fill { opacity: 0; }
+.album-tap-hint-text { padding: 0.45rem 0.8rem; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .album-burst { animation-duration: 0.01s; } }
+
 /* Botón grande y centrado bajo la foto; guardada, el comentario aparece al lado (debajo en el móvil) */
 .alb-lb-like-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1rem; padding: 0 0.8rem 0.8rem; }
 .alb-lb-like {

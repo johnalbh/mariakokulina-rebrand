@@ -68,7 +68,7 @@ const feed = {
   lang,
   next: [...live.slice(position + 1), ...live.slice(0, position)].map((a) => a.slug),
   categories: s.categories,
-  labels: { album: s.album.album, photos: s.album.photos, loading: s.album.loadingNext, seenAll: s.album.seenAll },
+  labels: { album: s.album.album, photos: s.album.photos, loading: s.album.loadingNext, seenAll: s.album.seenAll, tapToSave: s.selection.tapToSave },
 };
 ---
 

@@ -64,7 +64,8 @@ export function selectionBar() {
     document.documentElement.classList.toggle('has-sel-bar', visible);
     if (!keepInPlace) return; // al cargar la página no hay nada que conservar
     const moved = (content?.getBoundingClientRect().top ?? 0) - before;
-    if (moved) window.scrollBy(0, moved);
+    // instant: la web tiene scroll-behavior: smooth, y la compensación no debe verse
+    if (moved) window.scrollBy({ top: moved, left: 0, behavior: 'instant' });
   };
 
   const render = (sel: Selection) => {

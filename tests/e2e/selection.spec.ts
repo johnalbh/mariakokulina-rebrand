@@ -18,6 +18,10 @@ async function albumWithPhotos(page: Page): Promise<string> {
 /** La foto del álbum de la URL (al bajar se cargan debajo otros álbumes con las mismas posiciones). */
 const gallery = (page: Page, selector: string) => page.locator(`#albumGallery ${selector}`);
 
+/** Abre la foto i en el visor: con ratón, un clic en ella; en el carrusel del móvil, su botón de la esquina. */
+const openPhoto = (page: Page, i: number, mobile: boolean) =>
+  gallery(page, `${mobile ? '.album-expand' : '.album-photo'}[data-i="${i}"]`).click();
+
 /**
  * Clic (o toque) sobre la foto ampliada: la guarda, y otro la quita. Con ratón, el escenario recibe el clic en el
  * sitio de la foto; en el móvil (visor vertical), se toca la foto que se ve.
@@ -68,8 +72,8 @@ test.describe('preselección', () => {
     await expect(bar.locator('[data-count]')).toHaveText('1 foto');
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'true'); // el ♡ no abre el visor
 
-    // 2 · La tercera foto, ampliada: un clic en ella (doble toque en el móvil) la guarda
-    await gallery(page, '.album-photo[data-i="2"]').click();
+    // 2 · La tercera foto, ampliada: un clic (o un toque) en ella la guarda
+    await openPhoto(page, 2, isMobile(info));
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
     const like = page.locator('#albLbLike');
     await expect(like).toHaveAttribute('aria-pressed', 'false');
@@ -130,7 +134,7 @@ test.describe('preselección', () => {
 
   test('un clic (o toque) en una foto ya guardada la quita', async ({ page }, info) => {
     await page.goto(`/es/portafolio/${await albumWithPhotos(page)}`);
-    await gallery(page, '.album-photo[data-i="1"]').click();
+    await openPhoto(page, 1, isMobile(info));
     await clickOnPhoto(page, isMobile(info));
     await expect(page.locator('#albLbLike')).toHaveAttribute('aria-pressed', 'true');
     await clickOnPhoto(page, isMobile(info));

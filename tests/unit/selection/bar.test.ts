@@ -121,11 +121,11 @@ describe('barra de la preselección', () => {
     });
     const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
     store.toggle(photo(1));
-    expect(scrollBy).toHaveBeenCalledWith(0, 48);
+    expect(scrollBy).toHaveBeenCalledWith({ top: 48, left: 0, behavior: 'instant' }); // sin animación
     store.toggle(photo(2)); // ya estaba visible: nada que compensar
     expect(scrollBy).toHaveBeenCalledTimes(1);
     store.clear();
-    expect(scrollBy).toHaveBeenLastCalledWith(0, -48);
+    expect(scrollBy).toHaveBeenLastCalledWith({ top: -48, left: 0, behavior: 'instant' });
     vi.restoreAllMocks();
   });
 

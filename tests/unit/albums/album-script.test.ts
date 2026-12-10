@@ -140,7 +140,7 @@ describe('album.ts: ♡ de la rejilla', () => {
   });
 });
 
-// ── Instagram en el móvil: doble toque, vista elegida, scroll infinito ──
+// ── Instagram en el móvil: carrusel, vista elegida, scroll infinito ──
 
 /** IntersectionObserver simulado: guarda los observadores para disparar entradas a mano. */
 class FakeObserver {
@@ -193,11 +193,14 @@ async function loadFeed() {
 }
 const touchScreen = (on: boolean) =>
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: on && q === '(hover: none)', media: q }) as MediaQueryList);
+/** Un móvil: pantalla táctil y estrecha (≤640 px: el álbum es un carrusel). */
+const phone = () =>
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(hover: none)' || q === '(max-width: 640px)', media: q }) as MediaQueryList);
+const photoBtn = (i: number) => document.querySelector<HTMLElement>(`#albumGallery .album-photo[data-i="${i}"]`)!;
 
-describe('album.ts: en el móvil', () => {
+describe('album.ts: en una pantalla táctil ancha (tableta)', () => {
   beforeEach(() => touchScreen(true));
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
-  const photoBtn = (i: number) => document.querySelector<HTMLElement>(`#albumGallery .album-photo[data-i="${i}"]`)!;
 
   it('un toque en la foto abre el visor al momento (no la guarda: eso, el ♡ de debajo)', async () => {
     await load();
@@ -216,6 +219,73 @@ describe('album.ts: en el móvil', () => {
     expect(lightbox.openLightbox).not.toHaveBeenCalled();
   });
 
+});
+
+describe('album.ts: carrusel del móvil, un toque en la foto la guarda (como el «me gusta» de Instagram)', () => {
+  const expand = (i: number) => document.querySelector<HTMLElement>(`#albumGallery .album-expand[data-i="${i}"]`)!;
+  const tapHint = () => document.querySelector<HTMLElement>('.album-tap-hint');
+  beforeEach(() => { phone(); sessionStorage.clear(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); sessionStorage.clear(); localStorage.clear(); });
+
+  it('un toque la guarda con el corazón que late, sin abrir nada (sigue en la misma foto); otro, la quita', async () => {
+    vi.useFakeTimers();
+    await load();
+    photoBtn(1).click();
+    expect(store.isSelected(src('p2'))).toBe(true);
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+    expect(photoBtn(1).querySelector('.album-burst svg')).not.toBeNull();
+    expect(photoBtn(1).querySelector('.album-burst')!.getAttribute('aria-hidden')).toBe('true');
+    vi.advanceTimersByTime(1000);
+    expect(photoBtn(1).querySelector('.album-burst')).toBeNull();
+    photoBtn(1).click();
+    expect(store.count()).toBe(0);
+    expect(photoBtn(1).querySelector('.album-burst')).toBeNull(); // quitarla no hace latir el corazón
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+  });
+
+  it('el botón de la esquina abre la foto en grande, en su posición, sin guardarla', async () => {
+    await load();
+    expect(expand(2).getAttribute('aria-label')).toBe('Ampliar foto (3)');
+    expand(2).click();
+    expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
+    expect(lightbox.openLightbox.mock.calls[0][1]).toBe(2);
+    expect(store.count()).toBe(0);
+  });
+
+  it('en la cuadrícula, tocar la foto la abre en grande (como antes)', async () => {
+    localStorage.setItem('mk-album-view', 'grid');
+    await load();
+    photoBtn(0).click();
+    expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
+    expect(store.count()).toBe(0);
+  });
+
+  it('la primera vez, el centro de la primera foto enseña «Toca la foto para guardarla» un momento; no vuelve a salir', async () => {
+    vi.useFakeTimers();
+    await load();
+    expect(tapHint()!.closest('.album-photo')).toBe(photoBtn(0));
+    expect(tapHint()!.getAttribute('aria-hidden')).toBe('true');
+    expect(tapHint()!.querySelector('.album-tap-hint-text')!.textContent).toBe(s.tapToSave);
+    expect(tapHint()!.querySelector('.alb-lb-center-heart svg')).not.toBeNull();
+    vi.advanceTimersByTime(20);
+    expect(tapHint()!.classList.contains('is-visible')).toBe(true);
+    vi.advanceTimersByTime(2600);
+    expect(tapHint()!.classList.contains('is-visible')).toBe(false);
+    vi.advanceTimersByTime(400);
+    expect(tapHint()).toBeNull();
+    await load(); // otro álbum, en la misma visita
+    expect(tapHint()).toBeNull();
+  });
+
+  it('en pantallas anchas o en la cuadrícula, la pista no sale', async () => {
+    touchScreen(true);
+    await load();
+    expect(tapHint()).toBeNull();
+    phone();
+    localStorage.setItem('mk-album-view', 'grid');
+    await load();
+    expect(tapHint()).toBeNull();
+  });
 });
 
 describe('album.ts: carrusel del móvil, como una publicación de Instagram', () => {
@@ -348,7 +418,9 @@ describe('album.ts: «Sigue bajando»', () => {
     expect(hint().textContent).toContain('Sigue bajando');
     expect(hint().getAttribute('aria-hidden')).toBe('true');
     expect(visible()).toBe(false);
-    vi.advanceTimersByTime(1200);
+    vi.advanceTimersByTime(2900); // antes, la pista de cómo guardar las fotos
+    expect(visible()).toBe(false);
+    vi.advanceTimersByTime(100);
     expect(visible()).toBe(true);
     setScroll(20);
     window.dispatchEvent(new Event('scroll'));
@@ -364,16 +436,16 @@ describe('album.ts: «Sigue bajando»', () => {
   it('no sale si ya se ha bajado, si no hay más por ver o con el visor abierto', async () => {
     setScroll(500);
     await load();
-    vi.advanceTimersByTime(1200);
+    vi.advanceTimersByTime(3000);
     expect(visible()).toBe(false);
     setScroll(0, 900);
     await load();
-    vi.advanceTimersByTime(1200);
+    vi.advanceTimersByTime(3000);
     expect(visible()).toBe(false);
     setScroll(0);
     await load();
     document.documentElement.classList.add('lb-open');
-    vi.advanceTimersByTime(1200);
+    vi.advanceTimersByTime(3000);
     expect(visible()).toBe(false);
   });
 });
@@ -427,6 +499,9 @@ describe('album.ts: al bajar, el siguiente álbum (scroll infinito)', () => {
     expect(img.getAttribute('loading')).toBe('eager'); // la siguiente del carrusel se pide ya
     const btn = cells[1].querySelector<HTMLElement>('.album-photo')!;
     expect(btn.dataset.i).toBe('1');
+    const expandBtn = cells[1].querySelector<HTMLElement>('.album-expand')!;
+    expect(expandBtn.dataset.i).toBe('1');
+    expect(expandBtn.getAttribute('aria-label')).toBe('Ampliar foto (2)');
     expect(btn.style.getPropertyValue('--r')).toBe('0.6667');
     expect(btn.getAttribute('aria-label')).toBe('2 / 2');
     expect(cells[1].querySelector('.alb-num')!.textContent).toBe('02');

@@ -79,17 +79,27 @@
   }
   .album:not(.is-grid) .album-gallery::-webkit-scrollbar { display: none; }
   .album:not(.is-grid) .album-cell { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
-  .album:not(.is-grid) .album-photo { display: block; width: 100%; aspect-ratio: var(--post-r, 4 / 5); background: var(--white); }
+  /* manipulation: un toque guarda la foto al momento (sin esperar a un posible doble toque del navegador) */
+  .album:not(.is-grid) .album-photo { position: relative; display: block; width: 100%; aspect-ratio: var(--post-r, 4 / 5); background: var(--white); touch-action: manipulation; }
   .album:not(.is-grid) .album-photo img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; }
   .album:not(.is-grid) .album-photo .alb-num { display: none; }
   /* pan-y: el gesto de lado sobre la barra lo recoge album.ts (pasa de foto); el vertical baja la página */
   .album:not(.is-grid) .album-post-bar { display: block; padding: 0 5vw; touch-action: pan-y; }
+  .album:not(.is-grid) .album-expand { display: grid; }
 }
+/* Carrusel: tocar la foto la guarda; este botón de la esquina la abre en grande (oculto en la cuadrícula) */
+.album-expand {
+  display: none; place-items: center; position: absolute; z-index: 3; top: 10px; right: 10px;
+  width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(255,255,255,0.9); color: var(--ink); box-shadow: 0 2px 10px -4px rgba(0,0,0,0.35);
+  -webkit-tap-highlight-color: transparent;
+}
+.album-expand svg { width: 16px; height: 16px; }
 /* Puntos bajo el carrusel: el de la foto que se ve, oscuro; con muchas fotos, solo los cercanos (album.ts).
    Fila alta (aunque los puntos sean pequeños) para que sea fácil deslizar sobre ella */
 .album-dots { display: flex; justify-content: center; align-items: center; gap: 5px; height: 30px; margin: 0.1rem 0 -0.4rem; }
 .album-dots:empty { visibility: hidden; }
-.album-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background 0.25s var(--ease), transform 0.25s var(--ease); }
+.album-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gray-light); transition: background 0.25s var(--ease), transform 0.25s var(--ease); }
 .album-dot.is-active { background: var(--ink); }
 .album-dot.is-small { transform: scale(0.6); }
 .album-dot.is-off { display: none; }
