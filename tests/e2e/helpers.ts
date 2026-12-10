@@ -1,6 +1,8 @@
 // Ayudantes de los tests E2E (Playwright). El servidor es el `astro dev` de playwright.config.ts: sin
 // claves, así que Stripe va en modo simulado y los álbumes y textos están en el almacén local.
+import { readFileSync } from 'node:fs';
 import { expect, type APIRequestContext, type Page, type TestInfo } from '@playwright/test';
+import { load } from 'js-yaml';
 
 export const LANGS = ['es', 'en', 'uk'] as const;
 export type Lang = (typeof LANGS)[number];
@@ -11,6 +13,10 @@ export const DEV_PASSWORD = 'admin';
 export const TOKEN_KEY = 'mk-admin-token';
 
 export const isMobile = (info: TestInfo) => info.project.name === 'mobile';
+
+/** Ajustes → «Mostrar precios en la web» (content/settings.yaml): sin precios no hay reserva online con pago,
+ *  /reservar lleva al formulario de consulta y la boda se reserva por WhatsApp. Los E2E siguen ese ajuste. */
+export const SHOW_PRICES = (load(readFileSync('content/settings.yaml', 'utf8')) as { showPrices?: boolean }).showPrices === true;
 
 /** Las islas de React (reserva, paneles) solo responden a los clics una vez hidratadas (Astro quita `ssr`). */
 export async function hydrated(page: Page) {

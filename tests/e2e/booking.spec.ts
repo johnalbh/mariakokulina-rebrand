@@ -1,8 +1,28 @@
-// Reserva online de sesiones (Stripe en modo simulado) y reserva de boda.
+// Reserva online de sesiones (Stripe en modo simulado) y reserva de boda. Depende del ajuste «Mostrar precios»:
+// con precios, reserva con pago; sin ellos, /reservar lleva a la consulta y la boda se pide por WhatsApp.
 import { expect, test } from '@playwright/test';
-import { hydrated } from './helpers';
+import { SHOW_PRICES, hydrated } from './helpers';
 
-test.describe('reserva', () => {
+test.describe('sin precios en la web', () => {
+  test.skip(SHOW_PRICES, 'Ajustes → «Mostrar precios» está encendido');
+
+  test('/reservar lleva al formulario de consulta de la portada', async ({ page }) => {
+    await page.goto('/es/reservar');
+    await expect(page).toHaveURL(/\/es\/#inquire$/);
+    await expect(page.locator('#inquire')).toBeVisible();
+  });
+
+  test('la boda se reserva por WhatsApp, con el mensaje de bodas', async ({ page }) => {
+    await page.goto('/es/bodas/');
+    const whatsapp = page.locator('#reserve a[href*="wa.me"]');
+    await expect(whatsapp).toBeVisible();
+    expect(new URL((await whatsapp.getAttribute('href'))!).searchParams.get('text')).toBeTruthy();
+  });
+});
+
+test.describe('reserva con pago', () => {
+  test.skip(!SHOW_PRICES, 'Ajustes → «Mostrar precios» está apagado: no hay reserva online con pago');
+
   test('una sesión se reserva de principio a fin en modo simulado', async ({ page }) => {
     await page.goto('/es/reservar');
     await hydrated(page);

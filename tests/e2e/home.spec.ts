@@ -1,5 +1,6 @@
 // Portada: portafolio con pestañas, visor de fotos, carruseles, preguntas y «Consulta tu fecha».
 import { expect, test, type Page } from '@playwright/test';
+import { SHOW_PRICES } from './helpers';
 
 const visibleTiles = (page: Page) => page.locator('#pfGrid .pf-item:not([hidden])');
 
@@ -72,25 +73,37 @@ test.describe('portada', () => {
     await expect(first).toHaveAttribute('open', '');
   });
 
-  test('«Consulta tu fecha» de boda prepara el mensaje de WhatsApp con los datos', async ({ page }) => {
+  /** Pulsa «Consulta tu fecha» y devuelve las URLs que intentó abrir (window.open se intercepta). */
+  async function checkDate(page: Page, type: string, place?: string): Promise<string[]> {
     await page.addInitScript(() => {
       (window as unknown as { __opened: string[] }).__opened = [];
       window.open = ((url: string) => { (window as unknown as { __opened: string[] }).__opened.push(url); return null; }) as typeof window.open;
     });
     await page.reload();
-    await page.locator('#avType').selectOption('wedding');
-    await page.locator('#avPlace').fill('Ronda');
+    await page.locator('#avType').selectOption(type);
+    if (place) await page.locator('#avPlace').fill(place);
     await page.locator('#availBtn').click();
-    const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
+    return page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
+  }
+
+  test('«Consulta tu fecha» de boda prepara el mensaje de WhatsApp con los datos', async ({ page }) => {
+    const opened = await checkDate(page, 'wedding', 'Ronda');
     expect(opened).toHaveLength(1);
     const url = new URL(opened[0]);
     expect(url.hostname).toBe('wa.me');
     expect(url.searchParams.get('text')).toContain('Ronda');
   });
 
-  test('«Consulta tu fecha» de una sesión lleva a la reserva online', async ({ page }) => {
-    await page.locator('#avType').selectOption('family');
-    await page.locator('#availBtn').click();
-    await expect(page).toHaveURL(/\/es\/reservar\/?$/);
+  test('«Consulta tu fecha» de una sesión: reserva online con precios, WhatsApp sin ellos', async ({ page }) => {
+    if (SHOW_PRICES) {
+      await page.locator('#avType').selectOption('family');
+      await page.locator('#availBtn').click();
+      await expect(page).toHaveURL(/\/es\/reservar\/?$/);
+      return;
+    }
+    const opened = await checkDate(page, 'family');
+    expect(opened).toHaveLength(1);
+    expect(new URL(opened[0]).hostname).toBe('wa.me');
+    await expect(page).toHaveURL(/\/es\/$/);
   });
 });

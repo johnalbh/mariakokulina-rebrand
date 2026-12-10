@@ -1,8 +1,9 @@
 // Navegación, idiomas y menú en un navegador real.
 import { expect, test } from '@playwright/test';
-import { LANGS, isMobile } from './helpers';
+import { LANGS, SHOW_PRICES, isMobile } from './helpers';
 
-const PAGES = ['', 'bodas/', 'reservar', 'fotografa/malaga/'];
+// Sin precios, /reservar no es una página: lleva a la consulta de la portada (booking.spec.ts)
+const PAGES = ['', 'bodas/', ...(SHOW_PRICES ? ['reservar'] : []), 'fotografa/malaga/'];
 
 test.describe('navegación', () => {
   test('la raíz redirige a un idioma publicado', async ({ page }) => {
