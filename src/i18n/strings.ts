@@ -88,6 +88,8 @@ const DICTIONARY = {
     next: t('Siguiente álbum', 'Next album', 'Наступний альбом'),
     loadingNext: t('Cargando el siguiente álbum…', 'Loading the next album…', 'Завантажуємо наступний альбом…'),
     seenAll: t('Has visto todos los álbumes', 'You’ve seen every album', 'Ви переглянули всі альбоми'),
+    /** Aviso discreto al abrir un álbum: hay más fotos (y más álbumes) bajando. */
+    keepScrolling: t('Sigue bajando', 'Keep scrolling', 'Гортайте далі'),
     // Vista del álbum en el móvil: fotos grandes una debajo de otra (como en Instagram) o cuadrícula
     views: t('Vista del álbum', 'Album view', 'Вигляд альбому'),
     viewFeed: t('Fotos grandes', 'Large photos', 'Великі фото'),
@@ -137,8 +139,6 @@ const DICTIONARY = {
     tapToSave: t('Toca la foto para guardarla', 'Tap the photo to save it', 'Торкніться фото, щоб зберегти'),
     clickToRemove: t('Guardada ✓ · clic para quitar', 'Saved ✓ · click to remove', 'Збережено ✓ · клацніть, щоб прибрати'),
     tapToRemove: t('Guardada ✓ · toca para quitar', 'Saved ✓ · tap to remove', 'Збережено ✓ · торкніться, щоб прибрати'),
-    /** Visor vertical del móvil: como en Instagram, la foto se guarda con un doble toque (y se quita con el ♡). */
-    doubleTapToSave: t('Toca dos veces para guardarla', 'Double-tap to save it', 'Торкніться двічі, щоб зберегти'),
     noteLabel: t('Comentario para Maria', 'Note for Maria', 'Коментар для Марії'),
     notePlaceholder: t('¿Qué te gusta de esta foto? (opcional)', 'What do you love about this photo? (optional)', 'Що вам подобається в цьому фото? (необовʼязково)'),
     /** Aviso bajo la barra la primera vez que se guarda una foto. */

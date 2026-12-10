@@ -527,46 +527,34 @@ describe('visor vertical (móvil y pantallas táctiles), como en Instagram', () 
     expect($('albLbCounter').textContent).toBe('1 / 6');
   });
 
-  it('con el dedo, un doble toque en la foto la guarda con el corazón grande; un toque suelto, nada', () => {
-    vi.useFakeTimers();
+  it('con el dedo, un toque en la foto la guarda con el corazón grande; otro toque la quita', () => {
     setVertical();
     sizeReel();
     openLightbox(six, 1);
     tap(1);
-    expect(store.count()).toBe(0);
-    vi.advanceTimersByTime(400);
-    tap(1); // demasiado tarde: es otro toque suelto
-    expect(store.count()).toBe(0);
-    vi.advanceTimersByTime(100);
-    tap(1);
     expect(store.getSelection().items).toEqual([{ src: '/photos/albums/ronda/2.jpg', thumb: '/photos/albums/ronda/2t.jpg', title: 'Boda en Ronda' }]);
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('true');
     expect($('albLbBurst').classList.contains('is-on')).toBe(true);
+    expect(isOpen()).toBe(true);
+    tap(1);
+    expect(store.count()).toBe(0);
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('false');
     expect(isOpen()).toBe(true);
   });
 
-  it('el doble toque en una foto ya guardada no la quita (como en Instagram): late otra vez', () => {
-    vi.useFakeTimers();
+  it('tras deslizar, el toque guarda la foto que se ve', () => {
     setVertical();
     sizeReel();
     openLightbox(six, 0);
-    $('albLbLike').click();
-    $('albLbBurst').classList.remove('is-on');
-    tap(0);
-    vi.advanceTimersByTime(100);
-    tap(0);
-    expect(store.count()).toBe(1);
-    expect($('albLbBurst').classList.contains('is-on')).toBe(true);
-    $('albLbLike').click(); // quitarla, con el ♡
-    expect(store.count()).toBe(0);
+    swipeTo(3);
+    tap(3);
+    expect(store.getSelection().items.map((it) => it.src)).toEqual(['/photos/albums/ronda/4.jpg']);
   });
 
-  it('tocar el fondo, fuera de la foto, no cierra (se toca al deslizar): se cierra con la ✕', () => {
-    vi.useFakeTimers();
+  it('con el dedo, tocar el fondo, fuera de la foto, no cierra (se toca al deslizar): se cierra con la ✕', () => {
     setVertical();
     sizeReel();
     openLightbox(six, 0);
-    tap(0, OUT);
-    vi.advanceTimersByTime(100);
     tap(0, OUT);
     expect(isOpen()).toBe(true);
     expect(store.count()).toBe(0);
@@ -574,16 +562,16 @@ describe('visor vertical (móvil y pantallas táctiles), como en Instagram', () 
     expect(isOpen()).toBe(false);
   });
 
-  it('el centro lo explica en palabras de doble toque', () => {
+  it('el centro lo explica en palabras de pantalla táctil: «toca»', () => {
     setVertical();
     sizeReel();
     openLightbox(six, 0);
-    expect(centerText()).toBe(s.doubleTapToSave);
+    expect(centerText()).toBe(s.tapToSave);
     $('albLbLike').click();
-    expect(centerText()).toBe(s.likedCtaShort);
+    expect(centerText()).toBe(s.tapToRemove);
   });
 
-  it('en una ventana estrecha con ratón, un clic en la foto la guarda y otro la quita', () => {
+  it('en una ventana estrecha con ratón, un clic en la foto la guarda y otro la quita; en el fondo, cierra', () => {
     setVertical(false);
     sizeReel();
     openLightbox(six, 0);
@@ -592,6 +580,8 @@ describe('visor vertical (móvil y pantallas táctiles), como en Instagram', () 
     tap(0);
     expect(store.count()).toBe(0);
     expect(centerText()).toBe(s.clickToSave);
+    tap(0, OUT);
+    expect(isOpen()).toBe(false);
   });
 
   it('al volver a abrir en pantalla ancha, vuelve el visor de una foto con flechas', () => {

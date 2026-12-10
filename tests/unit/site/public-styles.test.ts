@@ -18,7 +18,7 @@ describe('estilos de la web pública', () => {
 
   it('las vistas del álbum en el móvil (fotos grandes, ♡ con texto y nº de la foto) están en la web pública', () => {
     const css = publicCss();
-    for (const rule of ['.album-views', '.album-cell-count', '.album-heart-label', '.album-burst', '.alb-lb-reel', '.alb-lb-slide', '.alb-lb-swipe', '.alb-lb-count', '.pf-new']) {
+    for (const rule of ['.album-views', '.album-cell-count', '.album-heart-label', '.album-scroll-hint', '.album-chapter-arrow', '.alb-lb-reel', '.alb-lb-slide', '.alb-lb-swipe', '.alb-lb-count', '.pf-new']) {
       expect(css, rule).toContain(rule);
     }
   });

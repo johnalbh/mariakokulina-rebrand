@@ -109,16 +109,17 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   near (3 times, then the button; resets on tab change) and albums published since the visitor's first visit get a
   «Nuevo» badge (`scripts/seen-albums.ts`, localStorage `mk-albums-seen`; opening an album clears it). Album page
   (`scripts/album.ts`): on ≤640 px full-width photos one under another with «♡ Me gusta» + «n / total» under each
-  (or a grid: `.album-views` toggle, localStorage `mk-album-view`); on touch screens a double tap saves the photo
-  with a heart burst (never removes), a single tap opens the viewer after 280 ms. Reaching the end loads the next
+  (or a grid: `.album-views` toggle, localStorage `mk-album-view`); a tap on a photo opens the viewer, the ♡ saves it
+  with one tap; «Sigue bajando» (`#albumScrollHint`) shows if the visitor hasn't scrolled after 1.2 s and goes away
+  on the first scroll. Reaching the end loads the next
   published album below (`#albumFeedData` = the others in order, `GET /api/albums/[slug]` → `<template
   id="albumChapterTpl">`, 404s skipped, «Has visto todos los álbumes» at the end); the album in view sets the URL
   (`replaceState`), tab title (`pageTitle`), language links and fires `track('album_next')` once per album.
 - **Viewer (`scripts/lightbox.ts`)** — wide screens with a mouse: one photo, arrows, thumbnails, a click on the photo
   toggles it in the shortlist. Touch screens and ≤760 px (`VERTICAL_QUERY`): `.is-vertical`, photos stacked in
   `#albLbReel` with `scroll-snap` (swipe up/down, ↑/↓ keys; only index-1…index+2 get their `src`), album title on
-  top, «♡ Me gusta» + `#albLbCount` below like an Instagram post, «Desliza hacia arriba» hint once; with a finger a
-  double tap saves (a single tap does nothing, the background doesn't close).
+  top, «♡ Me gusta» + `#albLbCount` below like an Instagram post, «Desliza hacia arriba» hint once; one tap on the
+  photo saves it, another removes it (tapping the background doesn't close there: use ✕).
 - **Admin** — `/admin` (noindex, robots `Disallow`): `AlbumAdmin.tsx` → `/api/admin/login` (`ADMIN_PASSWORD`,
   `admin` in dev; HMAC token 12 h), `/api/admin/albums`, `/api/admin/upload` (sharp → 1600/960/480 px). The browser
   first shrinks each photo to ≤2400 px JPEG (Vercel's 4.5 MB body limit), uploads 3 at a time with progress, accepts
@@ -134,8 +135,8 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   Page data is passed via `<script type="application/json" id="…">`. Carousels: `data-carousel="cards|pages"` with
   `data-track/prev/next/counter`. Lightbox: `openLightbox({ title, meta, photos }, index)`. Custom analytics events
   go through `track()` (`scripts/analytics.ts`): `selection_add`, `selection_send`, `selection_copy`, `album_next`.
-- **Shortlist («preselección»)** — visitors save any photo with ♡: on the album grid (`.album-heart`, or a double
-  tap on the photo) or in the viewer (the «♡ Me gusta» button, a click on the photo, or a double tap on mobile). It lives in `localStorage` (`scripts/selection/store.ts`)
+- **Shortlist («preselección»)** — visitors save any photo with ♡ (one tap/click): on the album grid
+  (`.album-heart`) or in the viewer (the «♡ Me gusta» button, or a click/tap on the photo, which toggles it). It lives in `localStorage` (`scripts/selection/store.ts`)
   and shows in a sticky top bar (`#selBar` in `Layout`, hidden while empty; `selectionBar` prop). `/[lang]/seleccion/`
   (SSR, noindex) is the editable view (per-photo note, name, message) whose WhatsApp button carries a
   `/[lang]/seleccion/?s=…` link: the whole shortlist is encoded in the link (`lib/selection/codec.ts`), no database.

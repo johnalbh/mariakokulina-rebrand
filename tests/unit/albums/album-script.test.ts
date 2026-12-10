@@ -194,55 +194,26 @@ async function loadFeed() {
 const touchScreen = (on: boolean) =>
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: on && q === '(hover: none)', media: q }) as MediaQueryList);
 
-describe('album.ts: con el dedo, como en Instagram', () => {
+describe('album.ts: en el móvil', () => {
   beforeEach(() => touchScreen(true));
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
   const photoBtn = (i: number) => document.querySelector<HTMLElement>(`#albumGallery .album-photo[data-i="${i}"]`)!;
 
-  it('un toque abre el visor, tras esperar un instante por si llega el segundo', async () => {
-    vi.useFakeTimers();
+  it('un toque en la foto abre el visor al momento (no la guarda: eso, el ♡ de debajo)', async () => {
     await load();
-    photoBtn(0).click();
-    expect(lightbox.openLightbox).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(280);
+    photoBtn(1).click();
     expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
-    expect(lightbox.openLightbox.mock.calls[0][1]).toBe(0);
+    expect(lightbox.openLightbox.mock.calls[0][1]).toBe(1);
     expect(store.count()).toBe(0);
   });
 
-  it('dos toques guardan la foto con un corazón que late sobre ella, sin abrir el visor', async () => {
-    vi.useFakeTimers();
+  it('un toque en el ♡ de debajo la guarda; otro, la quita', async () => {
     await load();
-    photoBtn(1).click();
-    vi.advanceTimersByTime(150);
-    photoBtn(1).click();
-    expect(store.getSelection().items).toEqual([{ src: src('p2'), thumb: '/photos/albums/boda/p2-thumb.jpg', title: 'Boda en Ronda' }]);
-    expect(heart(1).getAttribute('aria-pressed')).toBe('true');
-    expect(photoBtn(1).querySelector('.album-burst svg')).not.toBeNull();
-    vi.advanceTimersByTime(1000);
-    expect(lightbox.openLightbox).not.toHaveBeenCalled();
-    expect(photoBtn(1).querySelector('.album-burst')).toBeNull();
-  });
-
-  it('el doble toque en una foto guardada no la quita (eso se hace con el ♡)', async () => {
-    vi.useFakeTimers();
-    await load();
-    heart(0).click();
-    photoBtn(0).click();
-    photoBtn(0).click();
-    expect(store.isSelected(src('p1'))).toBe(true);
-    expect(photoBtn(0).querySelector('.album-burst')).not.toBeNull();
-  });
-
-  it('un toque en una foto y otro en otra no es un doble toque: se abre la segunda', async () => {
-    vi.useFakeTimers();
-    await load();
-    photoBtn(0).click();
-    photoBtn(2).click();
-    vi.advanceTimersByTime(280);
+    heart(1).click();
+    expect(store.isSelected(src('p2'))).toBe(true);
+    heart(1).click();
     expect(store.count()).toBe(0);
-    expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
-    expect(lightbox.openLightbox.mock.calls[0][1]).toBe(2);
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
   });
 
   it('debajo de cada foto, «♡ Me gusta» y su número (n / total)', async () => {
@@ -252,6 +223,57 @@ describe('album.ts: con el dedo, como en Instagram', () => {
     expect(cell.querySelector('.album-heart-label')!.textContent).toBe(s.likeCtaShort);
     heart(1).click();
     expect(cell.querySelector('.album-heart-label')!.textContent).toBe(s.likedCtaShort);
+  });
+});
+
+describe('album.ts: «Sigue bajando»', () => {
+  const hint = () => document.getElementById('albumScrollHint')!;
+  const visible = () => hint().classList.contains('is-visible');
+  const setScroll = (y: number, height = 3000) => {
+    Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: height, configurable: true });
+  };
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    setScroll(0);
+    document.documentElement.classList.remove('lb-open');
+  });
+
+  it('aparece abajo si en un momento no se ha empezado a bajar, y se va al bajar', async () => {
+    setScroll(0);
+    await load();
+    expect(hint().textContent).toContain('Sigue bajando');
+    expect(hint().getAttribute('aria-hidden')).toBe('true');
+    expect(visible()).toBe(false);
+    vi.advanceTimersByTime(1200);
+    expect(visible()).toBe(true);
+    setScroll(20);
+    window.dispatchEvent(new Event('scroll'));
+    expect(visible()).toBe(true); // un roce no cuenta
+    setScroll(300);
+    window.dispatchEvent(new Event('scroll'));
+    expect(visible()).toBe(false);
+    setScroll(0);
+    window.dispatchEvent(new Event('scroll'));
+    expect(visible()).toBe(false); // una vez por visita
+  });
+
+  it('no sale si ya se ha bajado, si no hay más por ver o con el visor abierto', async () => {
+    setScroll(500);
+    await load();
+    vi.advanceTimersByTime(1200);
+    expect(visible()).toBe(false);
+    setScroll(0, 900);
+    await load();
+    vi.advanceTimersByTime(1200);
+    expect(visible()).toBe(false);
+    setScroll(0);
+    await load();
+    document.documentElement.classList.add('lb-open');
+    vi.advanceTimersByTime(1200);
+    expect(visible()).toBe(false);
   });
 });
 

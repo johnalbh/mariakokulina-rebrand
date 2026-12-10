@@ -1,8 +1,8 @@
 // Página de álbum (src/pages/[lang]/portafolio/[slug].astro):
-// · cada foto abre el visor en su posición; en pantallas táctiles, un doble toque la guarda en la preselección
-//   del visitante con un corazón que late, como en Instagram (el toque simple abre el visor);
-// · su ♡ la guarda o la quita sin abrir nada (src/scripts/selection/);
+// · cada foto abre el visor en su posición; su ♡ la guarda o la quita (un toque) sin abrir nada
+//   (src/scripts/selection/);
 // · en el móvil, fotos grandes una debajo de otra (por defecto) o cuadrícula; se recuerda la vista elegida;
+// · «Sigue bajando»: aviso discreto abajo al abrir el álbum, que se va en cuanto se baja;
 // · al bajar hasta el final se carga debajo el siguiente álbum publicado (GET /api/albums/[slug], molde
 //   <template id="albumChapterTpl">), y así hasta verlos todos. La URL, el título de la pestaña y el selector
 //   de idioma siguen al álbum que está a la vista.
@@ -11,7 +11,7 @@ import { track } from './analytics';
 import { openLightbox, type LightboxAlbum } from './lightbox';
 import { markSeen } from './seen-albums';
 import { photoItem, setStateText, toggleLike } from './selection/like';
-import { getSelection, isSelected, subscribe } from './selection/store';
+import { getSelection, subscribe } from './selection/store';
 
 /** Datos de la página para el scroll infinito (<script id="albumFeedData">). */
 interface FeedConfig {
@@ -29,10 +29,10 @@ interface ApiAlbum { slug: string; title: string; pageTitle?: string; category: 
 /** Un álbum pintado en la página: el de la URL o uno de los cargados debajo. */
 interface Chapter { slug: string; pageTitle: string; album: LightboxAlbum; el: HTMLElement }
 
-/** Dos toques en la misma foto dentro de este tiempo (ms) son un doble toque; uno solo abre el visor. */
-const DOUBLE_TAP_MS = 280;
-/** Duración del corazón que late sobre la foto (selection.css, sel-burst). */
-const BURST_MS = 900;
+/** «Sigue bajando» aparece si en este tiempo (ms) no se ha empezado a bajar. */
+const SCROLL_HINT_DELAY_MS = 1200;
+/** …y se va al bajar más de esto (px). */
+const SCROLL_HINT_GONE_PX = 40;
 /** El siguiente álbum se pide cuando el final de lo cargado está a esta distancia de la pantalla. */
 const PREFETCH_MARGIN = '0px 0px 1600px 0px';
 /** El álbum «a la vista» es el que cruza esta línea, a un 40 % de la altura de la pantalla. */
@@ -48,8 +48,6 @@ function readJson<T>(id: string): T | null {
   }
 }
 const pad = (n: number) => String(n).padStart(2, '0');
-/** Pantalla táctil sin ratón (móvil, tableta). */
-const touchOnly = () => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
 const canObserve = () => typeof IntersectionObserver === 'function';
 
 const root = document.getElementById('albumFeed');
@@ -75,43 +73,6 @@ function syncHearts() {
   });
 }
 
-/** Corazón grande que late sobre la foto (el mismo dibujo que el del visor, #albLbBurst). */
-function burst(photo: HTMLElement) {
-  const heart = document.getElementById('albLbBurst')?.querySelector('svg');
-  if (!heart) return;
-  photo.querySelector('.album-burst')?.remove();
-  const el = document.createElement('span');
-  el.className = 'album-burst';
-  el.setAttribute('aria-hidden', 'true');
-  el.append(heart.cloneNode(true));
-  photo.append(el);
-  setTimeout(() => el.remove(), BURST_MS);
-}
-
-/** Doble toque: la guarda (nunca la quita, como en Instagram) y late el corazón; con la preselección llena, nada. */
-function likeByDoubleTap(photo: HTMLElement, chapter: Chapter) {
-  const p = chapter.album.photos[Number(photo.dataset.i)];
-  if (!p) return;
-  const item = photoItem(p, chapter.album.title);
-  if (!isSelected(item.src) && !toggleLike(item)) return;
-  burst(photo);
-}
-
-let pendingTap: { photo: HTMLElement; timer: number } | null = null;
-
-/** Con ratón, el clic abre el visor. En táctil se espera un instante por si llega el segundo toque. */
-function tapPhoto(photo: HTMLElement, chapter: Chapter) {
-  const open = () => openLightbox(chapter.album, Number(photo.dataset.i));
-  if (!touchOnly()) return open();
-  if (pendingTap?.photo === photo) {
-    clearTimeout(pendingTap.timer);
-    pendingTap = null;
-    return likeByDoubleTap(photo, chapter);
-  }
-  if (pendingTap) clearTimeout(pendingTap.timer);
-  pendingTap = { photo, timer: window.setTimeout(() => { pendingTap = null; open(); }, DOUBLE_TAP_MS) };
-}
-
 root?.addEventListener('click', (e) => {
   const target = e.target as Element;
   const heart = target.closest<HTMLElement>('.album-heart');
@@ -123,9 +84,32 @@ root?.addEventListener('click', (e) => {
     const p = chapter.album.photos[Number(heart.dataset.i)];
     if (p) toggleLike(photoItem(p, chapter.album.title));
   } else if (photo) {
-    tapPhoto(photo, chapter);
+    openLightbox(chapter.album, Number(photo.dataset.i));
   }
 });
+
+// ── «Sigue bajando» ──
+
+/**
+ * Aviso discreto abajo, al abrir el álbum: aparece si en un momento no se ha empezado a bajar (y hay por
+ * dónde) y se va en cuanto se baja. Una vez por visita a la página.
+ */
+function scrollHint() {
+  const hint = document.getElementById('albumScrollHint');
+  if (!hint) return;
+  const scrolled = () => window.scrollY > SCROLL_HINT_GONE_PX;
+  const hide = () => {
+    hint.classList.remove('is-visible');
+    window.removeEventListener('scroll', onScroll);
+  };
+  const onScroll = () => { if (scrolled()) hide(); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.setTimeout(() => {
+    const more = document.documentElement.scrollHeight - window.innerHeight > SCROLL_HINT_GONE_PX * 4;
+    if (!scrolled() && more && !document.documentElement.classList.contains('lb-open')) hint.classList.add('is-visible');
+    else hide();
+  }, SCROLL_HINT_DELAY_MS);
+}
 
 // ── Vista en el móvil: fotos grandes o cuadrícula ──
 
@@ -324,5 +308,6 @@ if (first && firstEl) {
   if (config) infiniteFeed(config);
 }
 views();
+scrollHint();
 syncHearts();
 subscribe(syncHearts);

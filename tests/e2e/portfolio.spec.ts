@@ -59,18 +59,27 @@ test.describe('álbum', () => {
     await expect(page.locator('#albumFeed')).toHaveClass(/is-grid/); // se recuerda
   });
 
-  test('en el móvil, un doble toque en la foto la guarda con un corazón, sin abrir el visor', async ({ page, request }, info) => {
+  test('en el móvil, un toque en la foto la abre y un toque en el ♡ de debajo la guarda', async ({ page, request }, info) => {
     test.skip(!isMobile(info), 'gesto de pantalla táctil');
     const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string }[] };
     await page.goto(`/es/portafolio/${albums[0].slug}`);
-    const photo = page.locator('#albumGallery .album-photo').first();
-    await expect.poll(() => photo.locator('img').evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-    const box = (await photo.boundingBox())!;
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(page.locator('#albumGallery .album-heart').first()).toHaveAttribute('aria-pressed', 'true');
-    await page.waitForTimeout(400);
+    const heart = page.locator('#albumGallery .album-heart').first();
+    await heart.tap();
+    await expect(heart).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'true');
+    await page.locator('#albumGallery .album-photo').first().tap();
+    await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
+    await expect(page.locator('#albLbLike')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('«Sigue bajando» aparece al abrir el álbum y se va al bajar', async ({ page, request }) => {
+    const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string }[] };
+    await page.goto(`/es/portafolio/${albums[0].slug}`);
+    const hint = page.locator('#albumScrollHint');
+    await expect(hint).toHaveClass(/is-visible/);
+    await expect(hint).toHaveCSS('opacity', '1');
+    await page.evaluate(() => window.scrollBy(0, 600));
+    await expect(hint).not.toHaveClass(/is-visible/);
   });
 
   test('en el móvil, el visor es vertical: las fotos se pasan hacia arriba', async ({ page, request }, info) => {

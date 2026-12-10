@@ -1,4 +1,4 @@
-// Preselección del visitante, de principio a fin: ♡ en la rejilla de un álbum, clic en la foto ampliada,
+// Preselección del visitante, de principio a fin: ♡ en la rejilla de un álbum, clic (o toque) en la foto ampliada,
 // comentario, barra de arriba → /es/seleccion/, nombre → enlace de WhatsApp con la preselección dentro, y ese
 // enlace abierto como lo vería Maria. No se abre WhatsApp: solo se lee el href del botón.
 import { expect, test, type Page } from '@playwright/test';
@@ -19,8 +19,8 @@ async function albumWithPhotos(page: Page): Promise<string> {
 const gallery = (page: Page, selector: string) => page.locator(`#albumGallery ${selector}`);
 
 /**
- * Guardar la foto ampliada con el gesto de cada pantalla: con ratón, un clic en ella (el escenario lo recibe en
- * el sitio de la foto; otro clic la quita); en el móvil (visor vertical), un doble toque, como en Instagram.
+ * Clic (o toque) sobre la foto ampliada: la guarda, y otro la quita. Con ratón, el escenario recibe el clic en el
+ * sitio de la foto; en el móvil (visor vertical), se toca la foto que se ve.
  */
 async function clickOnPhoto(page: Page, mobile = false) {
   if (mobile) {
@@ -29,7 +29,6 @@ async function clickOnPhoto(page: Page, mobile = false) {
     await expect.poll(() => pic.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     const box = (await pic.boundingBox())!;
     const at = { x: box.x + box.width / 2, y: box.y + box.height / 3 };
-    await page.touchscreen.tap(at.x, at.y);
     await page.touchscreen.tap(at.x, at.y);
     return;
   }
@@ -127,33 +126,16 @@ test.describe('preselección', () => {
     await expect(page.locator('#selBar')).toHaveCount(0);
   });
 
-  test('un clic en una foto ya guardada la quita', async ({ page }, info) => {
-    test.skip(isMobile(info), 'en el móvil el doble toque solo guarda (ver el test siguiente)');
+  test('un clic (o toque) en una foto ya guardada la quita', async ({ page }, info) => {
     await page.goto(`/es/portafolio/${await albumWithPhotos(page)}`);
     await gallery(page, '.album-photo[data-i="1"]').click();
-    await clickOnPhoto(page);
+    await clickOnPhoto(page, isMobile(info));
     await expect(page.locator('#albLbLike')).toHaveAttribute('aria-pressed', 'true');
-    await clickOnPhoto(page);
+    await clickOnPhoto(page, isMobile(info));
     await expect(page.locator('#albLbLike')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
     await page.keyboard.press('Escape');
     await expect(gallery(page, '.album-heart[data-i="1"]')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#selBar')).toBeHidden();
-  });
-
-  test('en el móvil, el doble toque guarda la foto ampliada (nunca la quita) y el ♡ la quita', async ({ page }, info) => {
-    test.skip(!isMobile(info), 'gesto de pantalla táctil');
-    await page.goto(`/es/portafolio/${await albumWithPhotos(page)}`);
-    await gallery(page, '.album-photo[data-i="1"]').click();
-    await expect(page.locator('#albumLb')).toHaveClass(/is-vertical/);
-    const like = page.locator('#albLbLike');
-    await clickOnPhoto(page, true);
-    await expect(like).toHaveAttribute('aria-pressed', 'true');
-    await page.waitForTimeout(400);
-    await clickOnPhoto(page, true);
-    await expect(like).toHaveAttribute('aria-pressed', 'true');
-    await like.click();
-    await expect(like).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
   });
 });
