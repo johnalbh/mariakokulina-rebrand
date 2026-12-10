@@ -2,6 +2,8 @@
 // Barra de arriba con la preselección (src/scripts/selection/bar.ts) sobre el marcado real de Layout.astro:
 // oculta sin fotos, número con singular/plural, miniaturas (las últimas primero, máx. 8 + «+N»), latido al
 // añadir y el aviso de la primera foto guardada, una sola vez.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import Layout from '../../../src/layouts/Layout.astro';
 import { bodyOf, isolateListeners, renderAstro } from '../site/helpers';
@@ -108,6 +110,34 @@ describe('barra de la preselección', () => {
     expect(bar().classList.contains('is-bumped')).toBe(false);
   });
 
+  it('al aparecer (o irse) no mueve lo que se está mirando: compensa su altura', async () => {
+    await start();
+    const main = document.querySelector('main')!;
+    let top = 100;
+    vi.spyOn(main, 'getBoundingClientRect').mockImplementation(() => ({ top }) as DOMRect);
+    vi.spyOn(bar(), 'hidden', 'set').mockImplementation(function (this: HTMLElement, v: boolean) {
+      top = v ? 100 : 148; // la barra (48 px) empuja el contenido
+      this.toggleAttribute('hidden', v);
+    });
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+    store.toggle(photo(1));
+    expect(scrollBy).toHaveBeenCalledWith(0, 48);
+    store.toggle(photo(2)); // ya estaba visible: nada que compensar
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    store.clear();
+    expect(scrollBy).toHaveBeenLastCalledWith(0, -48);
+    vi.restoreAllMocks();
+  });
+
+  it('al cargar la página con fotos guardadas, no desplaza nada', async () => {
+    localStorage.setItem('mk-selection', JSON.stringify({ items: [photo(1)] }));
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+    await start();
+    expect(bar().hidden).toBe(false);
+    expect(scrollBy).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
   it('se actualiza con los cambios de otra pestaña', async () => {
     await start();
     localStorage.setItem('mk-selection', JSON.stringify({ items: [photo(1)] }));
@@ -134,14 +164,20 @@ describe('aviso de la primera foto', () => {
     expect(tip().hidden).toBe(true);
   });
 
-  it('un toque lo cierra antes', async () => {
+  it('el primer toque en cualquier sitio de la página lo cierra (p. ej. al deslizar el carrusel)', async () => {
     vi.useFakeTimers();
     await start();
     store.toggle(photo(1));
-    tip().click();
+    vi.advanceTimersByTime(20);
+    document.querySelector('main')!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(tip().classList.contains('is-visible')).toBe(false);
     vi.advanceTimersByTime(400);
     expect(tip().hidden).toBe(true);
+  });
+
+  it('no recoge los toques: el dedo lo atraviesa hasta la foto de debajo', () => {
+    const css = readFileSync(resolve(__dirname, '../../../src/styles/selection.css'), 'utf8');
+    expect(css).toMatch(/\.sel-bar-tip \{[^}]*pointer-events: none/);
   });
 
   it('sin localStorage no molesta: no sale', async () => {
