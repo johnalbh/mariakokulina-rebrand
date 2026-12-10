@@ -12,6 +12,7 @@ export const CHECKOUT_ERRORS = {
   unknownSession: 'Unknown session',
   required: 'Missing client fields',
   invalidEmail: 'Invalid email',
+  denied: 'Access denied',
 } as const;
 
 /** Idioma si la petición no trae uno válido. */

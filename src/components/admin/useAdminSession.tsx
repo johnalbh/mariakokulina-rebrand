@@ -1,6 +1,7 @@
 // Sesión del panel escondido (/admin, /admin/seo): token en sessionStorage, estado del servidor,
 // llamadas a /api/admin/* y avisos. Una sola contraseña para las dos pantallas.
 import { useEffect, useRef, useState } from 'react';
+import { protectRequests } from '../../lib/botid/client';
 
 /** Clave del token en sessionStorage. También la lee el modo edición (src/scripts/inline-edit/api.ts). */
 export const TOKEN_KEY = 'mk-admin-token';
@@ -44,6 +45,7 @@ export function useAdminSession() {
   }, [token]);
 
   const login = async (password: string) => {
+    protectRequests(); // BotID: firma la petición
     try {
       const { token: t } = await api<{ token: string }>('/api/admin/login', { method: 'POST', body: JSON.stringify({ password }) });
       sessionStorage.setItem(TOKEN_KEY, t);

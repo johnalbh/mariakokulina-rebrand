@@ -2,6 +2,7 @@
 import type { APIRoute } from 'astro';
 import { login, adminConfigured, isAdmin } from '../../../lib/albums/auth';
 import { backend, canWrite } from '../../../lib/albums/store';
+import { isBot } from '../../../lib/botid/check';
 import { json } from '../../../lib/http';
 
 export const prerender = false;
@@ -17,6 +18,7 @@ export const GET: APIRoute = async ({ request }) =>
   json({ configured: adminConfigured(), backend: backend(), canWrite: canWrite(), authed: isAdmin(request) });
 
 export const POST: APIRoute = async ({ request }) => {
+  if (await isBot()) return json({ error: 'Acceso denegado' }, 403); // BotID: ni se mira la contraseña
   const body: unknown = await request.json().catch(() => null);
   const password = body && typeof body === 'object' ? (body as { password?: unknown }).password : undefined;
   const token = login(password);

@@ -2,6 +2,7 @@
 // Todo error sale como ApiError (también los de red), con el mensaje listo para enseñar a Maria.
 import type { Conflict, TextChange, TextRef } from '../../lib/cms/edit';
 import type { ContentBackend } from '../../lib/cms/content-store';
+import { protectRequests } from '../../lib/botid/client';
 import { session } from './storage';
 
 const TOKEN_KEY = 'mk-admin-token';
@@ -51,6 +52,7 @@ async function call<X>(path: string, { method = 'GET', body }: { method?: 'GET' 
 }
 
 export async function login(password: string): Promise<void> {
+  protectRequests(); // BotID: firma la petición
   const { token: t } = await call<{ token: string }>('/api/admin/login', { method: 'POST', body: { password } });
   token.set(t);
 }

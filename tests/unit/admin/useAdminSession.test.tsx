@@ -3,6 +3,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+const botid = vi.hoisted(() => ({ protectRequests: vi.fn() }));
+vi.mock('../../../src/lib/botid/client', () => botid);
+
 import { AdminLogin, TOKEN_KEY, useAdminSession, type AdminStatus } from '../../../src/components/admin/useAdminSession';
 import { PASSWORD, TOKEN, adminServer, signIn } from './server';
 
@@ -40,6 +43,16 @@ describe('useAdminSession', () => {
     expect(ok).toBe(true);
     expect(sessionStorage.getItem(TOKEN_KEY)).toBe(TOKEN);
     await waitFor(() => expect(result.current.status?.authed).toBe(true));
+  });
+
+  it('login activa BotID antes de enviar la contraseña', async () => {
+    const server = adminServer();
+    const { result } = renderHook(() => useAdminSession());
+    await waitFor(() => expect(result.current.status).not.toBeNull());
+    await act(async () => { await result.current.login(PASSWORD); });
+    const post = server.fetch.mock.calls.findIndex((c) => (c[1] as RequestInit | undefined)?.method === 'POST');
+    expect(botid.protectRequests).toHaveBeenCalled();
+    expect(botid.protectRequests.mock.invocationCallOrder[0]).toBeLessThan(server.fetch.mock.invocationCallOrder[post]);
   });
 
   it('login incorrecto avisa con el mensaje del servidor y no guarda nada', async () => {

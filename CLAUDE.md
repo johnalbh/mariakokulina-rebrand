@@ -52,6 +52,8 @@ src/
                          Cal.com, notifications · booking UI copy: components/booking/copy.ts
   lib/selection/codec.ts visitor shortlist ↔ ?s= link (deflate-raw + base64url, limits, own-photo URL whitelist);
                          shared by the browser and the server
+  lib/botid/             Vercel BotID: routes.ts (the protected { path, method } list, shared), client.ts
+                         (protectRequests(), production only), check.ts (isBot(), fails open)
   lib/http.ts            json(), CDN cache headers, publicOrigin() (trusted origin only), scriptJson()
   layouts/Layout.astro   document shell: SeoHead, fonts, WhatsApp float, mobile CTA, site script
   components/layout/     Header (+ side menu), Footer, LangSwitch
@@ -107,6 +109,11 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   `admin` in dev; HMAC token 12 h), `/api/admin/albums`, `/api/admin/upload` (sharp → 1600/960/480 px). The browser
   first shrinks each photo to ≤2400 px JPEG (Vercel's 4.5 MB body limit), uploads 3 at a time with progress, accepts
   drag-and-drop and saves the album when done. Photo `alt` is generated per language by `photoAlt()`.
+- **BotID** (Vercel, Basic) — `POST /api/admin/login` and `POST /api/checkout` start with `if (await isBot())` →
+  403. The browser signs those requests: whoever calls them runs `protectRequests()` first (`useAdminSession`,
+  `inline-edit/api.ts`, `checkoutClient.ts`); it is a no-op outside the production build, and only edit mode/admin/
+  booking bundles include it. Add a new protected route to `lib/botid/routes.ts` **and** call `isBot()` in it.
+  Locally and in tests `checkBotId()` answers human (`tests/setup.ts` mocks `botid/server`).
 - **Booking** — `[lang]/reservar` (`BookingFlow`) and `WeddingFlow` on `/bodas` → `/api/checkout` (Stripe Checkout,
   mock mode without keys) → `/reservar/gracias` (noindex). Stripe webhook: `/api/webhooks/stripe`.
 - **Client JS** — Astro-bundled TypeScript modules in `src/scripts/` (no `is:inline` code except the root redirect).
