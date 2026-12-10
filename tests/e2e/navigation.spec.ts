@@ -49,6 +49,25 @@ test.describe('navegación', () => {
     await expect(page.locator('#navToggle')).toBeFocused();
   });
 
+  // En el navegador de Instagram (dos barras) el menú no cabe a lo alto: centrado, se salía por arriba y «Home»
+  // quedaba debajo de «Cerrar», sin poder bajar hasta él.
+  test('en una pantalla baja, el menú empieza bajo «Cerrar» y se recorre entero', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 560 });
+    await page.goto('/en/');
+    await page.locator('#navToggle').click();
+    const panel = page.locator('.menu-panel');
+    await expect(panel).toHaveCSS('transform', 'none');
+    const close = (await page.locator('#menuClose').boundingBox())!;
+    const home = page.locator('.menu-nav-primary').first();
+    expect((await home.boundingBox())!.y).toBeGreaterThanOrEqual(close.y + close.height);
+    // Lo último del menú se alcanza desplazando el panel
+    const last = page.locator('.lang-switch--menu');
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+    await panel.evaluate((el) => el.scrollTo(0, 0));
+    await expect(home).toBeInViewport();
+  });
+
   test('el menú lleva a la página de bodas', async ({ page }) => {
     await page.goto('/es/');
     await page.locator('#navToggle').click();

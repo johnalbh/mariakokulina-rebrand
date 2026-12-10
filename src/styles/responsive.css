@@ -15,7 +15,11 @@
   .brand-name { font-size: 1.05rem; letter-spacing: 0.22em; }
   .brand-tag { display: none; }
   .brand-mark { width: 16px; height: 16px; }
-  .menu-panel { width: 100%; grid-template-columns: 1fr; align-content: center; gap: 2.6rem; }
+  /* Una columna, centrada a lo alto con márgenes auto: si el menú no cabe (pantallas bajas, el navegador de
+     Instagram) empieza bajo «Cerrar» y se desplaza, en vez de salirse por arriba como con align-content: center. */
+  .menu-panel { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 2.6rem; }
+  .menu-nav { margin-top: auto; }
+  .menu-brandblock { margin-bottom: auto; }
 }
 @media (max-width: 640px) {
   .avail-form { grid-template-columns: 1fr; }
