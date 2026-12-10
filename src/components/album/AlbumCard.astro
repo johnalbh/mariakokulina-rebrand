@@ -24,6 +24,8 @@ const category = s.categories[tile.cat as keyof typeof s.categories];
   <span class="pf-item-photo">
     <img src={tile.thumb} srcset={photoSrcset(tile)} sizes="(max-width: 640px) 45vw, 380px" alt={tile.title} loading="lazy" decoding="async" width={tile.w} height={tile.h} />
     <span class="pf-badge"><Icon name="album" size={12} /><span data-slot="count">{s.album.album} · {tile.count}</span></span>
+    {/* «Nuevo»: publicado desde la primera visita y aún sin abrir (src/scripts/home.ts + seen-albums.ts) */}
+    {full && <span class="pf-new" data-slot="new" hidden>{s.portfolio.new}</span>}
     {full && <HeartMark variant="photo" />}
   </span>
   <span class="pf-item-cap">

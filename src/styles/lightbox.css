@@ -33,8 +33,45 @@
 .alb-lb-thumb:hover, .alb-lb-thumb.is-active { opacity: 1; }
 .alb-lb-thumb.is-active { box-shadow: inset 0 0 0 2px var(--accent); }
 .alb-lb-thumb.is-active .alb-num { background: var(--accent); color: #fff; }
+
+/* Visor vertical (móvil y pantallas táctiles, lightbox.ts): las fotos van una debajo de otra y se pasan
+   deslizando hacia arriba o hacia abajo, de una en una, como en Instagram. Sin flechas. */
+.alb-lb-reel {
+  position: absolute; inset: 0; z-index: 0; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none;
+}
+.alb-lb-reel::-webkit-scrollbar { display: none; }
+.alb-lb-slide { height: 100%; display: flex; align-items: center; justify-content: center; scroll-snap-align: start; scroll-snap-stop: always; }
+.alb-lb-slide img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.alb-lb.is-vertical .alb-lb-arrow { display: none; }
+/* Mientras las fotos se desplazan, la pista del centro no se queda flotando sobre el hueco entre dos */
+.alb-lb .alb-lb-stage.is-scrolling .alb-lb-center { opacity: 0; transition-duration: 0.12s; }
+/* «Desliza hacia arriba»: al abrir el visor vertical, hasta el primer deslizamiento (mientras, en el sitio del
+   título, que vuelve después) */
+.alb-lb-swipe {
+  position: absolute; left: 50%; bottom: 0.6rem; z-index: 3;
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem;
+  opacity: 0; transform: translateX(-50%); transition: opacity 0.4s var(--ease);
+}
+.alb-lb-swipe svg { width: 15px; height: 15px; flex: none; }
+.alb-lb-swipe.is-visible { opacity: 1; }
+.alb-lb-swipe.is-visible svg { animation: alb-lb-nudge 1.1s ease-in-out infinite; }
+@keyframes alb-lb-nudge { 50% { transform: translateY(-4px); } }
+
 @media (max-width: 760px) {
   .alb-lb-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; padding: 0.6rem 0.6rem 0.8rem; }
+  /* Visor vertical en el móvil, como una publicación de Instagram: arriba el título del álbum y la ✕, en medio
+     la foto (sin miniaturas) y debajo la fila «♡ Me gusta» con el nº de la foto (selection.css) */
+  .alb-lb.is-vertical .alb-lb-body { grid-template-rows: 1fr; padding: 0 0 0.2rem; }
+  .alb-lb.is-vertical .alb-lb-thumbs { display: none; }
+  .alb-lb.is-vertical .alb-lb-reel { top: 3.7rem; }
+  .alb-lb.is-vertical .alb-lb-caption {
+    top: 0; bottom: auto; left: 0; max-width: calc(100% - 3.6rem); height: 3.7rem; justify-content: center;
+    background: none; padding: 0 0 0 5vw;
+  }
+  .alb-lb.is-vertical .alb-lb-caption > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .alb-lb.is-vertical .alb-lb-close { top: 0.55rem; right: 0.45rem; width: 44px; height: 44px; background: none; border: 0; font-size: 1.15rem; }
+  .alb-lb.is-vertical .alb-lb-counter { display: none; }
   .alb-lb-thumbs { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 0 0 4px; }
   .alb-lb-caption { max-width: 70%; }
   .alb-lb-thumb { width: 64px; flex: 0 0 64px; }
@@ -46,6 +83,8 @@
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; pointer-events: none;
 }
 .album-photo, .alb-lb-stage, .hero-frame, .pf-item-photo, .alb-lb-thumb { -webkit-touch-callout: none; }
-/* Capa transparente encima de la foto grande del visor: el clic derecho cae aquí, no en la imagen */
+/* Capa transparente encima de la foto grande del visor: el clic derecho cae aquí, no en la imagen.
+   En el visor vertical no (taparía el deslizamiento): sus imágenes ya no reciben el dedo (pointer-events). */
 .alb-lb-stage::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.alb-lb.is-vertical .alb-lb-stage::after { content: none; }
 .alb-lb-arrow, .alb-lb-counter, .alb-lb-caption { z-index: 2; }

@@ -114,6 +114,25 @@ html.has-sel-bar .alb-lb { top: var(--sel-bar-h); }
   }
   .album-cell.is-saved:hover::after { opacity: 0; }
 }
+/* Vista de fotos grandes del móvil (album.css): el ♡ va debajo de la foto, con su texto, como en Instagram */
+@media (max-width: 640px) {
+  .album:not(.is-grid) .album-heart {
+    position: static; display: inline-flex; align-items: center; gap: 0.55rem; width: auto; height: 46px; padding: 0 5vw;
+    background: none; border-radius: 0; color: var(--ink); opacity: 1; transform: none;
+  }
+  .album:not(.is-grid) .album-heart svg { width: 26px; height: 26px; filter: none; }
+  .album:not(.is-grid) .album-heart .sel-tip { display: none; }
+  .album:not(.is-grid) .album-heart-label {
+    display: inline; font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .album:not(.is-grid) .album-cell.is-saved::after { content: none; }
+}
+/* Corazón que late sobre la foto al guardarla con un doble toque (album.ts) */
+.album-burst {
+  position: absolute; left: 50%; top: 50%; z-index: 4; width: clamp(72px, 28%, 130px); aspect-ratio: 1;
+  pointer-events: none; animation: sel-burst 0.9s var(--ease) both;
+}
+.album-burst svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.35)); }
 
 /* ── 3. Visor ──
    Pista en el centro de la foto (al pasar el ratón; en táctil, unos segundos al abrir) y corazón grande al
@@ -178,12 +197,21 @@ html.has-sel-bar .alb-lb { top: var(--sel-bar-h); }
   content: ''; position: absolute; top: 4px; right: 4px; width: 15px; height: 15px; pointer-events: none;
   background: center / contain no-repeat var(--flag-heart);
 }
+.alb-lb-count { display: none; }
 @media (max-width: 760px) {
   .alb-lb-like-bar { padding: 0 0.6rem 0.7rem; }
   .alb-lb-like { height: 46px; padding: 0 1.2rem; }
   .alb-lb-like-long { display: none; }
   .alb-lb-like-short { display: inline; }
   .alb-lb-note { flex-basis: 100%; }
+  /* Visor vertical: fila de acciones como en Instagram (y como bajo cada foto del álbum): ♡ con su texto a la
+     izquierda, sin recuadro, y el nº de la foto a la derecha */
+  .alb-lb.is-vertical .alb-lb-like-bar { justify-content: space-between; gap: 0.2rem 1rem; padding: 0 5vw 0.6rem; }
+  .alb-lb.is-vertical .alb-lb-like { height: 48px; padding: 0; gap: 0.6rem; border: 0; background: none; font-size: 0.7rem; letter-spacing: 0.14em; }
+  .alb-lb.is-vertical .alb-lb-like svg { width: 27px; height: 27px; }
+  .alb-lb.is-vertical .alb-lb-like[aria-pressed='true'] { background: none; color: var(--ink); }
+  .alb-lb.is-vertical .alb-lb-count { display: block; order: 1; font-family: var(--serif); font-size: 0.95rem; letter-spacing: 0.06em; color: var(--gray); }
+  .alb-lb.is-vertical .alb-lb-note, .alb-lb.is-vertical .alb-lb-full { order: 2; }
 }
 
 /* ── 4. Página /seleccion/ ── */

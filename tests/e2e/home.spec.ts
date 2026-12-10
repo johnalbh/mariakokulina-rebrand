@@ -21,18 +21,21 @@ test.describe('portada', () => {
     await expect(page.locator('.pf-tab[data-cat="all"]')).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('«Cargar más» descubre más álbumes hasta acabarlos', async ({ page }) => {
+  test('al bajar se descubren más álbumes solos, y «Cargar más» llega hasta el final', async ({ page }) => {
     const more = page.locator('#pfMore');
     const total = await page.locator('#pfGrid .pf-item').count();
-    let shown = await visibleTiles(page).count();
-    expect(shown).toBeGreaterThan(0);
-    while (await more.isVisible()) {
-      await more.click();
-      const now = await visibleTiles(page).count();
-      expect(now).toBeGreaterThan(shown);
-      shown = now;
-    }
-    expect(shown).toBe(total);
+    const first = await visibleTiles(page).count();
+    expect(first).toBeGreaterThan(0);
+    test.skip(first === total, 'hacen falta más álbumes de los que caben en una fila');
+    // Al acercarse al botón, la fila siguiente aparece sin pulsar nada
+    await more.scrollIntoViewIfNeeded();
+    await expect.poll(() => visibleTiles(page).count()).toBeGreaterThan(first);
+    // El resto, con el botón (clic por script: mientras, el observador puede descubrir filas y moverlo)
+    await expect.poll(async () => {
+      await more.evaluate((b) => (b as HTMLElement).click());
+      return visibleTiles(page).count();
+    }).toBe(total);
+    await expect(more).toBeHidden();
   });
 
   test('un álbum del portafolio abre su página', async ({ page }) => {

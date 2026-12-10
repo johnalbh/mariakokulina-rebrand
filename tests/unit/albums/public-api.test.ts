@@ -7,6 +7,7 @@ vi.mock('../../../src/lib/albums/store', () => store);
 
 import { GET as list } from '../../../src/pages/api/albums';
 import { GET as one } from '../../../src/pages/api/albums/[slug]';
+import { albumSnippet } from '../../../src/lib/seo/album';
 
 const ctx = (url: string, params: Record<string, string> = {}) => ({ url: new URL(url), params, request: new Request(url) }) as never;
 
@@ -47,7 +48,19 @@ describe('GET /api/albums/[slug]', () => {
     const body = await res.json();
     expect(store.getAlbum).toHaveBeenCalledWith('boda-en-marbella');
     expect(body).toMatchObject({ slug: 'boda-en-marbella', title: 'Boda en Marbella', category: 'wedding', location: 'Marbella', date: 'Junio 2026' });
-    expect(body.photos[0]).toEqual({ src: '/photos/albums/boda/p1.jpg', thumb: '/photos/albums/boda/p1-thumb.jpg', w: 1600, h: 1067, alt: 'Boda en Marbella, Marbella (1/3)' });
+    expect(body.photos[0]).toEqual({
+      src: '/photos/albums/boda/p1.jpg', thumb: '/photos/albums/boda/p1-thumb.jpg', mid: '/photos/albums/boda/p1-mid.jpg',
+      w: 1600, h: 1067, alt: 'Boda en Marbella, Marbella (1/3)',
+    });
+    // el título de la pestaña mientras se mira (la página de álbum lo pone al cargarlo debajo de otro)
+    expect(body.pageTitle).toBe(albumSnippet(translated, 'es').title);
+    expect(body.pageTitle).toContain('Boda en Marbella');
+  });
+
+  it('una foto sin versión mediana sale sin «mid»', async () => {
+    store.getAlbum.mockResolvedValue(album({ photos: [photo('a', '/photos/albums/boda', { mid: undefined })] }));
+    const { photos } = await (await one(ctx('http://x/api/albums/x', { slug: 'x' }))).json();
+    expect(photos[0]).not.toHaveProperty('mid');
   });
 
   it.each([

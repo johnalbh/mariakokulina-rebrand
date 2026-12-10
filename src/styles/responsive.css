@@ -26,3 +26,10 @@
   .pf-tab { padding: 0.75rem 1.2rem; }
   .footer-bottom { justify-content: center; text-align: center; }
 }
+/* Móviles de 320–360 px: la marca más apretada para que quepa junto a «Menú» (si no, la página se ensancha y
+   el navegador la muestra desplazada) */
+@media (max-width: 360px) {
+  .header-top { gap: 0.5rem; }
+  .brand { gap: 0.45rem; }
+  .brand-name { font-size: 0.95rem; letter-spacing: 0.14em; }
+}

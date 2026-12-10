@@ -205,13 +205,7 @@
 .pf-item:hover .pf-item-link { color: var(--accent); border-color: var(--accent); }
 .pf-item-cap { display: block; text-align: center; }
 
-/* Números de miniatura (con estilo): pequeño rótulo serif sobre la esquina */
-.alb-num {
-  position: absolute; top: 0.35rem; left: 0.35rem; z-index: 2;
-  font-family: var(--serif); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.06em; line-height: 1;
-  color: var(--ink); background: rgba(255,255,255,0.88); padding: 0.28rem 0.4rem 0.22rem;
-  pointer-events: none;
-}
+/* (El número de las miniaturas, .alb-num, está en album.css: lo usan también la web pública y el visor.) */
 
 /* ── /admin/seo ── */
 .seo-summary { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; flex-wrap: wrap; padding: 1.1rem 1.3rem; border: 1px solid var(--line); margin-bottom: 1.2rem; }

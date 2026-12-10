@@ -1,0 +1,45 @@
+---
+// Una foto de la rejilla de un álbum: el botón que la abre en el visor y su ♡ de la preselección; en la vista de
+// fotos grandes del móvil, el ♡ y el número de la foto van en una fila debajo (album.css, selection.css).
+// La página de álbum lo pinta por cada foto y una vez más dentro de <template id="albumChapterTpl">: el molde
+// con el que src/scripts/album.ts añade debajo los álbumes siguientes (ver fillCell en ese archivo).
+import Icon from '../ui/Icon.astro';
+import ZoomHint from '../ui/ZoomHint.astro';
+import { HEART_PATH } from '../ui/heart';
+import { strings } from '../../i18n/strings';
+import { photoSrcset } from '../../lib/albums/types';
+import type { Lang } from '../../i18n';
+
+export interface CellPhoto { src: string; thumb: string; mid?: string; w: number; h: number; alt: string }
+interface Props {
+  photo: CellPhoto;
+  /** Posición en el álbum (desde 0) y nº de fotos: «07 / 42». */
+  index: number;
+  total: number;
+  lang: Lang;
+  /** El mismo `sizes` que el preload de la primera foto (si no, el navegador la descarga dos veces). */
+  sizes: string;
+  /** Foto elegida como portada del álbum (lleva su distintivo). */
+  cover?: boolean;
+  loading?: 'eager' | 'lazy';
+  /** La primera foto de la página (LCP). */
+  priority?: boolean;
+}
+const { photo: p, index: i, total, lang, sizes, cover = false, loading = 'lazy', priority = false } = Astro.props;
+const s = strings(lang);
+---
+<div class="album-cell">
+  <button type="button" class="album-photo" data-i={i} style={`--r:${(p.w / p.h).toFixed(4)}`} aria-label={`${i + 1} / ${total}`}>
+    <img src={p.mid ?? p.src} srcset={photoSrcset(p)} sizes={sizes} alt={p.alt} loading={loading} fetchpriority={priority ? 'high' : undefined} decoding="async" width={p.w} height={p.h} />
+    <span class="alb-num">{String(i + 1).padStart(2, '0')}</span>
+    <ZoomHint label={s.portfolio.enlargePhoto} />
+    {cover && <span class="album-cover-badge"><Icon name="cover" size={12} />{s.album.cover}</span>}
+  </button>
+  {/* ♡ de la preselección, sin abrir el visor (src/scripts/album.ts) */}
+  <button type="button" class="album-heart" data-i={i} aria-pressed="false" aria-label={`${s.selection.like} (${i + 1})`}>
+    <span class="sel-tip photo-label" aria-hidden="true" data-off={s.selection.like} data-on={s.selection.liked}>{s.selection.like}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-fill" fill="url(#uaFlag)" d={HEART_PATH} /><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d={HEART_PATH} /></svg>
+    <span class="album-heart-label" aria-hidden="true" data-off={s.selection.likeCtaShort} data-on={s.selection.likedCtaShort}>{s.selection.likeCtaShort}</span>
+  </button>
+  <span class="album-cell-count" aria-hidden="true">{`${i + 1} / ${total}`}</span>
+</div>

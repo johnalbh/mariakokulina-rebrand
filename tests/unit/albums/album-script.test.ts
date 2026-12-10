@@ -139,3 +139,286 @@ describe('album.ts: ♡ de la rejilla', () => {
     expect(localStorage.getItem('mk-selection')).toBeNull();
   });
 });
+
+// ── Instagram en el móvil: doble toque, vista elegida, scroll infinito ──
+
+/** IntersectionObserver simulado: guarda los observadores para disparar entradas a mano. */
+class FakeObserver {
+  static all: FakeObserver[] = [];
+  observed: Element[] = [];
+  constructor(public callback: IntersectionObserverCallback, public options?: IntersectionObserverInit) { FakeObserver.all.push(this); }
+  observe(el: Element) { this.observed.push(el); }
+  unobserve(el: Element) { this.observed = this.observed.filter((x) => x !== el); }
+  disconnect() { this.observed = []; }
+  fire(el: Element, isIntersecting = true) {
+    this.callback([{ target: el, isIntersecting } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+  }
+}
+/** El observador del final de lo cargado (pide el siguiente álbum) y el del álbum a la vista. */
+const feedObserver = () => FakeObserver.all.find((o) => o.options?.rootMargin === '0px 0px 1600px 0px')!;
+const currentObserver = () => FakeObserver.all.find((o) => o.options?.rootMargin === '-40% 0px -59% 0px')!;
+const end = () => document.getElementById('albumFeedEnd')!;
+const chapterSlugs = () => [...document.querySelectorAll<HTMLElement>('.album-chapter')].map((c) => c.dataset.slug);
+
+const apiAlbum = (slug: string, title: string, n = 2) => ({
+  slug, title, pageTitle: `${title} | Maria Kokulina`, category: 'family', location: 'Nerja', date: 'Mayo 2026',
+  photos: Array.from({ length: n }, (_, i) => ({
+    src: `/photos/albums/${slug}/${i + 1}.jpg`, thumb: `/photos/albums/${slug}/${i + 1}-thumb.jpg`, mid: `/photos/albums/${slug}/${i + 1}-mid.jpg`,
+    w: 1000, h: 1500, alt: `${title} (${i + 1}/${n})`,
+  })),
+});
+const ok = (body: unknown) => ({ ok: true, json: async () => body }) as Response;
+const notFound = { ok: false, json: async () => ({}) } as Response;
+
+let FEED_PAGE = '';
+beforeAll(async () => {
+  // boda (la de la URL) y, por orden, playa, retirado (ya no publicado al pedirlo) y familia
+  albumsStore.publishedAlbums.mockResolvedValue([boda, ...['playa', 'retirado', 'familia'].map((slug, n) => album({ id: `x${n}`, slug, title: slug }))]);
+  const container = await AstroContainer.create();
+  const res = await container.renderToResponse(AlbumPage, {
+    params: { lang: 'es', slug: 'boda' }, request: new Request('https://mariakokulina.com/es/portafolio/boda'),
+  });
+  FEED_PAGE = stripDevAttrs(bodyOf(await res.text())).replace(/<script(?![^>]*type="application\/(?:ld\+)?json")[\s\S]*?<\/script>/g, '');
+});
+
+const fetchMock = vi.fn();
+/** La página con varios álbumes publicados, en /es/portafolio/boda. */
+async function loadFeed() {
+  window.history.replaceState({}, '', '/es/portafolio/boda');
+  document.title = 'Boda en Ronda | Maria Kokulina';
+  document.body.innerHTML = FEED_PAGE;
+  vi.resetModules();
+  store = await import('../../../src/scripts/selection/store');
+  await import('../../../src/scripts/album');
+}
+const touchScreen = (on: boolean) =>
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: on && q === '(hover: none)', media: q }) as MediaQueryList);
+
+describe('album.ts: con el dedo, como en Instagram', () => {
+  beforeEach(() => touchScreen(true));
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  const photoBtn = (i: number) => document.querySelector<HTMLElement>(`#albumGallery .album-photo[data-i="${i}"]`)!;
+
+  it('un toque abre el visor, tras esperar un instante por si llega el segundo', async () => {
+    vi.useFakeTimers();
+    await load();
+    photoBtn(0).click();
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(280);
+    expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
+    expect(lightbox.openLightbox.mock.calls[0][1]).toBe(0);
+    expect(store.count()).toBe(0);
+  });
+
+  it('dos toques guardan la foto con un corazón que late sobre ella, sin abrir el visor', async () => {
+    vi.useFakeTimers();
+    await load();
+    photoBtn(1).click();
+    vi.advanceTimersByTime(150);
+    photoBtn(1).click();
+    expect(store.getSelection().items).toEqual([{ src: src('p2'), thumb: '/photos/albums/boda/p2-thumb.jpg', title: 'Boda en Ronda' }]);
+    expect(heart(1).getAttribute('aria-pressed')).toBe('true');
+    expect(photoBtn(1).querySelector('.album-burst svg')).not.toBeNull();
+    vi.advanceTimersByTime(1000);
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+    expect(photoBtn(1).querySelector('.album-burst')).toBeNull();
+  });
+
+  it('el doble toque en una foto guardada no la quita (eso se hace con el ♡)', async () => {
+    vi.useFakeTimers();
+    await load();
+    heart(0).click();
+    photoBtn(0).click();
+    photoBtn(0).click();
+    expect(store.isSelected(src('p1'))).toBe(true);
+    expect(photoBtn(0).querySelector('.album-burst')).not.toBeNull();
+  });
+
+  it('un toque en una foto y otro en otra no es un doble toque: se abre la segunda', async () => {
+    vi.useFakeTimers();
+    await load();
+    photoBtn(0).click();
+    photoBtn(2).click();
+    vi.advanceTimersByTime(280);
+    expect(store.count()).toBe(0);
+    expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
+    expect(lightbox.openLightbox.mock.calls[0][1]).toBe(2);
+  });
+
+  it('debajo de cada foto, «♡ Me gusta» y su número (n / total)', async () => {
+    await load();
+    const cell = photoBtn(1).closest('.album-cell')!;
+    expect(cell.querySelector('.album-cell-count')!.textContent).toBe('2 / 3');
+    expect(cell.querySelector('.album-heart-label')!.textContent).toBe(s.likeCtaShort);
+    heart(1).click();
+    expect(cell.querySelector('.album-heart-label')!.textContent).toBe(s.likedCtaShort);
+  });
+});
+
+describe('album.ts: vista en el móvil (fotos grandes o cuadrícula)', () => {
+  const view = (v: string) => document.querySelector<HTMLButtonElement>(`.album-view[data-view="${v}"]`)!;
+
+  it('de entrada, fotos grandes; elegir cuadrícula la aplica y se recuerda en la siguiente visita', async () => {
+    await load();
+    expect(document.getElementById('albumFeed')!.classList.contains('is-grid')).toBe(false);
+    view('grid').click();
+    expect(document.getElementById('albumFeed')!.classList.contains('is-grid')).toBe(true);
+    expect(view('grid').getAttribute('aria-pressed')).toBe('true');
+    expect(view('feed').getAttribute('aria-pressed')).toBe('false');
+    expect(localStorage.getItem('mk-album-view')).toBe('grid');
+    await load();
+    expect(document.getElementById('albumFeed')!.classList.contains('is-grid')).toBe(true);
+    view('feed').click();
+    expect(document.getElementById('albumFeed')!.classList.contains('is-grid')).toBe(false);
+    expect(localStorage.getItem('mk-album-view')).toBe('feed');
+  });
+});
+
+describe('album.ts: al bajar, el siguiente álbum (scroll infinito)', () => {
+  beforeEach(() => {
+    FakeObserver.all = [];
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    fetchMock.mockReset();
+    vi.stubGlobal('fetch', fetchMock);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('al acercarse al final pinta debajo el siguiente álbum, con sus fotos, y oculta «Sigue mirando»', async () => {
+    fetchMock.mockResolvedValue(ok(apiAlbum('playa', 'Playa en Nerja')));
+    await loadFeed();
+    expect(feedObserver().observed).toEqual([end()]);
+    feedObserver().fire(end());
+    await vi.waitFor(() => expect(chapterSlugs()).toEqual(['boda', 'playa']));
+    expect(fetchMock).toHaveBeenCalledWith('/api/albums/playa?lang=es');
+    const section = document.querySelector<HTMLElement>('.album-chapter[data-slug="playa"]')!;
+    expect(section.nextElementSibling).toBe(end());
+    expect(section.querySelector('h2')!.textContent).toBe('Playa en Nerja');
+    expect(section.querySelector('[data-slot="meta"]')!.textContent).toBe('Álbum · Familia · Nerja · Mayo 2026 · 2 fotos');
+    const cells = section.querySelectorAll('.album-cell');
+    expect(cells).toHaveLength(2);
+    const img = cells[1].querySelector('img')!;
+    expect(img.getAttribute('src')).toBe('/photos/albums/playa/2-mid.jpg');
+    expect(img.getAttribute('srcset')).toContain('/photos/albums/playa/2-thumb.jpg');
+    expect(img.alt).toBe('Playa en Nerja (2/2)');
+    expect(img.getAttribute('loading')).toBe('lazy');
+    const btn = cells[1].querySelector<HTMLElement>('.album-photo')!;
+    expect(btn.dataset.i).toBe('1');
+    expect(btn.style.getPropertyValue('--r')).toBe('0.6667');
+    expect(btn.getAttribute('aria-label')).toBe('2 / 2');
+    expect(cells[1].querySelector('.alb-num')!.textContent).toBe('02');
+    expect(cells[1].querySelector('.album-cell-count')!.textContent).toBe('2 / 2');
+    expect(cells[1].querySelector('.album-heart')!.getAttribute('aria-label')).toBe(`${s.like} (2)`);
+    expect(document.querySelector('.album-more')!.hasAttribute('hidden')).toBe(true);
+    expect(end().classList.contains('is-loading')).toBe(false);
+  });
+
+  it('sus fotos abren el visor con ese álbum, y su ♡ las guarda con su título', async () => {
+    fetchMock.mockResolvedValue(ok(apiAlbum('playa', 'Playa en Nerja')));
+    await loadFeed();
+    feedObserver().fire(end());
+    await vi.waitFor(() => expect(chapterSlugs()).toHaveLength(2));
+    const section = document.querySelector('.album-chapter[data-slug="playa"]')!;
+    section.querySelector<HTMLElement>('.album-photo[data-i="1"]')!.click();
+    const [data, index] = lightbox.openLightbox.mock.calls[0];
+    expect(index).toBe(1);
+    expect(data).toEqual({
+      title: 'Playa en Nerja',
+      meta: 'Familia · Nerja · Mayo 2026',
+      photos: [1, 2].map((n) => ({ src: `/photos/albums/playa/${n}.jpg`, thumb: `/photos/albums/playa/${n}-thumb.jpg`, alt: `Playa en Nerja (${n}/2)` })),
+    });
+    section.querySelector<HTMLElement>('.album-heart[data-i="0"]')!.click();
+    expect(store.getSelection().items).toEqual([{ src: '/photos/albums/playa/1.jpg', thumb: '/photos/albums/playa/1-thumb.jpg', title: 'Playa en Nerja' }]);
+    expect(section.querySelector('.album-heart[data-i="0"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(heart(0).getAttribute('aria-pressed')).toBe('false'); // la misma posición del primer álbum, no
+  });
+
+  it('mientras lo pide, «Cargando el siguiente álbum…»', async () => {
+    let resolve!: (r: Response) => void;
+    fetchMock.mockReturnValue(new Promise<Response>((r) => { resolve = r; }));
+    await loadFeed();
+    feedObserver().fire(end());
+    expect(end().classList.contains('is-loading')).toBe(true);
+    expect(end().querySelector('[data-status]')!.textContent).toBe('Cargando el siguiente álbum…');
+    feedObserver().fire(end()); // ya está cargando: no lo pide dos veces
+    resolve(ok(apiAlbum('playa', 'Playa')));
+    await vi.waitFor(() => expect(end().classList.contains('is-loading')).toBe(false));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(end().querySelector('[data-status]')!.textContent).toBe('');
+  });
+
+  it('salta un álbum que ya no está publicado y, cargados todos, dice que los ha visto todos', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.includes('/playa') ? ok(apiAlbum('playa', 'Playa')) : url.includes('/familia') ? ok(apiAlbum('familia', 'Familia', 1)) : notFound);
+    await loadFeed();
+    feedObserver().fire(end());
+    await vi.waitFor(() => expect(chapterSlugs()).toEqual(['boda', 'playa']));
+    feedObserver().fire(end());
+    await vi.waitFor(() => expect(chapterSlugs()).toEqual(['boda', 'playa', 'familia']));
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(['/api/albums/playa?lang=es', '/api/albums/retirado?lang=es', '/api/albums/familia?lang=es']);
+    expect(end().classList.contains('is-done')).toBe(true);
+    expect(end().querySelector('[data-status]')!.textContent).toBe('Has visto todos los álbumes');
+    expect(feedObserver().observed).toEqual([]);
+  });
+
+  it('un álbum corto: si el final sigue cerca, se vuelve a mirar (el observador no avisaría solo)', async () => {
+    fetchMock.mockResolvedValue(ok(apiAlbum('playa', 'Playa', 1)));
+    await loadFeed();
+    const io = feedObserver();
+    const observe = vi.spyOn(io, 'observe');
+    io.fire(end());
+    await vi.waitFor(() => expect(chapterSlugs()).toHaveLength(2));
+    expect(observe).toHaveBeenCalledWith(end());
+  });
+
+  it('sin red no pierde el álbum: lo pide otra vez al volver a acercarse', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(ok(apiAlbum('playa', 'Playa')));
+    await loadFeed();
+    feedObserver().fire(end());
+    await vi.waitFor(() => expect(end().classList.contains('is-loading')).toBe(false));
+    expect(chapterSlugs()).toEqual(['boda']);
+    expect(document.querySelector('.album-more')!.hasAttribute('hidden')).toBe(false);
+    feedObserver().fire(end());
+    await vi.waitFor(() => expect(chapterSlugs()).toEqual(['boda', 'playa']));
+  });
+
+  it('el álbum a la vista cambia la URL, el título de la pestaña y el selector de idioma; se cuenta una vez', async () => {
+    const va = vi.fn();
+    (window as { va?: unknown }).va = va;
+    fetchMock.mockResolvedValue(ok(apiAlbum('playa', 'Playa en Nerja')));
+    await loadFeed();
+    const langLinks = () => [...document.querySelectorAll<HTMLAnchorElement>('a.lang-btn[hreflang]')].map((a) => a.getAttribute('href'));
+    expect(langLinks()).toContain('/en/portafolio/boda');
+    feedObserver().fire(end());
+    await vi.waitFor(() => expect(chapterSlugs()).toHaveLength(2));
+    const [first, second] = document.querySelectorAll('.album-chapter');
+    currentObserver().fire(second);
+    expect(location.pathname).toBe('/es/portafolio/playa');
+    expect(document.title).toBe('Playa en Nerja | Maria Kokulina');
+    expect(langLinks()).toContain('/en/portafolio/playa');
+    expect(langLinks()).not.toContain('/en/portafolio/boda');
+    expect(va).toHaveBeenCalledWith('event', { name: 'album_next', data: { slug: 'playa' } });
+    currentObserver().fire(first);
+    expect(location.pathname).toBe('/es/portafolio/boda');
+    expect(document.title).toBe('Boda en Ronda | Maria Kokulina');
+    currentObserver().fire(second);
+    expect(va.mock.calls.filter((c) => c[1].name === 'album_next')).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem('mk-albums-seen')!)).toContain('playa');
+  });
+
+  it('la primera visita apunta todos los publicados como conocidos (la home no los marca «Nuevo»)', async () => {
+    await loadFeed();
+    expect(JSON.parse(localStorage.getItem('mk-albums-seen')!).sort()).toEqual(['boda', 'familia', 'playa', 'retirado']);
+  });
+
+  it('sin el molde, o sin IntersectionObserver, la página se queda como está (sin fallar)', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    await expect(loadFeed()).resolves.toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    FakeObserver.all = [];
+    FEED_PAGE = FEED_PAGE.replace('id="albumChapterTpl"', 'id="sinMolde"');
+    await loadFeed();
+    expect(feedObserver()).toBeUndefined();
+    FEED_PAGE = FEED_PAGE.replace('id="sinMolde"', 'id="albumChapterTpl"');
+  });
+});

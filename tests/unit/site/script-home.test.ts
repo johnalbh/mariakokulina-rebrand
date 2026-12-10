@@ -158,6 +158,115 @@ describe('portafolio', () => {
   });
 });
 
+/** IntersectionObserver simulado: guarda los observadores para disparar entradas a mano. */
+class FakeObserver {
+  static all: FakeObserver[] = [];
+  observed: Element[] = [];
+  constructor(public callback: IntersectionObserverCallback, public options?: IntersectionObserverInit) { FakeObserver.all.push(this); }
+  observe(el: Element) { this.observed.push(el); }
+  unobserve(el: Element) { this.observed = this.observed.filter((x) => x !== el); }
+  disconnect() { this.observed = []; }
+  fire(el: Element, isIntersecting = true) {
+    this.callback([{ target: el, isIntersecting } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+  }
+}
+
+describe('portafolio: al bajar, como un scroll infinito', () => {
+  // Nueve álbumes en una columna (móvil): de dos en dos
+  const NINE = Array.from({ length: 9 }, (_, n) => album({ id: `n${n}`, slug: `album-${n}`, title: `Álbum ${n}`, category: n % 2 ? 'family' : 'wedding' }));
+  const nineApi = () => NINE.map((a) => apiAlbum(a.slug, a.title, a.category, a.photos.length, a.location));
+  const io = () => FakeObserver.all.find((o) => o.observed.includes(more()))!;
+  beforeEach(() => {
+    FakeObserver.all = [];
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({ gridTemplateColumns: '150px' } as CSSStyleDeclaration);
+    mockApi(nineApi());
+  });
+
+  it('al acercarse a «Cargar más» aparece la fila siguiente sola, con un fundido, hasta tres veces', async () => {
+    await loadHome('es', NINE);
+    expect(io().options).toMatchObject({ rootMargin: '0px 0px 320px 0px' });
+    expect(visible()).toHaveLength(2);
+    io().fire(more());
+    expect(visible()).toHaveLength(4);
+    expect(tiles().filter((t) => t.classList.contains('pf-in')).map((t) => t.dataset.slug)).toEqual(['album-2', 'album-3']);
+    io().fire(more());
+    io().fire(more());
+    expect(visible()).toHaveLength(8);
+    io().fire(more()); // la cuarta, no: queda «Cargar más» para poder llegar al resto de la home
+    expect(visible()).toHaveLength(8);
+    expect(more().hidden).toBe(false);
+    more().click();
+    expect(visible()).toHaveLength(9);
+    expect(more().hidden).toBe(true);
+  });
+
+  it('si el botón sigue cerca, se vuelve a mirar (el observador no avisaría solo)', async () => {
+    await loadHome('es', NINE);
+    const observe = vi.spyOn(io(), 'observe');
+    io().fire(more());
+    expect(observe).toHaveBeenCalledWith(more());
+  });
+
+  it('salir de la vista no carga nada; con «Cargar más» oculto, tampoco', async () => {
+    await loadHome('es', NINE);
+    io().fire(more(), false);
+    expect(visible()).toHaveLength(2);
+    tab('family').click();
+    more().click();
+    expect(more().hidden).toBe(true);
+    const before = visible();
+    io().fire(more());
+    expect(visible()).toEqual(before);
+  });
+
+  it('cambiar de pestaña vuelve a empezar: una fila y otras tres automáticas', async () => {
+    await loadHome('es', NINE);
+    io().fire(more());
+    io().fire(more());
+    io().fire(more());
+    tab('wedding').click();
+    expect(visible()).toEqual(['album-0', 'album-2']);
+    expect(tiles().some((t) => t.classList.contains('pf-in'))).toBe(false);
+    io().fire(more());
+    expect(visible()).toEqual(['album-0', 'album-2', 'album-4', 'album-6']);
+  });
+
+  it('sin IntersectionObserver, «Cargar más» sigue funcionando', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    await loadHome('es', NINE);
+    more().click();
+    expect(visible()).toHaveLength(4);
+  });
+});
+
+describe('portafolio: «Nuevo» en lo publicado desde la última visita', () => {
+  const badges = () => tiles().filter((t) => !t.querySelector<HTMLElement>('[data-slot="new"]')!.hidden).map((t) => t.dataset.slug);
+  const seen = () => JSON.parse(localStorage.getItem('mk-albums-seen') ?? 'null');
+
+  it('la primera visita no marca nada y apunta todos como conocidos', async () => {
+    await loadHome('es');
+    await vi.waitFor(() => expect(seen()).toEqual(['boda-ronda', 'familia-nerja', 'boda-cadiz']));
+    expect(badges()).toEqual([]);
+    expect(tiles()[0].querySelector('[data-slot="new"]')!.textContent).toBe(strings('es').portfolio.new);
+  });
+
+  it('al volver, marca los que no conocía (también los que llegan de /api/albums)', async () => {
+    localStorage.setItem('mk-albums-seen', JSON.stringify(['boda-ronda']));
+    mockApi([apiAlbum('recien', 'Recién publicado', 'couple', 4), ...fromCompiled()]);
+    await loadHome('es');
+    await vi.waitFor(() => expect(badges()).toEqual(['recien', 'familia-nerja', 'boda-cadiz']));
+    expect(seen()).toEqual(['boda-ronda']); // siguen siendo nuevos hasta abrirlos
+  });
+
+  it('sin red, los marca sobre la rejilla compilada', async () => {
+    localStorage.setItem('mk-albums-seen', JSON.stringify(['boda-ronda', 'boda-cadiz']));
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+    await loadHome('es');
+    await vi.waitFor(() => expect(badges()).toEqual(['familia-nerja']));
+  });
+});
+
 describe('tira de la portada', () => {
   it('cada fotograma abre el visor en su posición con las fotos grandes', async () => {
     await loadHome('en');

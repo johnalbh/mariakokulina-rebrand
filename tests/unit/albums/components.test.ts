@@ -89,7 +89,11 @@ describe('página de álbum /[lang]/portafolio/[slug]', () => {
     expect(html).toContain('<h1>Wedding</h1>');
     expect(html).toContain('alt="Wedding, Marbella (1/2)"');
     expect(html).toContain('style="--r:0.6667"');
-    expect(html.match(/class="album-photo"/g)).toHaveLength(2);
+    // las dos fotos del álbum (la tercera «album-photo» es la del molde de los álbumes que se cargan debajo)
+    const gallery = html.slice(html.indexOf('id="albumGallery"'), html.indexOf('id="albumFeedEnd"'));
+    expect(gallery.match(/class="album-photo"/g)).toHaveLength(2);
+    expect(gallery.match(/class="album-heart"/g)).toHaveLength(2);
+    expect(gallery).toContain('<span class="album-cell-count" aria-hidden="true">2 / 2</span>');
     expect(html.match(/album-cover-badge/g)).toHaveLength(1);
     expect(html.indexOf('album-cover-badge')).toBeGreaterThan(html.indexOf('data-i="1"'));
     const data = JSON.parse(html.match(/<script type="application\/json" id="albumLightboxData">(.*?)<\/script>/s)![1]);
@@ -101,6 +105,27 @@ describe('página de álbum /[lang]/portafolio/[slug]', () => {
         { src: '/x/p2.jpg', thumb: '/x/p2-thumb.jpg', alt: 'Wedding, Marbella (2/2)' },
       ],
     });
+  });
+
+  it('«Sigue bajando»: los demás álbumes en su orden, empezando por el siguiente, y el molde para pintarlos', async () => {
+    store.publishedAlbums.mockResolvedValue([others[0], page, ...others.slice(1)]);
+    const { html } = await renderPage({ lang: 'es', slug: 'boda' });
+    const feed = JSON.parse(html.match(/<script type="application\/json" id="albumFeedData">(.*?)<\/script>/s)![1]);
+    expect(feed.lang).toBe('es');
+    expect(feed.next).toEqual(['otro-3', 'otro-4', 'otro-5', 'otro-2']);
+    expect(feed.categories.wedding).toBe('Bodas');
+    expect(feed.labels).toEqual({ album: 'Álbum', photos: 'fotos', loading: 'Cargando el siguiente álbum…', seenAll: 'Has visto todos los álbumes' });
+    expect(html).toMatch(/<section class="album-chapter" data-slug="boda">/);
+    expect(html).toContain('<template id="albumChapterTpl">');
+    expect(html).toMatch(/<div class="album-feed-end" id="albumFeedEnd">\s*<p class="label" role="status" data-status><\/p>/);
+  });
+
+  it('en el móvil se elige la vista: fotos grandes (de entrada) o cuadrícula', async () => {
+    store.publishedAlbums.mockResolvedValue([page]);
+    const { html } = await renderPage({ lang: 'es', slug: 'boda' });
+    expect(html).toMatch(/<div class="album-views" role="group" aria-label="Vista del álbum">/);
+    expect(html).toMatch(/class="album-view" data-view="feed" aria-pressed="true" aria-label="Fotos grandes"/);
+    expect(html).toMatch(/class="album-view" data-view="grid" aria-pressed="false" aria-label="Cuadrícula"/);
   });
 
   it('«Sigue mirando» enseña hasta 3 álbumes más, sin repetir el actual', async () => {

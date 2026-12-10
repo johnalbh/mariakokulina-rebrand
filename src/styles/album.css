@@ -11,6 +11,17 @@
   padding: 0.38rem 0.6rem;
 }
 .pf-badge svg { color: var(--accent); }
+/* «Nuevo»: álbum publicado desde la primera visita y aún sin abrir (home.ts + seen-albums.ts) */
+.pf-new {
+  position: absolute; left: 0.7rem; top: 0.7rem; z-index: 2;
+  background: rgba(255,255,255,0.92); color: var(--accent);
+  font-family: var(--sans); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 0.38rem 0.6rem;
+}
+.pf-new[hidden] { display: none; }
+/* Cuadros que se descubren al bajar (home.ts): entran con un fundido */
+.pf-item.pf-in { animation: pf-in 0.6s var(--ease) both; }
+@keyframes pf-in { from { opacity: 0; transform: translateY(14px); } }
 .pf-item-cap b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.3rem; line-height: 1.2; color: var(--ink); margin-bottom: 0.2rem; transition: color 0.3s var(--ease); }
 .pf-item-cap span { display: block; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray); }
 .pf-item:hover .pf-item-cap b { color: var(--accent); }
@@ -23,9 +34,24 @@
 .album-head .label { margin: 0; }
 .album-back { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray); padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
 .album-back:hover { color: var(--ink); border-color: var(--accent); }
+.album-head-side { display: flex; align-items: center; gap: 1.2rem; }
+/* Selector de vista: solo en el móvil (fotos grandes / cuadrícula) */
+.album-views { display: none; }
+.album-view {
+  width: 44px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; background: none;
+  color: var(--gray); cursor: pointer; transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.album-view[aria-pressed='true'] { background: var(--ink); color: var(--white); }
 .album-gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.album-photo { position: relative; padding: 0; border: 0; background: var(--paper-2); cursor: zoom-in; overflow: hidden; }
+/* touch-action: sin el zoom del doble toque, que en el álbum guarda la foto (album.ts) */
+.album-photo { position: relative; padding: 0; border: 0; background: var(--paper-2); cursor: zoom-in; overflow: hidden; touch-action: manipulation; }
 .album-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.alb-num {
+  position: absolute; top: 0.35rem; left: 0.35rem; z-index: 2;
+  font-family: var(--serif); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.06em; line-height: 1;
+  color: var(--ink); background: rgba(255,255,255,0.88); padding: 0.28rem 0.4rem 0.22rem;
+  pointer-events: none;
+}
 .album-photo .alb-num { opacity: 0; transition: opacity 0.3s var(--ease); }
 /* Distintivo de la foto elegida como portada del álbum */
 .album-cover-badge {
@@ -37,8 +63,35 @@
 }
 .album-cover-badge svg { color: var(--accent); }
 .album-photo:hover .alb-num, .album-photo:focus-visible .alb-num { opacity: 1; }
+/* Nº de la foto y texto del ♡ bajo cada foto: solo en la vista de fotos grandes del móvil */
+.album-cell-count, .album-heart-label { display: none; }
 @media (max-width: 1024px) { .album-gallery { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 640px) { .album-gallery { grid-template-columns: repeat(2, 1fr); gap: 4px; } .album-head { align-items: flex-start; flex-direction: column; gap: 0.8rem; } }
+@media (max-width: 640px) {
+  .album-gallery { grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .album-head { align-items: flex-start; flex-direction: column; gap: 0.8rem; }
+  .album-head-side { width: 100%; justify-content: space-between; }
+  .album-views { display: inline-flex; border: 1px solid var(--line); }
+  /* Fotos grandes (la vista por defecto): una debajo de otra, a todo el ancho y en su proporción, como en
+     Instagram; debajo, el ♡ (selection.css) y el número de la foto */
+  .album:not(.is-grid) .album-gallery { width: 100%; grid-template-columns: 1fr; gap: 0; }
+  .album:not(.is-grid) .album-cell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-bottom: 0.9rem; }
+  .album:not(.is-grid) .album-photo img { aspect-ratio: var(--r, 4 / 5); }
+  .album:not(.is-grid) .album-photo .alb-num { display: none; }
+  .album:not(.is-grid) .album-cell-count {
+    display: block; padding-right: 5vw;
+    font-family: var(--serif); font-size: 0.92rem; letter-spacing: 0.06em; color: var(--gray);
+  }
+}
+
+/* Álbumes que se cargan debajo al llegar al final (album.ts): separador con su título, como la cabecera */
+.album-chapter-head { text-align: center; margin-top: clamp(3rem, 7vw, 4.5rem); margin-bottom: clamp(1.2rem, 2.5vw, 1.8rem); padding-top: clamp(2rem, 5vw, 3rem); border-top: 1px solid var(--line); }
+.album-chapter-head h2 { font-size: clamp(1.5rem, 1rem + 1.3vw, 2.1rem); margin: 0.55rem 0 0.45rem; }
+.album-chapter-head .label { margin: 0; }
+/* Final de lo cargado: «Cargando el siguiente álbum…» y, al acabar, «Has visto todos los álbumes» */
+.album-feed-end { display: flex; justify-content: center; min-height: 1px; padding-top: 2rem; text-align: center; }
+.album-feed-end .label { margin: 0; }
+.album-feed-end.is-loading .label { animation: album-pulse 1.2s ease-in-out infinite; }
+@keyframes album-pulse { 50% { opacity: 0.35; } }
 
 .album-foot { display: flex; align-items: center; justify-content: center; gap: 1.8rem; flex-wrap: wrap; margin-top: clamp(2rem, 4vw, 3rem); }
 .album-more { margin-top: var(--pad-section); border-top: 1px solid var(--line); padding-top: clamp(2rem, 4vw, 3rem); text-align: center; }

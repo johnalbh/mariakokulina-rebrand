@@ -61,10 +61,10 @@ src/
   components/sections/   PhotoStrip, Testimonials, FaqSection, NumberedSteps, HeroIntro, CtaBand, CarouselNav,
                          InquireForm, InstagramStrip
   components/ui/         Icon, HeartMark, CmsImg, CmsText (CMS text + data-cms ref), SectionHead
-  components/album/      AlbumCard, AlbumLightbox · components/admin|booking — React islands
+  components/album/      AlbumCard, AlbumPhotoCell (one photo + ♡ of an album grid), AlbumLightbox · components/admin|booking — React islands
                          (admin/albums/: AlbumList, AlbumEditor + EditorParts/hooks/helpers, PhotoGrid,
                          Sortable = dnd-kit drag & drop, upload.ts = resize + upload pool)
-  scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard, analytics,
+  scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard, analytics, seen-albums,
                          selection/ (store.ts = localStorage shortlist, like.ts = the ♡ shared by album grid + lightbox,
                          bar.ts = top bar, page.ts = /seleccion),
                          inline-edit/ (edit mode, lazy-loaded: editor.ts wires inline.ts, save.ts, values.ts,
@@ -105,6 +105,20 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   wedding · couple · family · portrait · commercial. `[lang]/portafolio/[slug].astro` is SSR, so admin changes show
   immediately; the static home grid re-fetches `GET /api/albums` on load (`src/scripts/home.ts`, cloning the
   `<template id="pfTileTpl">`). The 15 albums in `albums.json` are the current local set (demo + imported).
+- **Browsing like Instagram (mobile first)** — home portfolio: the next row appears by itself when «Cargar más» comes
+  near (3 times, then the button; resets on tab change) and albums published since the visitor's first visit get a
+  «Nuevo» badge (`scripts/seen-albums.ts`, localStorage `mk-albums-seen`; opening an album clears it). Album page
+  (`scripts/album.ts`): on ≤640 px full-width photos one under another with «♡ Me gusta» + «n / total» under each
+  (or a grid: `.album-views` toggle, localStorage `mk-album-view`); on touch screens a double tap saves the photo
+  with a heart burst (never removes), a single tap opens the viewer after 280 ms. Reaching the end loads the next
+  published album below (`#albumFeedData` = the others in order, `GET /api/albums/[slug]` → `<template
+  id="albumChapterTpl">`, 404s skipped, «Has visto todos los álbumes» at the end); the album in view sets the URL
+  (`replaceState`), tab title (`pageTitle`), language links and fires `track('album_next')` once per album.
+- **Viewer (`scripts/lightbox.ts`)** — wide screens with a mouse: one photo, arrows, thumbnails, a click on the photo
+  toggles it in the shortlist. Touch screens and ≤760 px (`VERTICAL_QUERY`): `.is-vertical`, photos stacked in
+  `#albLbReel` with `scroll-snap` (swipe up/down, ↑/↓ keys; only index-1…index+2 get their `src`), album title on
+  top, «♡ Me gusta» + `#albLbCount` below like an Instagram post, «Desliza hacia arriba» hint once; with a finger a
+  double tap saves (a single tap does nothing, the background doesn't close).
 - **Admin** — `/admin` (noindex, robots `Disallow`): `AlbumAdmin.tsx` → `/api/admin/login` (`ADMIN_PASSWORD`,
   `admin` in dev; HMAC token 12 h), `/api/admin/albums`, `/api/admin/upload` (sharp → 1600/960/480 px). The browser
   first shrinks each photo to ≤2400 px JPEG (Vercel's 4.5 MB body limit), uploads 3 at a time with progress, accepts
@@ -119,9 +133,9 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
 - **Client JS** — Astro-bundled TypeScript modules in `src/scripts/` (no `is:inline` code except the root redirect).
   Page data is passed via `<script type="application/json" id="…">`. Carousels: `data-carousel="cards|pages"` with
   `data-track/prev/next/counter`. Lightbox: `openLightbox({ title, meta, photos }, index)`. Custom analytics events
-  go through `track()` (`scripts/analytics.ts`): `selection_add`, `selection_send`, `selection_copy`.
-- **Shortlist («preselección»)** — visitors save any photo with ♡: on the album grid (`.album-heart`) or in the
-  lightbox (big «♡ Me gusta» button under the photo, or a single click/tap on the photo, which toggles it). It lives in `localStorage` (`scripts/selection/store.ts`)
+  go through `track()` (`scripts/analytics.ts`): `selection_add`, `selection_send`, `selection_copy`, `album_next`.
+- **Shortlist («preselección»)** — visitors save any photo with ♡: on the album grid (`.album-heart`, or a double
+  tap on the photo) or in the viewer (the «♡ Me gusta» button, a click on the photo, or a double tap on mobile). It lives in `localStorage` (`scripts/selection/store.ts`)
   and shows in a sticky top bar (`#selBar` in `Layout`, hidden while empty; `selectionBar` prop). `/[lang]/seleccion/`
   (SSR, noindex) is the editable view (per-photo note, name, message) whose WhatsApp button carries a
   `/[lang]/seleccion/?s=…` link: the whole shortlist is encoded in the link (`lib/selection/codec.ts`), no database.

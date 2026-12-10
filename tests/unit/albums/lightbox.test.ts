@@ -389,3 +389,222 @@ describe('preselección: comentario para Maria', () => {
     expect(document.activeElement).not.toBe(note());
   });
 });
+
+describe('visor vertical (móvil y pantallas táctiles), como en Instagram', () => {
+  const VERTICAL = '(hover: none), (max-width: 760px)';
+  /** Móvil (táctil) o ventana estrecha con ratón: los dos abren el visor vertical. */
+  const setVertical = (touchOnly = true) =>
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === VERTICAL || (touchOnly && q === '(hover: none)'), media: q }) as MediaQueryList);
+  const six: LightboxAlbum = {
+    title: 'Boda en Ronda',
+    meta: 'Bodas · Ronda',
+    photos: [1, 2, 3, 4, 5, 6].map((n) => ({ src: `/photos/albums/ronda/${n}.jpg`, thumb: `/photos/albums/ronda/${n}t.jpg`, alt: n === 1 ? 'Uno' : undefined })),
+  };
+  const reel = () => $('albLbReel');
+  const slides = () => [...reel().querySelectorAll<HTMLElement>('.alb-lb-slide')];
+  const pic = (k: number) => slides()[k].querySelector('img')!;
+  const loaded = () => slides().map((sl) => sl.querySelector('img')!.getAttribute('src') !== null);
+  const HEIGHT = 800;
+  /** happy-dom no maqueta: cada diapositiva mide el alto del visor (800 px). */
+  const sizeReel = () => {
+    Object.defineProperty(reel(), 'clientHeight', { configurable: true, value: HEIGHT });
+    const scrollTo = vi.fn((o: ScrollToOptions) => { reel().scrollTop = o.top ?? 0; });
+    reel().scrollTo = scrollTo as unknown as HTMLElement["scrollTo"];
+    return scrollTo;
+  };
+  /** Deslizar hasta la foto k (como lo deja el scroll-snap). */
+  const swipeTo = (k: number) => {
+    reel().scrollTop = k * HEIGHT;
+    reel().dispatchEvent(new Event('scroll'));
+  };
+  /** Toque en la diapositiva actual, dentro o fuera de su foto (colocada a mano). */
+  const tap = (k: number, at = IN) => {
+    vi.spyOn(pic(k), 'getBoundingClientRect').mockReturnValue(PHOTO);
+    slides()[k].dispatchEvent(new MouseEvent('click', { bubbles: true, ...at }));
+  };
+  const centerText = () => document.querySelector<HTMLElement>('.alb-lb-center-text')!.textContent;
+
+  it('las fotos van una debajo de otra, en la pedida; sin flechas ni miniaturas a la vista', () => {
+    setVertical();
+    const scrollTo = sizeReel();
+    openLightbox(six, 2);
+    expect($('albumLb').classList.contains('is-vertical')).toBe(true);
+    expect(reel().hidden).toBe(false);
+    expect(img().hidden).toBe(true);
+    expect(img().getAttribute('src')).toBeNull();
+    expect(slides().map((sl) => sl.dataset.i)).toEqual(['0', '1', '2', '3', '4', '5']);
+    expect(pic(0).alt).toBe('Uno');
+    expect(pic(1).alt).toBe('Boda en Ronda');
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2 * HEIGHT, behavior: 'auto' });
+    expect($('albLbCounter').textContent).toBe('3 / 6');
+    expect($('albLbCount').textContent).toBe('3 / 6');
+  });
+
+  it('solo se piden la foto que se ve, la anterior y las dos siguientes', () => {
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    expect(loaded()).toEqual([true, true, true, false, false, false]);
+    expect(pic(3).dataset.src).toBe('/photos/albums/ronda/4.jpg');
+    swipeTo(2);
+    expect(loaded()).toEqual([true, true, true, true, true, false]);
+  });
+
+  it('deslizar hacia arriba o hacia abajo cambia de foto (contador, ♡ y comentario de la nueva)', () => {
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    store.toggle({ src: '/photos/albums/ronda/2.jpg' });
+    swipeTo(1);
+    expect($('albLbCounter').textContent).toBe('2 / 6');
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('true');
+    swipeTo(2);
+    expect($('albLbCount').textContent).toBe('3 / 6');
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('false');
+    swipeTo(1);
+    expect($('albLbCounter').textContent).toBe('2 / 6');
+  });
+
+  it('mientras se desliza, el corazón del centro se aparta; al pararse, vuelve', () => {
+    vi.useFakeTimers();
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    swipeTo(1);
+    expect(stage().classList.contains('is-scrolling')).toBe(true);
+    vi.advanceTimersByTime(140);
+    expect(stage().classList.contains('is-scrolling')).toBe(false);
+  });
+
+  it('«Desliza hacia arriba» se ve al abrir, una sola vez, y se va con el primer deslizamiento o a los 3,5 s', () => {
+    vi.useFakeTimers();
+    setVertical();
+    sizeReel();
+    const hint = () => $('albLbSwipe').classList.contains('is-visible');
+    openLightbox(six, 0);
+    expect(hint()).toBe(true);
+    swipeTo(0); // el desplazamiento del propio visor al abrir no cuenta
+    expect(hint()).toBe(true);
+    swipeTo(1);
+    expect(hint()).toBe(false);
+    key('Escape');
+    openLightbox(six, 0);
+    expect(hint()).toBe(false);
+  });
+
+  it('«Desliza hacia arriba» se va solo a los 3,5 s, y con una sola foto no sale', async () => {
+    vi.useFakeTimers();
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    vi.advanceTimersByTime(3500);
+    expect($('albLbSwipe').classList.contains('is-visible')).toBe(false);
+    document.body.innerHTML = MARKUP;
+    vi.resetModules();
+    ({ openLightbox } = await import('../../../src/scripts/lightbox'));
+    sizeReel();
+    openLightbox({ title: 'Una', photos: [six.photos[0]] });
+    expect($('albLbSwipe').classList.contains('is-visible')).toBe(false);
+  });
+
+  it('las flechas ↑ ↓ del teclado pasan de foto y la llevan a la vista', () => {
+    setVertical(false);
+    const scrollTo = sizeReel();
+    openLightbox(six, 0);
+    key('ArrowDown');
+    expect($('albLbCounter').textContent).toBe('2 / 6');
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: HEIGHT, behavior: 'smooth' });
+    key('ArrowUp');
+    key('ArrowUp');
+    expect($('albLbCounter').textContent).toBe('6 / 6');
+  });
+
+  it('deslizar de lado no hace nada (es el visor horizontal)', () => {
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    touch('touchstart', 200); touch('touchend', 50);
+    expect($('albLbCounter').textContent).toBe('1 / 6');
+  });
+
+  it('con el dedo, un doble toque en la foto la guarda con el corazón grande; un toque suelto, nada', () => {
+    vi.useFakeTimers();
+    setVertical();
+    sizeReel();
+    openLightbox(six, 1);
+    tap(1);
+    expect(store.count()).toBe(0);
+    vi.advanceTimersByTime(400);
+    tap(1); // demasiado tarde: es otro toque suelto
+    expect(store.count()).toBe(0);
+    vi.advanceTimersByTime(100);
+    tap(1);
+    expect(store.getSelection().items).toEqual([{ src: '/photos/albums/ronda/2.jpg', thumb: '/photos/albums/ronda/2t.jpg', title: 'Boda en Ronda' }]);
+    expect($('albLbBurst').classList.contains('is-on')).toBe(true);
+    expect(isOpen()).toBe(true);
+  });
+
+  it('el doble toque en una foto ya guardada no la quita (como en Instagram): late otra vez', () => {
+    vi.useFakeTimers();
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    $('albLbLike').click();
+    $('albLbBurst').classList.remove('is-on');
+    tap(0);
+    vi.advanceTimersByTime(100);
+    tap(0);
+    expect(store.count()).toBe(1);
+    expect($('albLbBurst').classList.contains('is-on')).toBe(true);
+    $('albLbLike').click(); // quitarla, con el ♡
+    expect(store.count()).toBe(0);
+  });
+
+  it('tocar el fondo, fuera de la foto, no cierra (se toca al deslizar): se cierra con la ✕', () => {
+    vi.useFakeTimers();
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    tap(0, OUT);
+    vi.advanceTimersByTime(100);
+    tap(0, OUT);
+    expect(isOpen()).toBe(true);
+    expect(store.count()).toBe(0);
+    $('albLbClose').click();
+    expect(isOpen()).toBe(false);
+  });
+
+  it('el centro lo explica en palabras de doble toque', () => {
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    expect(centerText()).toBe(s.doubleTapToSave);
+    $('albLbLike').click();
+    expect(centerText()).toBe(s.likedCtaShort);
+  });
+
+  it('en una ventana estrecha con ratón, un clic en la foto la guarda y otro la quita', () => {
+    setVertical(false);
+    sizeReel();
+    openLightbox(six, 0);
+    tap(0);
+    expect(store.count()).toBe(1);
+    tap(0);
+    expect(store.count()).toBe(0);
+    expect(centerText()).toBe(s.clickToSave);
+  });
+
+  it('al volver a abrir en pantalla ancha, vuelve el visor de una foto con flechas', () => {
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    key('Escape');
+    setTouchOnly(false);
+    openLightbox(album, 1);
+    expect($('albumLb').classList.contains('is-vertical')).toBe(false);
+    expect(reel().hidden).toBe(true);
+    expect(slides()).toHaveLength(0);
+    expect(img().hidden).toBe(false);
+    expect(img().getAttribute('src')).toBe('/photos/albums/boda/2.jpg');
+  });
+});

@@ -1,5 +1,6 @@
 // Página de un álbum del portafolio (SSR): fotos, visor y enlaces.
 import { expect, test } from '@playwright/test';
+import { isMobile } from './helpers';
 
 test.describe('álbum', () => {
   test('muestra sus fotos y las abre en el visor', async ({ page, request }) => {
@@ -14,11 +15,82 @@ test.describe('álbum', () => {
     const photos = page.locator('main img');
     expect(await photos.count()).toBeGreaterThanOrEqual(Math.min(album.count, 1));
 
-    const opener = page.locator('[data-i]').first();
+    const opener = page.locator('#albumGallery .album-photo').first();
     await opener.click();
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
     await page.keyboard.press('Escape');
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('al bajar hasta el final se carga debajo el siguiente álbum, y la URL sigue al que se ve', async ({ page, request }) => {
+    const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string; title: string }[] };
+    test.skip(albums.length < 2, 'hacen falta dos álbumes publicados');
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`/es/portafolio/${albums[0].slug}`);
+    await page.locator('#albumFeedEnd').scrollIntoViewIfNeeded();
+    const second = page.locator('.album-chapter').nth(1);
+    await expect(second).toBeAttached();
+    const slug = (await second.getAttribute('data-slug'))!;
+    expect(slug).not.toBe(albums[0].slug);
+    await expect(second.locator('h2')).not.toBeEmpty();
+    await expect(page.locator('.album-more')).toBeHidden(); // «Sigue mirando» sobra
+    await second.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await expect(page).toHaveURL(new RegExp(`/es/portafolio/${slug}$`));
+    await expect(page.locator('a.lang-btn[hreflang="en"]').first()).toHaveAttribute('href', new RegExp(`/en/portafolio/${slug}`));
+    // sus fotos se abren en el visor con su álbum
+    await second.locator('.album-photo').first().click();
+    await expect(page.locator('#albLbTitle')).toHaveText((await second.locator('h2').textContent())!);
+    expect(errors).toEqual([]);
+  });
+
+  test('en el móvil: fotos a todo el ancho, una debajo de otra, o cuadrícula', async ({ page, request }, info) => {
+    test.skip(!isMobile(info), 'vista del móvil');
+    const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string }[] };
+    await page.goto(`/es/portafolio/${albums[0].slug}`);
+    const firstPhoto = page.locator('#albumGallery .album-photo').first();
+    const width = page.viewportSize()!.width;
+    await expect.poll(async () => Math.round((await firstPhoto.boundingBox())!.width)).toBe(width);
+    await expect(page.locator('#albumGallery .album-cell-count').first()).toBeVisible();
+    await page.locator('.album-view[data-view="grid"]').click();
+    await expect(page.locator('#albumFeed')).toHaveClass(/is-grid/);
+    await expect.poll(async () => (await firstPhoto.boundingBox())!.width).toBeLessThan(width / 2);
+    await page.reload();
+    await expect(page.locator('#albumFeed')).toHaveClass(/is-grid/); // se recuerda
+  });
+
+  test('en el móvil, un doble toque en la foto la guarda con un corazón, sin abrir el visor', async ({ page, request }, info) => {
+    test.skip(!isMobile(info), 'gesto de pantalla táctil');
+    const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string }[] };
+    await page.goto(`/es/portafolio/${albums[0].slug}`);
+    const photo = page.locator('#albumGallery .album-photo').first();
+    await expect.poll(() => photo.locator('img').evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    const box = (await photo.boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator('#albumGallery .album-heart').first()).toHaveAttribute('aria-pressed', 'true');
+    await page.waitForTimeout(400);
+    await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('en el móvil, el visor es vertical: las fotos se pasan hacia arriba', async ({ page, request }, info) => {
+    test.skip(!isMobile(info), 'visor del móvil');
+    const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string; count: number }[] };
+    const album = albums.find((a) => a.count >= 3)!;
+    await page.goto(`/es/portafolio/${album.slug}`);
+    await page.locator('#albumGallery .album-photo[data-i="1"]').click();
+    const lb = page.locator('#albumLb');
+    await expect(lb).toHaveClass(/is-vertical/);
+    await expect(page.locator('#albLbCount')).toHaveText(`2 / ${album.count}`);
+    await expect(page.locator('#albLbSwipe')).toHaveClass(/is-visible/);
+    const reel = page.locator('#albLbReel');
+    await expect(reel.locator('.alb-lb-slide')).toHaveCount(album.count);
+    expect(await reel.evaluate((el) => getComputedStyle(el).scrollSnapType)).toContain('y');
+    await reel.evaluate((el) => el.scrollTo({ top: el.clientHeight * 2 }));
+    await expect(page.locator('#albLbCount')).toHaveText(`3 / ${album.count}`);
+    await expect(page.locator('#albLbSwipe')).not.toHaveClass(/is-visible/);
+    await page.locator('#albLbClose').click();
+    await expect(lb).toHaveAttribute('aria-hidden', 'true');
   });
 
   test('un álbum inexistente da 404', async ({ page }) => {

@@ -71,6 +71,8 @@ const DICTIONARY = {
     previewLabel: t('Avance del portafolio', 'Portfolio preview', 'Превʼю портфоліо'),
     enlargePhoto: t('Ampliar foto', 'Enlarge photo', 'Збільшити фото'),
     loadMore: t('Cargar más', 'Load more', 'Показати ще'),
+    /** Rótulo de los álbumes publicados desde la primera visita que el visitante aún no ha abierto. */
+    new: t('Nuevo', 'New', 'Нове'),
     weddingsLink: t('Bodas y colecciones', 'Weddings & collections', 'Весілля та колекції'),
   },
   album: {
@@ -82,6 +84,16 @@ const DICTIONARY = {
     more: t('Más álbumes', 'More albums', 'Ще альбоми'),
     keepLooking: t('Sigue mirando', 'Keep looking', 'Дивіться ще'),
     thumbsLabel: t('Fotos del álbum', 'Photos in this album', 'Фото альбому'),
+    // Al bajar hasta el final de un álbum, el siguiente se carga debajo (src/scripts/album.ts)
+    next: t('Siguiente álbum', 'Next album', 'Наступний альбом'),
+    loadingNext: t('Cargando el siguiente álbum…', 'Loading the next album…', 'Завантажуємо наступний альбом…'),
+    seenAll: t('Has visto todos los álbumes', 'You’ve seen every album', 'Ви переглянули всі альбоми'),
+    // Vista del álbum en el móvil: fotos grandes una debajo de otra (como en Instagram) o cuadrícula
+    views: t('Vista del álbum', 'Album view', 'Вигляд альбому'),
+    viewFeed: t('Fotos grandes', 'Large photos', 'Великі фото'),
+    viewGrid: t('Cuadrícula', 'Grid', 'Сітка'),
+    /** Aviso del visor vertical del móvil (las fotos se pasan deslizando hacia arriba). */
+    swipeUp: t('Desliza hacia arriba', 'Swipe up', 'Гортайте вгору'),
     // SEO automático del álbum (si no se escribe uno propio en /admin). `place` puede venir vacío.
     /** Categoría tal como encaja en «fotógrafa de …» / «… photographer». */
     seoCategory: t(
@@ -125,6 +137,8 @@ const DICTIONARY = {
     tapToSave: t('Toca la foto para guardarla', 'Tap the photo to save it', 'Торкніться фото, щоб зберегти'),
     clickToRemove: t('Guardada ✓ · clic para quitar', 'Saved ✓ · click to remove', 'Збережено ✓ · клацніть, щоб прибрати'),
     tapToRemove: t('Guardada ✓ · toca para quitar', 'Saved ✓ · tap to remove', 'Збережено ✓ · торкніться, щоб прибрати'),
+    /** Visor vertical del móvil: como en Instagram, la foto se guarda con un doble toque (y se quita con el ♡). */
+    doubleTapToSave: t('Toca dos veces para guardarla', 'Double-tap to save it', 'Торкніться двічі, щоб зберегти'),
     noteLabel: t('Comentario para Maria', 'Note for Maria', 'Коментар для Марії'),
     notePlaceholder: t('¿Qué te gusta de esta foto? (opcional)', 'What do you love about this photo? (optional)', 'Що вам подобається в цьому фото? (необовʼязково)'),
     /** Aviso bajo la barra la primera vez que se guarda una foto. */

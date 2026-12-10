@@ -1,6 +1,7 @@
 ---
 // Visor de fotos compartido (portada, páginas de álbum y preselección): foto grande, flechas, gestos y
-// miniaturas numeradas. Se abre con openLightbox() de src/scripts/lightbox.ts. Para guardar la foto en la
+// miniaturas numeradas; en el móvil, visor vertical (#albLbReel: las fotos se pasan deslizando hacia arriba).
+// Se abre con openLightbox() de src/scripts/lightbox.ts. Para guardar la foto en la
 // preselección del visitante (src/scripts/selection/): el botón grande «♡ Me gusta» bajo la foto, o un clic (un
 // toque) en la propia foto, que anuncia el corazón del centro al pasar el ratón. Al guardarla aparece el
 // comentario opcional para Maria.
@@ -16,6 +17,7 @@ const s = strings(Astro.props.lang);
     <div class="alb-lb-stage" id="albLbStage">
       <button class="alb-lb-arrow alb-lb-prev" id="albLbPrev" aria-label={s.common.previous}>‹</button>
       <img id="albLbImg" src="" alt="" />
+      <div class="alb-lb-reel" id="albLbReel" hidden></div>
       <button class="alb-lb-arrow alb-lb-next" id="albLbNext" aria-label={s.common.next}>›</button>
       <span class="alb-lb-center" id="albLbCenter" aria-hidden="true">
         <span class="alb-lb-center-heart">
@@ -24,9 +26,13 @@ const s = strings(Astro.props.lang);
             <path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d={HEART} />
           </svg>
         </span>
-        <span class="alb-lb-center-text photo-label" data-off-mouse={s.selection.clickToSave} data-off-touch={s.selection.tapToSave} data-on-mouse={s.selection.clickToRemove} data-on-touch={s.selection.tapToRemove}>{s.selection.clickToSave}</span>
+        <span class="alb-lb-center-text photo-label" data-off-mouse={s.selection.clickToSave} data-off-touch={s.selection.tapToSave} data-on-mouse={s.selection.clickToRemove} data-on-touch={s.selection.tapToRemove} data-off-double={s.selection.doubleTapToSave} data-on-double={s.selection.likedCtaShort}>{s.selection.clickToSave}</span>
       </span>
       <span class="alb-lb-burst" id="albLbBurst" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="url(#uaFlag)" stroke="#fff" stroke-width="0.8" d={HEART} /></svg></span>
+      <span class="alb-lb-swipe photo-label" id="albLbSwipe" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+        {s.album.swipeUp}
+      </span>
       <span class="alb-lb-counter" id="albLbCounter"></span>
       <p class="alb-lb-caption"><span id="albLbTitle"></span><span class="alb-lb-meta" id="albLbMeta"></span></p>
     </div>
@@ -46,5 +52,7 @@ const s = strings(Astro.props.lang);
       <input id="albLbNote" type="text" maxlength="300" placeholder={s.selection.notePlaceholder} autocomplete="off" enterkeyhint="done" />
     </label>
     <span class="alb-lb-full" id="albLbFull" role="status" hidden>{s.selection.full}</span>
+    {/* Nº de la foto en la fila de acciones del visor vertical (el de la foto, #albLbCounter, se oculta allí) */}
+    <span class="alb-lb-count" id="albLbCount" aria-hidden="true"></span>
   </div>
 </div>

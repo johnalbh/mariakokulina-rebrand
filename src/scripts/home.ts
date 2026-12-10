@@ -1,5 +1,6 @@
 // Interacción de la home (src/pages/[lang]/index.astro). Los datos llegan en <script id="homeConfig">.
 import { openLightbox, type LightboxPhoto } from './lightbox';
+import { newAlbums } from './seen-albums';
 import { photoSrcset } from '../lib/albums/types';
 import './carousel';
 
@@ -24,10 +25,17 @@ interface ApiAlbum {
 
 /** Tipos de evento del formulario que se reservan online (el resto, bodas, va por WhatsApp). */
 const SESSION_TYPES = ['couple', 'family', 'other'];
+/**
+ * Veces que el portafolio descubre solo la fila siguiente al bajar (como un scroll infinito); después queda
+ * «Cargar más», para que se pueda llegar al resto de la home. Vuelve a empezar al cambiar de pestaña.
+ */
+const AUTO_LOADS = 3;
+/** La fila siguiente aparece cuando «Cargar más» está a esta distancia de la pantalla. */
+const AUTO_LOAD_MARGIN = '0px 0px 320px 0px';
 
 const config = JSON.parse(document.getElementById('homeConfig')?.textContent || '{}') as HomeConfig;
 
-// ── Portafolio: una fila visible; «Cargar más» descubre la siguiente; las pestañas filtran ──
+// ── Portafolio: una fila visible; al bajar aparecen las siguientes (y «Cargar más»); las pestañas filtran ──
 function portfolio() {
   const grid = document.getElementById('pfGrid');
   const moreBtn = document.getElementById('pfMore');
@@ -40,19 +48,28 @@ function portfolio() {
   const pageSize = () => (columns() < 3 ? columns() * 2 : columns());
   let category = 'all';
   let shown = pageSize();
+  let autoLoads = 0;
 
-  const render = () => {
+  /** Muestra los `shown` primeros de la pestaña; los recién descubiertos entran con un fundido (sections.css). */
+  const render = (reveal = false) => {
     const matching = tiles.filter((t) => category === 'all' || t.dataset.cat === category);
-    tiles.forEach((t) => { t.hidden = true; });
-    matching.slice(0, shown).forEach((t) => { t.hidden = false; });
+    const visible = new Set(matching.slice(0, shown));
+    tiles.forEach((t) => {
+      const show = visible.has(t);
+      if (!reveal) t.classList.remove('pf-in');
+      else if (show && t.hidden) t.classList.add('pf-in');
+      t.hidden = !show;
+    });
     moreBtn.hidden = matching.length <= shown;
   };
+  const loadMore = () => { shown += pageSize(); render(true); };
 
   const tabs = document.querySelectorAll<HTMLElement>('.pf-tab');
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       category = tab.dataset.cat ?? 'all';
       shown = pageSize();
+      autoLoads = 0;
       tabs.forEach((t) => {
         t.classList.toggle('active', t === tab);
         t.setAttribute('aria-selected', String(t === tab));
@@ -60,32 +77,60 @@ function portfolio() {
       render();
     });
   });
-  moreBtn.addEventListener('click', () => { shown += pageSize(); render(); });
+  moreBtn.addEventListener('click', loadMore);
   render();
+
+  // Al acercarse al botón (al final de lo que se ve) se descubre la fila siguiente sin pulsar nada
+  if (typeof IntersectionObserver === 'function') {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting) || moreBtn.hidden || autoLoads >= AUTO_LOADS) return;
+      autoLoads++;
+      loadMore();
+      // Si el botón sigue cerca (filas bajas), el observador no vuelve a avisar solo: se le pide otra lectura
+      observer.unobserve(moreBtn);
+      observer.observe(moreBtn);
+    }, { rootMargin: AUTO_LOAD_MARGIN });
+    observer.observe(moreBtn);
+  }
 
   // La rejilla se compiló con los álbumes de ese momento: al cargar se pide la lista actual a
   // /api/albums para que lo publicado en /admin aparezca sin volver a desplegar.
-  if (template) refreshFromApi(grid, template, tiles, (fresh) => {
-    tiles = fresh;
-    shown = pageSize();
-    render();
+  const refreshed = template
+    ? refreshFromApi(grid, template, tiles, (fresh) => {
+      tiles = fresh;
+      shown = pageSize();
+      render();
+    })
+    : Promise.resolve();
+  // «Nuevo» sobre lo publicado desde la primera visita, con la lista ya al día
+  void refreshed.then(() => markNew(tiles));
+}
+
+/** Rótulo «Nuevo» en los álbumes que este visitante no conocía (src/scripts/seen-albums.ts). */
+function markNew(tiles: HTMLElement[]) {
+  const fresh = newAlbums(tiles.map((t) => t.dataset.slug ?? '').filter(Boolean));
+  tiles.forEach((t) => {
+    const badge = t.querySelector<HTMLElement>('[data-slot="new"]');
+    if (badge) badge.hidden = !fresh.has(t.dataset.slug ?? '');
   });
 }
 
 /** Huella de una lista de álbumes: si no cambia, no se vuelve a pintar la rejilla. */
 const signature = (list: { slug: string; count: number; title: string }[]) => list.map((a) => `${a.slug}:${a.count}:${a.title}`).join('|');
 
-function refreshFromApi(grid: HTMLElement, template: HTMLTemplateElement, compiled: HTMLElement[], onChange: (tiles: HTMLElement[]) => void) {
-  fetch(`/api/albums?lang=${config.lang}`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data: { albums?: ApiAlbum[] } | null) => {
-      if (!Array.isArray(data?.albums)) return;
-      const current = compiled.map((t) => ({ slug: t.dataset.slug ?? '', count: Number(t.dataset.count), title: t.querySelector('[data-slot="title"]')?.textContent ?? '' }));
-      if (signature(current) === signature(data.albums)) return;
-      grid.replaceChildren(...data.albums.map((a) => tileFromApi(template, a)));
-      onChange(Array.from(grid.querySelectorAll<HTMLElement>('.pf-item')));
-    })
-    .catch(() => { /* sin red: se queda la rejilla compilada */ });
+async function refreshFromApi(grid: HTMLElement, template: HTMLTemplateElement, compiled: HTMLElement[], onChange: (tiles: HTMLElement[]) => void) {
+  let data: { albums?: ApiAlbum[] } | null;
+  try {
+    const r = await fetch(`/api/albums?lang=${config.lang}`);
+    data = r.ok ? await r.json() : null;
+  } catch {
+    return; // sin red: se queda la rejilla compilada
+  }
+  if (!Array.isArray(data?.albums)) return;
+  const current = compiled.map((t) => ({ slug: t.dataset.slug ?? '', count: Number(t.dataset.count), title: t.querySelector('[data-slot="title"]')?.textContent ?? '' }));
+  if (signature(current) === signature(data.albums)) return;
+  grid.replaceChildren(...data.albums.map((a) => tileFromApi(template, a)));
+  onChange(Array.from(grid.querySelectorAll<HTMLElement>('.pf-item')));
 }
 
 /** Un cuadro de álbum a partir del molde <template id="pfTileTpl"> (el mismo marcado que AlbumCard.astro). */
