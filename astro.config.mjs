@@ -11,7 +11,7 @@ export default defineConfig({
   devToolbar: { enabled: !process.env.E2E },
   integrations: [react(), keystatic()],
   adapter: vercel({
-    webAnalytics: { enabled: true },
+    // Web Analytics va con <Analytics /> de @vercel/analytics en Layout.astro (no con webAnalytics: contaría doble).
     // Sin Supabase, las rutas SSR (álbumes, sitemap, /api/albums) leen src/data/albums.json con una ruta que
     // Vercel no puede adivinar (createLocalStore(root)): hay que meterlo a mano en la función.
     includeFiles: ['./src/data/albums.json'],

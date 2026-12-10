@@ -1,0 +1,6 @@
+---
+// Sustituto de @vercel/analytics/astro en los tests (vitest.config.ts → alias): el mismo elemento, sin su
+// <script>, que en happy-dom registraría <vercel-analytics> una vez por import y descargaría el script de Vercel.
+---
+
+<vercel-analytics></vercel-analytics>

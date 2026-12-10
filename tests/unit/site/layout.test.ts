@@ -20,6 +20,16 @@ describe('Layout', () => {
     expect(html).toContain('<linearGradient id="uaFlag"');
   });
 
+  it('Analytics y Speed Insights de Vercel al final del <body>, no en el <head> (sus elementos lo cerrarían)', async () => {
+    const html = await render();
+    const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'));
+    const tail = html.slice(html.lastIndexOf('<main>contenido</main>'), html.indexOf('</body>'));
+    for (const tag of ['<vercel-analytics', '<vercel-speed-insights']) {
+      expect(head).not.toContain(tag);
+      expect(tail).toContain(tag);
+    }
+  });
+
   it('sin imagen propia comparte la de la home (JPG de 1200 px con medidas)', async () => {
     const html = await render();
     const og = attr(html, /<meta property="og:image"/, 'content')!;

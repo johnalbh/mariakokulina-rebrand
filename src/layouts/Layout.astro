@@ -4,6 +4,8 @@
 import '../styles/index.css';
 import SeoHead, { type ShareImage } from '../components/seo/SeoHead.astro';
 import Icon from '../components/ui/Icon.astro';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import { strings } from '../i18n/strings';
 import { home, waDefault } from '../lib/cms';
 import { cmsShareImage } from '../lib/cms/image';
@@ -91,5 +93,9 @@ const preloadSizes = preload?.srcset ? (preload.sizes ?? '100vw') : undefined;
     <script>
       import '../scripts/site';
     </script>
+    <!-- Vercel Web Analytics + Speed Insights: al final del <body> (pintan elementos propios, <vercel-analytics> y
+         <vercel-speed-insights>, que dentro de <head> lo cerrarían antes de tiempo) -->
+    <Analytics />
+    <SpeedInsights />
   </body>
 </html>
