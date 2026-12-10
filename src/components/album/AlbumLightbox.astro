@@ -2,9 +2,9 @@
 // Visor de fotos compartido (portada, páginas de álbum y preselección): foto grande, flechas, gestos y
 // miniaturas numeradas; en el móvil, visor vertical (#albLbReel: las fotos se pasan deslizando hacia arriba).
 // Se abre con openLightbox() de src/scripts/lightbox.ts. Para guardar la foto en la
-// preselección del visitante (src/scripts/selection/): el botón grande «♡ Me gusta» bajo la foto, o un clic (un
-// toque) en la propia foto, que anuncia el corazón del centro al pasar el ratón. Al guardarla aparece el
-// comentario opcional para Maria.
+// preselección del visitante (src/scripts/selection/): el botón grande «♡ Me gusta» bajo la foto, o un clic en la
+// propia foto (en pantallas táctiles, dos toques, como en Instagram), que anuncia el corazón del centro. Al
+// guardarla aparece el comentario opcional para Maria.
 import { strings } from '../../i18n/strings';
 import type { Lang } from '../../i18n';
 import { HEART_PATH as HEART } from '../ui/heart';
@@ -26,7 +26,7 @@ const s = strings(Astro.props.lang);
             <path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d={HEART} />
           </svg>
         </span>
-        <span class="alb-lb-center-text photo-label" data-off-mouse={s.selection.clickToSave} data-off-touch={s.selection.tapToSave} data-on-mouse={s.selection.clickToRemove} data-on-touch={s.selection.tapToRemove}>{s.selection.clickToSave}</span>
+        <span class="alb-lb-center-text photo-label" data-off-mouse={s.selection.clickToSave} data-off-touch={s.selection.doubleTapToSave} data-on-mouse={s.selection.clickToRemove} data-on-touch={s.selection.likedCtaShort}>{s.selection.clickToSave}</span>
       </span>
       <span class="alb-lb-burst" id="albLbBurst" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="url(#uaFlag)" stroke="#fff" stroke-width="0.8" d={HEART} /></svg></span>
       <span class="alb-lb-swipe photo-label" id="albLbSwipe" aria-hidden="true">

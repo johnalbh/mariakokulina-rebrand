@@ -1,8 +1,9 @@
-// Preselección del visitante, de principio a fin: ♡ en la rejilla de un álbum, clic (o toque) en la foto ampliada,
-// comentario, barra de arriba → /es/seleccion/, nombre → enlace de WhatsApp con la preselección dentro, y ese
-// enlace abierto como lo vería Maria. No se abre WhatsApp: solo se lee el href del botón.
+// Preselección del visitante, de principio a fin: ♡ en la rejilla de un álbum (en el móvil, dos toques en la foto),
+// clic (dos toques) en la foto ampliada, comentario, barra de arriba → /es/seleccion/, nombre → enlace de WhatsApp
+// con la preselección dentro, y ese enlace abierto como lo vería Maria; y un álbum entero («Me gusta el álbum»).
+// No se abre WhatsApp: solo se lee el href del botón.
 import { expect, test, type Page } from '@playwright/test';
-import { isMobile } from './helpers';
+import { doubleTap, isMobile } from './helpers';
 
 const NOTE = 'Me encanta esta luz';
 
@@ -18,22 +19,23 @@ async function albumWithPhotos(page: Page): Promise<string> {
 /** La foto del álbum de la URL (al bajar se cargan debajo otros álbumes con las mismas posiciones). */
 const gallery = (page: Page, selector: string) => page.locator(`#albumGallery ${selector}`);
 
-/** Abre la foto i en el visor: con ratón, un clic en ella; en el carrusel del móvil, su botón de la esquina. */
-const openPhoto = (page: Page, i: number, mobile: boolean) =>
-  gallery(page, `${mobile ? '.album-expand' : '.album-photo'}[data-i="${i}"]`).click();
+/** Abre la foto i en el visor: un clic en ella (en el carrusel del móvil, un toque: se abre a los 300 ms). */
+async function openPhoto(page: Page, i: number) {
+  await gallery(page, `.album-photo[data-i="${i}"]`).click();
+  await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
+  await expect(page.locator('#albLbCount')).toHaveText(new RegExp(`^${i + 1} / `));
+}
 
 /**
- * Clic (o toque) sobre la foto ampliada: la guarda, y otro la quita. Con ratón, el escenario recibe el clic en el
- * sitio de la foto; en el móvil (visor vertical), se toca la foto que se ve.
+ * Sobre la foto ampliada: con ratón, un clic la guarda (y otro la quita): el escenario recibe el clic en el sitio de
+ * la foto. En el móvil (visor vertical), dos toques en la foto que se ve la guardan, como en Instagram.
  */
 async function clickOnPhoto(page: Page, mobile = false) {
   if (mobile) {
     const n = Number((await page.locator('#albLbCount').textContent())!.split(' / ')[0]);
     const pic = page.locator('#albLbReel .alb-lb-slide').nth(n - 1).locator('img');
     await expect.poll(() => pic.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-    const box = (await pic.boundingBox())!;
-    const at = { x: box.x + box.width / 2, y: box.y + box.height / 3 };
-    await page.touchscreen.tap(at.x, at.y);
+    await doubleTap(page, pic);
     return;
   }
   const img = page.locator('#albLbImg');
@@ -64,8 +66,8 @@ test.describe('preselección', () => {
     const bar = page.locator('#selBar');
     await expect(bar).toBeHidden();
     const firstHeart = gallery(page, '.album-heart[data-i="0"]');
-    // con ratón, el ♡ de la foto; en el móvil, «♡ Me gusta» bajo el carrusel (la foto que se ve: la primera)
-    if (isMobile(info)) await page.locator('.album-chapter').first().locator('[data-post-like]').tap();
+    // con ratón, el ♡ de la foto; en el móvil, dos toques en la foto del carrusel
+    if (isMobile(info)) await doubleTap(page, gallery(page, '.album-photo[data-i="0"]'));
     else await firstHeart.click();
     await expect(firstHeart).toHaveAttribute('aria-pressed', 'true');
     await expect(bar).toBeVisible();
@@ -73,7 +75,7 @@ test.describe('preselección', () => {
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'true'); // el ♡ no abre el visor
 
     // 2 · La tercera foto, ampliada: un clic (o un toque) en ella la guarda
-    await openPhoto(page, 2, isMobile(info));
+    await openPhoto(page, 2);
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
     const like = page.locator('#albLbLike');
     await expect(like).toHaveAttribute('aria-pressed', 'false');
@@ -125,6 +127,23 @@ test.describe('preselección', () => {
     expect(errors).toEqual([]);
   });
 
+  test('en el móvil, «♡ Me gusta el álbum» lo guarda entero, como uno solo, y en la preselección lleva al álbum', async ({ page }, info) => {
+    test.skip(!isMobile(info), 'la barra del carrusel es del móvil');
+    const slug = await albumWithPhotos(page);
+    await page.goto(`/es/portafolio/${slug}`);
+    await doubleTap(page, gallery(page, '.album-photo[data-i="0"]')); // y una foto suelta
+    await page.locator('.album-chapter').first().locator('[data-post-like]').tap();
+    const bar = page.locator('#selBar');
+    await expect(bar.locator('[data-count]')).toHaveText('1 álbum · 1 foto');
+    await expect(bar.locator('[data-thumbs] img.is-album')).toHaveCount(1);
+    await bar.locator('a').click();
+    await expect(page.locator('#selCount')).toHaveText('1 álbum · 1 foto');
+    const album = page.locator('#selGrid .sel-card.is-album');
+    await expect(album.locator('.sel-card-kind')).toHaveText(/^Álbum completo · \d+ fotos$/);
+    await album.locator('a.sel-card-photo').click();
+    await expect(page).toHaveURL(new RegExp(`/es/portafolio/${slug}$`));
+  });
+
   test('sin fotos guardadas, la página invita a ver el portafolio', async ({ page }) => {
     await page.goto('/es/seleccion/');
     await expect(page.locator('#selEmpty')).toBeVisible();
@@ -132,12 +151,19 @@ test.describe('preselección', () => {
     await expect(page.locator('#selBar')).toHaveCount(0);
   });
 
-  test('un clic (o toque) en una foto ya guardada la quita', async ({ page }, info) => {
+  test('un clic en una foto ya guardada la quita (en el móvil, dos toques no: la quita «♡ Me gusta»)', async ({ page }, info) => {
     await page.goto(`/es/portafolio/${await albumWithPhotos(page)}`);
-    await openPhoto(page, 1, isMobile(info));
+    await openPhoto(page, 1);
     await clickOnPhoto(page, isMobile(info));
     await expect(page.locator('#albLbLike')).toHaveAttribute('aria-pressed', 'true');
-    await clickOnPhoto(page, isMobile(info));
+    if (isMobile(info)) {
+      await clickOnPhoto(page, true);
+      await expect(page.locator('#albLbBurst')).toHaveClass(/is-on/); // vuelve a latir…
+      await expect(page.locator('#albLbLike')).toHaveAttribute('aria-pressed', 'true'); // …y ahí se queda
+      await page.locator('#albLbLike').tap();
+    } else {
+      await clickOnPhoto(page);
+    }
     await expect(page.locator('#albLbLike')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
     await page.keyboard.press('Escape');

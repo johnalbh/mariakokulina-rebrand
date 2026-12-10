@@ -5,10 +5,11 @@
 //   (#albLbReel) y se pasan deslizando hacia arriba o hacia abajo, de una en una (scroll-snap); solo se
 //   cargan las cercanas a la que se ve.
 // Guardar la foto en la preselección del visitante (src/scripts/selection/store.ts): botón «♡ Me gusta» bajo la
-// foto, o un clic (un toque) en la propia foto; otro clic la quita. Lo anuncia el corazón del centro al pasar el
-// ratón (y en pantallas táctiles unos segundos al abrir). Guardada, admite un comentario para Maria.
-import type { SelectionItem } from '../lib/selection/codec';
-import { photoItem, setStateText, toggleLike } from './selection/like';
+// foto, o en la propia foto: con ratón, un clic (otro la quita); en pantallas táctiles, como en Instagram, dos
+// toques seguidos (nunca la quitan: eso, con el botón). Lo anuncia el corazón del centro al pasar el ratón (y en
+// pantallas táctiles unos segundos al abrir). Guardada, admite un comentario para Maria.
+import { isPhotoItem, type SelectionItem } from '../lib/selection/codec';
+import { photoItem, saveLike, setStateText, toggleLike } from './selection/like';
 import { isFull, getSelection, setNote, subscribe } from './selection/store';
 
 export interface LightboxPhoto { src: string; thumb: string; alt?: string }
@@ -21,7 +22,9 @@ const TOUCH_HINT_MS = 2600;
 /** «Desliza hacia arriba»: se ve este tiempo (o hasta el primer deslizamiento) al abrir el visor vertical. */
 const SWIPE_HINT_MS = 3500;
 /** Duración de la animación del corazón grande (selection.css, sel-burst). */
-const BURST_MS = 900;
+const BURST_MS = 1000;
+/** Pantallas táctiles: dos toques en la foto con menos de esto (ms) entre ellos la guardan. */
+const DOUBLE_TAP_MS = 300;
 /** Visor vertical: en pantallas táctiles (móvil, tableta) y en las estrechas aunque tengan ratón. */
 const VERTICAL_QUERY = '(hover: none), (max-width: 760px)';
 /** Visor vertical: fotos que se cargan por delante de la que se ve (y una por detrás). */
@@ -100,6 +103,8 @@ function setup() {
   let swipeHintShown = false;
   let swipeHintTimer = 0;
   let scrollIdle = 0;
+  /** Pantallas táctiles: cuándo fue el último toque en la foto (dos seguidos la guardan). */
+  let lastTapAt = -Infinity;
   const isOpen = () => root.classList.contains('is-open');
   const wrap = (k: number, n: number) => ((k % n) + n) % n;
 
@@ -113,7 +118,7 @@ function setup() {
   /** ♡, comentario y miniaturas marcadas según la preselección guardada. */
   const syncSelection = () => {
     if (!album) return;
-    const items = new Map(getSelection().items.map((it) => [it.src, it]));
+    const items = new Map(getSelection().items.filter(isPhotoItem).map((it) => [it.src, it]));
     const saved = items.get(album.photos[index]?.src ?? '');
     const on = Boolean(saved);
     likeBtn.setAttribute('aria-pressed', String(on));
@@ -192,6 +197,7 @@ function setup() {
     if (!album) return;
     const n = album.photos.length;
     index = wrap(k, n);
+    lastTapAt = -Infinity; // un toque en la foto anterior y otro en esta no son dos toques
     const p = album.photos[index];
     if (vertical) {
       loadAround(index);
@@ -279,13 +285,22 @@ function setup() {
     show(k, false);
   }, { passive: true });
   reel.addEventListener('load', (e) => { if (e.target === currentImg()) placeOnPhoto(); }, true);
-  // En la foto: un clic (un toque) la guarda o la quita, como dice el corazón del centro. En el fondo blanco:
-  // cerrar, salvo en el visor vertical táctil (ahí se toca sin querer al deslizar; se cierra con la ✕).
+  // En la foto, como dice el corazón del centro: con ratón, un clic la guarda o la quita; en pantallas táctiles,
+  // dos toques la guardan (y un toque suelto no hace nada). En el fondo blanco: cerrar, salvo en el visor vertical
+  // táctil (ahí se toca sin querer al deslizar; se cierra con la ✕).
   stage.addEventListener('click', (e) => {
     if (!onSurface(e)) return; // flechas, contador
-    if (insidePhoto(e)) {
+    if (!insidePhoto(e)) {
+      if (!(vertical && touchOnly())) close();
+    } else if (!touchOnly()) {
       if (toggleCurrent()) playBurst();
-    } else if (!(vertical && touchOnly())) close();
+    } else {
+      const now = Date.now();
+      const double = now - lastTapAt < DOUBLE_TAP_MS;
+      lastTapAt = now;
+      const item = double ? current() : null;
+      if (item && saveLike(item)) playBurst();
+    }
   });
   // Con ratón: el corazón del centro aparece solo mientras el puntero está sobre la foto
   stage.addEventListener('mousemove', (e) => stage.classList.toggle('is-over-photo', onSurface(e) && insidePhoto(e)));

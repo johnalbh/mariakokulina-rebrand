@@ -2,9 +2,11 @@
 // · cada foto abre el visor en su posición; su ♡ la guarda o la quita (un toque) sin abrir nada
 //   (src/scripts/selection/);
 // · en el móvil, cada álbum es como una publicación de Instagram (por defecto): sus fotos en un carrusel que se
-//   pasa de lado, con puntos debajo, «♡ Me gusta» para la foto que se ve y su número; o cuadrícula (se recuerda).
-//   En el carrusel, tocar la foto la guarda en la preselección con un corazón que late (otro toque la quita), y
-//   el botón de la esquina la abre en grande. Al abrir el primer álbum, «Toca la foto para guardarla», una vez;
+//   pasa de lado, con puntos debajo, «♡ Me gusta el álbum» (el álbum entero, un solo elemento de la preselección)
+//   y el número de la foto; o cuadrícula (se recuerda). En el carrusel, como en Instagram, dos toques en la foto
+//   la guardan con un corazón grande que late (si ya estaba, ahí se queda; la quita su ♡ de la esquina, que solo
+//   tienen las guardadas) y un toque la abre en grande. Al abrir el primer álbum, «Toca dos veces para
+//   guardarla», una vez;
 // · «Sigue bajando»: aviso discreto abajo al abrir el álbum, que se va en cuanto se baja;
 // · al bajar hasta el final se carga debajo el siguiente álbum publicado (GET /api/albums/[slug], molde
 //   <template id="albumChapterTpl">), y así hasta verlos todos. La URL, el título de la pestaña y el selector
@@ -13,8 +15,9 @@ import { photoSrcset, postRatio } from '../lib/albums/types';
 import { track } from './analytics';
 import { openLightbox, type LightboxAlbum } from './lightbox';
 import { markSeen } from './seen-albums';
-import { photoItem, setStateText, toggleLike } from './selection/like';
-import { getSelection, isSelected, subscribe } from './selection/store';
+import { isPhotoItem } from '../lib/selection/codec';
+import { albumItem, photoItem, saveLike, setStateText, toggleLike } from './selection/like';
+import { getSelection, isAlbumSaved, subscribe } from './selection/store';
 
 /** Datos de la página para el scroll infinito (<script id="albumFeedData">). */
 interface FeedConfig {
@@ -22,23 +25,28 @@ interface FeedConfig {
   /** Los demás álbumes publicados, empezando por el que va después de este. */
   next: string[];
   categories: Record<string, string>;
-  labels: { album: string; photos: string; loading: string; seenAll: string; tapToSave?: string };
+  labels: { album: string; photos: string; loading: string; seenAll: string; doubleTapToSave?: string };
 }
 
 interface ApiPhoto { src: string; thumb: string; mid?: string; w: number; h: number; alt: string }
 /** Álbum tal como lo devuelve GET /api/albums/[slug] (src/pages/api/albums/[slug].ts). */
-interface ApiAlbum { slug: string; title: string; pageTitle?: string; category: string; location: string; date: string; photos: ApiPhoto[] }
+interface ApiAlbum { slug: string; title: string; pageTitle?: string; category: string; location: string; date: string; cover?: number; photos: ApiPhoto[] }
 
-/** Un álbum pintado en la página: el de la URL o uno de los cargados debajo. `index`: la foto que se ve en su carrusel. */
-interface Chapter { slug: string; pageTitle: string; album: LightboxAlbum; el: HTMLElement; index: number }
+/**
+ * Un álbum pintado en la página: el de la URL o uno de los cargados debajo. `index`: la foto que se ve en su
+ * carrusel · `cover`: la de su portada (la que lo representa si se guarda entero).
+ */
+interface Chapter { slug: string; pageTitle: string; album: LightboxAlbum; el: HTMLElement; index: number; cover: number }
 
 /** «Sigue bajando» aparece si en este tiempo (ms) no se ha empezado a bajar (después de la pista del toque). */
 const SCROLL_HINT_DELAY_MS = 3000;
-/** Carrusel: la pista «Toca la foto para guardarla» se ve este tiempo (ms), una vez por visita al sitio. */
+/** Carrusel: la pista «Toca dos veces para guardarla» se ve este tiempo (ms), una vez por visita al sitio. */
 const TAP_HINT_MS = 2600;
 const TAP_HINT_KEY = 'mk-album-tap-hint';
 /** Duración del corazón que late sobre la foto al guardarla (selection.css, sel-burst). */
-const BURST_MS = 900;
+const BURST_MS = 1000;
+/** Carrusel: dos toques en la misma foto con menos de esto (ms) entre ellos la guardan; uno solo la abre después. */
+const DOUBLE_TAP_MS = 300;
 /** Pantallas en las que la vista de fotos grandes es el carrusel (album.css). */
 const CAROUSEL_QUERY = '(max-width: 640px)';
 /** …y se va al bajar más de esto (px). */
@@ -67,7 +75,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const canObserve = () => typeof IntersectionObserver === 'function';
 
 const root = document.getElementById('albumFeed');
-/** Se ve el carrusel (móvil, vista de fotos grandes): tocar la foto la guarda en vez de abrirla. */
+/** Se ve el carrusel (móvil, vista de fotos grandes): dos toques en la foto la guardan, uno la abre. */
 const inCarousel = () =>
   Boolean(root) && !root!.classList.contains('is-grid') && typeof matchMedia === 'function' && matchMedia(CAROUSEL_QUERY).matches;
 const chapters = new Map<Element, Chapter>();
@@ -93,7 +101,7 @@ function burst(photo: HTMLElement) {
 
 /**
  * Carrusel: la primera vez que se abre un álbum en la visita, el centro de la primera foto enseña un momento
- * cómo guardarla (el corazón y «Toca la foto para guardarla»), como el visor.
+ * cómo guardarla: el corazón con la bandera, que late dos veces, y «Toca dos veces para guardarla».
  */
 function tapHint(chapter: Chapter, text: string | undefined) {
   const photo = chapter.el.querySelector<HTMLElement>('[data-gallery] .album-photo');
@@ -138,7 +146,7 @@ function paintDots(dots: HTMLElement, index: number) {
   });
 }
 
-/** La barra de la publicación (puntos, ♡ y nº) según la foto que se ve; pide ya las siguientes. */
+/** La barra de la publicación (puntos, ♡ del álbum y nº) según la foto que se ve; pide ya las siguientes. */
 function paintPost(chapter: Chapter) {
   const bar = chapter.el.querySelector<HTMLElement>('[data-post-bar]');
   if (!bar) return;
@@ -148,7 +156,7 @@ function paintPost(chapter: Chapter) {
   if (count) count.textContent = `${chapter.index + 1} / ${chapter.album.photos.length}`;
   const like = bar.querySelector<HTMLElement>('[data-post-like]');
   if (like) {
-    const on = isSelected(chapter.album.photos[chapter.index]?.src ?? '');
+    const on = isAlbumSaved(chapter.slug);
     like.setAttribute('aria-pressed', String(on));
     like.querySelectorAll<HTMLElement>('[data-on]').forEach((label) => setStateText(label, on));
   }
@@ -211,11 +219,11 @@ function initPost(chapter: Chapter) {
   paintPost(chapter);
 }
 
-/** Cada ♡ de la página (el de cada foto y el de cada carrusel), marcado si su foto está en la preselección. */
+/** Cada ♡ de la página: el de cada foto, si está guardada, y el de cada carrusel, si lo está el álbum entero. */
 function syncHearts() {
   if (!root) return;
   chapters.forEach(paintPost);
-  const saved = new Set(getSelection().items.map((it) => it.src));
+  const saved = new Set(getSelection().items.filter(isPhotoItem).map((it) => it.src));
   root.querySelectorAll<HTMLElement>('.album-heart').forEach((heart) => {
     const photo = chapterOf(heart)?.album.photos[Number(heart.dataset.i)];
     if (!photo) return;
@@ -226,21 +234,44 @@ function syncHearts() {
   });
 }
 
+/** Primer toque en una foto del carrusel, a la espera de un segundo (ver tapPhoto). */
+let lastTap: { photo: HTMLElement; at: number; timer: number } | null = null;
+
+function cancelTap() {
+  if (lastTap) clearTimeout(lastTap.timer);
+  lastTap = null;
+}
+
+/**
+ * Carrusel, como en Instagram: dos toques seguidos en la foto la guardan con el corazón grande (si ya estaba, ahí
+ * se queda y el corazón vuelve a latir) y uno solo la abre en grande, en cuanto ya no puede llegar el segundo; si
+ * entretanto se ha deslizado a otra foto, no (se mira al final: el carrusel puede seguir encajando tras el toque).
+ */
+function tapPhoto(chapter: Chapter, photo: HTMLElement, i: number) {
+  const now = Date.now();
+  if (lastTap && lastTap.photo === photo && now - lastTap.at < DOUBLE_TAP_MS) {
+    clearTimeout(lastTap.timer);
+    lastTap = { photo, at: now, timer: 0 }; // un tercer toque seguido vuelve a guardar, no abre
+    const p = chapter.album.photos[i];
+    if (p && saveLike(photoItem(p, chapter.album.title))) burst(photo);
+    return;
+  }
+  cancelTap();
+  const timer = window.setTimeout(() => {
+    lastTap = null;
+    if (chapter.index === i) openLightbox(chapter.album, i);
+  }, DOUBLE_TAP_MS);
+  lastTap = { photo, at: now, timer };
+}
+
 root?.addEventListener('click', (e) => {
   const target = e.target as Element;
-  // ♡ bajo el carrusel: la foto que se ve
+  // ♡ bajo el carrusel: el álbum entero
   const postLike = target.closest<HTMLElement>('[data-post-like]');
   const post = postLike ? chapterOf(postLike) : undefined;
   if (post) {
-    const p = post.album.photos[post.index];
-    if (p) toggleLike(photoItem(p, post.album.title));
-    return;
-  }
-  // Botón de la esquina (carrusel): abrir la foto en grande
-  const expand = target.closest<HTMLElement>('.album-expand');
-  const expanded = expand ? chapterOf(expand) : undefined;
-  if (expand && expanded) {
-    openLightbox(expanded.album, Number(expand.dataset.i));
+    const item = albumItem(post.album, post.slug, post.cover);
+    if (item) toggleLike(item);
     return;
   }
   const heart = target.closest<HTMLElement>('.album-heart');
@@ -253,9 +284,8 @@ root?.addEventListener('click', (e) => {
     if (p) toggleLike(photoItem(p, chapter.album.title));
   } else if (photo) {
     const i = Number(photo.dataset.i);
-    const p = chapter.album.photos[i];
-    if (!inCarousel()) openLightbox(chapter.album, i);
-    else if (p && toggleLike(photoItem(p, chapter.album.title))) burst(photo); // guardada (otro toque la quita)
+    if (inCarousel()) tapPhoto(chapter, photo, i);
+    else openLightbox(chapter.album, i);
   }
 });
 
@@ -368,7 +398,7 @@ function fillCell(cell: HTMLElement, p: ApiPhoto, i: number, total: number): HTM
   }
   const num = cell.querySelector('.alb-num');
   if (num) num.textContent = pad(i + 1);
-  cell.querySelectorAll<HTMLElement>('.album-heart, .album-expand').forEach((b) => {
+  cell.querySelectorAll<HTMLElement>('.album-heart').forEach((b) => {
     b.dataset.i = String(i);
     b.setAttribute('aria-label', (b.getAttribute('aria-label') ?? '').replace(/\(\d+\)$/, `(${i + 1})`));
   });
@@ -396,6 +426,7 @@ function addChapter(data: ApiAlbum, tpl: HTMLTemplateElement, before: Element, c
     pageTitle: data.pageTitle || data.title,
     el: section,
     index: 0,
+    cover: data.cover ?? 0,
     album: {
       title: data.title,
       meta: [category, data.location, data.date].filter(Boolean).join(' · '),
@@ -475,18 +506,18 @@ function infiniteFeed(config: FeedConfig) {
 
 // ── Arranque ──
 
-const first = readJson<LightboxAlbum>('albumLightboxData');
+const first = readJson<LightboxAlbum & { cover?: number }>('albumLightboxData');
 const config = readJson<FeedConfig>('albumFeedData');
 const firstEl = root?.querySelector<HTMLElement>('.album-chapter');
 if (first && firstEl) {
-  firstChapter = { slug: firstEl.dataset.slug ?? '', pageTitle: document.title, album: first, el: firstEl, index: 0 };
+  firstChapter = { slug: firstEl.dataset.slug ?? '', pageTitle: document.title, album: first, el: firstEl, index: 0, cover: first.cover ?? 0 };
   active = firstChapter;
   register(firstChapter);
   if (firstChapter.slug) markSeen(firstChapter.slug, [firstChapter.slug, ...(config?.next ?? [])]);
   if (config) infiniteFeed(config);
 }
 views();
-if (firstChapter) tapHint(firstChapter, config?.labels.tapToSave); // después de views(): en la cuadrícula, no
+if (firstChapter) tapHint(firstChapter, config?.labels.doubleTapToSave); // después de views(): en la cuadrícula, no
 scrollHint();
 syncHearts();
 subscribe(syncHearts);

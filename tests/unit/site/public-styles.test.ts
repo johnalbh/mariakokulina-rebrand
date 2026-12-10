@@ -10,7 +10,53 @@ const read = (file: string) => readFileSync(resolve(STYLES, file), 'utf8');
 const publicCss = () =>
   [...read('index.css').matchAll(/@import '\.\/([^']+)'/g)].map((m) => read(m[1])).join('\n');
 
+/** Las reglas del CSS, con las @-reglas (@media…) que las envuelven. */
+function cssRules(css: string): { at: string[]; selector: string; body: string }[] {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const out: { at: string[]; selector: string; body: string }[] = [];
+  const at: string[] = [];
+  let head = '';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '{') {
+      const name = head.split(';').pop()!.trim();
+      head = '';
+      if (name.startsWith('@')) { at.push(name); continue; }
+      const close = text.indexOf('}', i);
+      out.push({ at: [...at], selector: name, body: text.slice(i + 1, close) });
+      i = close;
+    } else if (c === '}') {
+      at.pop();
+      head = '';
+    } else {
+      head += c;
+    }
+  }
+  return out;
+}
+
 describe('estilos de la web pública', () => {
+  it('en pantallas táctiles nada aparece con :hover (en el iPhone, el primer toque solo «pasaba por encima»: el álbum o la foto no se abrían hasta el segundo)', () => {
+    const reveals = /(?:^|;)\s*(?:opacity:\s*1\b|visibility:\s*visible)/;
+    const offenders = cssRules(publicCss())
+      .filter((r) => r.selector.includes(':hover') && reveals.test(r.body) && !r.at.some((a) => /\(hover:\s*hover\)/.test(a)))
+      .map((r) => r.selector);
+    expect(offenders).toEqual([]);
+  });
+
+  it('el lector de reglas ve las @media que envuelven cada regla', () => {
+    expect(cssRules('.a { color: red } @media (hover: hover) { .b:hover .c { opacity: 1; } }')).toEqual([
+      { at: [], selector: '.a', body: ' color: red ' },
+      { at: ['@media (hover: hover)'], selector: '.b:hover .c', body: ' opacity: 1; ' },
+    ]);
+  });
+
+  it('carrusel del móvil: solo las fotos guardadas llevan su ♡ (en la esquina; tocarlo la quita)', () => {
+    const css = publicCss();
+    expect(css).toMatch(/\.album:not\(\.is-grid\) \.album-cell:not\(\.is-saved\) \.album-heart \{ display: none; \}/);
+    expect(css).not.toMatch(/\.album:not\(\.is-grid\) \.album-heart \{ display: none; \}/);
+  });
+
   it('el número de las miniaturas (.alb-num, visor y rejilla) tiene su estilo base fuera de admin.css', () => {
     // Antes solo estaba en admin.css: en la web, los números del visor salían sin formato
     expect(publicCss()).toMatch(/(^|\n)\.alb-num \{[^}]*position: absolute/);
@@ -18,7 +64,7 @@ describe('estilos de la web pública', () => {
 
   it('las vistas del álbum en el móvil (carrusel con puntos, ♡ y nº de la foto) están en la web pública', () => {
     const css = publicCss();
-    for (const rule of ['.album-views', '.album-post-bar', '.album-dots', '.album-post-like', '.album-post-count', '.album-scroll-hint', '.album-chapter-arrow', '.album-expand', '.album-burst', '.album-tap-hint', '.alb-lb-reel', '.alb-lb-slide', '.alb-lb-swipe', '.alb-lb-count', '.pf-new']) {
+    for (const rule of ['.album-views', '.album-post-bar', '.album-dots', '.album-post-like', '.album-post-count', '.album-scroll-hint', '.album-chapter-arrow', '.album-burst', '.album-tap-hint', '.alb-lb-reel', '.alb-lb-slide', '.alb-lb-swipe', '.alb-lb-count', '.pf-new']) {
       expect(css, rule).toContain(rule);
     }
   });

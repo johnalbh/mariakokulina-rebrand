@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 // Barra de arriba con la preselección (src/scripts/selection/bar.ts) sobre el marcado real de Layout.astro:
-// oculta sin fotos, número con singular/plural, miniaturas (las últimas primero, máx. 8 + «+N»), latido al
-// añadir y el aviso de la primera foto guardada, una sola vez.
+// oculta sin fotos, número con singular/plural (y los álbumes enteros aparte), miniaturas (las últimas primero,
+// máx. 8 + «+N»), latido al añadir y el aviso de la primera foto guardada, una sola vez.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import Layout from '../../../src/layouts/Layout.astro';
 import { bodyOf, isolateListeners, renderAstro } from '../site/helpers';
 
@@ -15,16 +15,18 @@ type Store = typeof import('../../../src/scripts/selection/store');
 
 isolateListeners();
 
-let page = '';
+const pages: Record<string, string> = {};
 beforeAll(async () => {
-  const html = await renderAstro(Layout, { props: { lang: 'es', title: 'T', description: 'D' }, slots: { default: '<main></main>' } });
-  page = bodyOf(html).replace(/<script(?![^>]*type="application\/json")[\s\S]*?<\/script>/g, '');
+  for (const lang of ['es', 'uk'] as const) {
+    const html = await renderAstro(Layout, { props: { lang, title: 'T', description: 'D' }, slots: { default: '<main></main>' } });
+    pages[lang] = bodyOf(html).replace(/<script(?![^>]*type="application\/json")[\s\S]*?<\/script>/g, '');
+  }
 });
 
 let store: Store;
 /** Monta la página y arranca la barra con módulos nuevos (barra y almacén comparten el mismo módulo). */
-async function start() {
-  document.body.innerHTML = page;
+async function start(lang: 'es' | 'uk' = 'es') {
+  document.body.innerHTML = pages[lang];
   vi.resetModules();
   store = await import('../../../src/scripts/selection/store');
   const { selectionBar } = await import('../../../src/scripts/selection/bar');
@@ -36,6 +38,8 @@ const counter = () => bar().querySelector('[data-count]')!.textContent;
 const thumbs = () => [...bar().querySelectorAll<HTMLElement>('[data-thumbs] > *')];
 const tip = () => bar().querySelector<HTMLElement>('.sel-bar-tip')!;
 const photo = (n: number) => ({ src: `/photos/albums/boda/${n}.jpg`, thumb: `/photos/albums/boda/${n}-thumb.jpg` });
+/** «Me gusta el álbum»: el álbum entero, con su portada (que también puede estar guardada como foto suelta). */
+const album = (slug: string, count = 34) => ({ ...photo(1), title: 'Boda', album: slug, count });
 
 afterEach(() => {
   vi.useRealTimers();
@@ -62,6 +66,43 @@ describe('barra de la preselección', () => {
     expect(counter()).toBe('1 foto');
     store.toggle(photo(2));
     expect(counter()).toBe('2 fotos');
+  });
+
+  it('un álbum entero cuenta aparte: «1 álbum», «1 álbum · 1 foto», «2 álbumes · 1 foto»', async () => {
+    await start();
+    store.toggle(album('boda-ana'));
+    expect(bar().hidden).toBe(false);
+    expect(counter()).toBe('1 álbum');
+    store.toggle(photo(1)); // su portada, también como foto suelta
+    expect(counter()).toBe('1 álbum · 1 foto');
+    store.toggle(album('boda-eva'));
+    expect(counter()).toBe('2 álbumes · 1 foto');
+  });
+
+  it('en ucraniano, con sus plurales: «1 альбом», «3 альбоми · 2 фото», «5 альбомів»', async () => {
+    await start('uk');
+    store.toggle(album('a1'));
+    expect(counter()).toBe('1 альбом');
+    store.toggle(album('a2'));
+    store.toggle(album('a3'));
+    store.toggle(photo(1));
+    store.toggle(photo(2));
+    expect(counter()).toBe('3 альбоми · 2 фото');
+    store.toggle(photo(1));
+    store.toggle(photo(2));
+    store.toggle(album('a4'));
+    store.toggle(album('a5'));
+    expect(counter()).toBe('5 альбомів');
+  });
+
+  it('la miniatura de un álbum entero es su portada, como un montón de fotos', async () => {
+    await start();
+    store.toggle(photo(2));
+    store.toggle(album('boda-ana'));
+    const [first, second] = thumbs();
+    expect(first.getAttribute('src')).toBe(photo(1).thumb);
+    expect(first.classList.contains('is-album')).toBe(true);
+    expect(second.classList.contains('is-album')).toBe(false);
   });
 
   it('al vaciarse vuelve a ocultarse', async () => {
@@ -121,12 +162,36 @@ describe('barra de la preselección', () => {
     });
     const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
     store.toggle(photo(1));
-    expect(scrollBy).toHaveBeenCalledWith({ top: 48, left: 0, behavior: 'instant' }); // sin animación
+    expect(scrollBy).toHaveBeenCalledWith(0, 48);
     store.toggle(photo(2)); // ya estaba visible: nada que compensar
     expect(scrollBy).toHaveBeenCalledTimes(1);
     store.clear();
-    expect(scrollBy).toHaveBeenLastCalledWith({ top: -48, left: 0, behavior: 'instant' });
+    expect(scrollBy).toHaveBeenLastCalledWith(0, -48);
     vi.restoreAllMocks();
+  });
+
+  it('la compensación no se ve ni usa behavior: «instant» (un Safari que no lo conoce lanzaba un error y la barra no se pintaba)', async () => {
+    await start();
+    const html = document.documentElement;
+    html.style.scrollBehavior = 'smooth'; // como la web (base.css)
+    const main = document.querySelector('main')!;
+    let top = 100;
+    vi.spyOn(main, 'getBoundingClientRect').mockImplementation(() => ({ top }) as DOMRect);
+    vi.spyOn(bar(), 'hidden', 'set').mockImplementation(function (this: HTMLElement, v: boolean) {
+      top = v ? 100 : 148;
+      this.toggleAttribute('hidden', v);
+    });
+    const during: string[] = [];
+    vi.spyOn(window, 'scrollBy').mockImplementation(((...args: unknown[]) => {
+      if (typeof args[0] === 'object') throw new TypeError("The provided value 'instant' is not a valid enum value");
+      during.push(html.style.scrollBehavior);
+    }) as typeof window.scrollBy);
+    store.toggle(photo(1));
+    expect(during).toEqual(['auto']); // al momento, sin animación
+    expect(html.style.scrollBehavior).toBe('smooth'); // y se deja como estaba
+    expect(counter()).toBe('1 foto');
+    vi.restoreAllMocks();
+    html.style.scrollBehavior = '';
   });
 
   it('al cargar la página con fotos guardadas, no desplaza nada', async () => {

@@ -36,6 +36,30 @@ describe('guardar y quitar', () => {
     expect(localStorage.getItem(KEY)).toBeNull(); // vacía: no deja nada guardado
   });
 
+  it('un álbum entero se guarda y se quita aparte de su portada (que también puede estar guardada)', () => {
+    const album = { ...A, album: 'boda-ana', count: 34 };
+    expect(store.toggle(album)).toBe(true);
+    expect(store.isAlbumSaved('boda-ana')).toBe(true);
+    expect(store.isSelected(A.src)).toBe(false); // su portada no cuenta como foto guardada
+    expect(store.toggle(A)).toBe(true);
+    expect(store.count()).toBe(2);
+    expect(store.toggle(album)).toBe(false); // otro toque al álbum: se va solo el álbum
+    expect(store.isAlbumSaved('boda-ana')).toBe(false);
+    expect(store.isSelected(A.src)).toBe(true);
+  });
+
+  it('remove y setNote van por la clave (la foto, o «album:<slug>»)', () => {
+    const album = { ...A, album: 'boda-ana', count: 34 };
+    store.toggle(A);
+    store.toggle(album);
+    store.setNote(album, 'Todo el álbum');
+    expect(store.getSelection().items.map((it) => it.note)).toEqual([undefined, 'Todo el álbum']);
+    store.remove('album:boda-ana');
+    expect(store.getSelection().items).toEqual([A]);
+    store.remove(A.src);
+    expect(store.count()).toBe(0);
+  });
+
   it('conserva el orden en que se guardaron', () => {
     store.toggle(B);
     store.toggle(A);

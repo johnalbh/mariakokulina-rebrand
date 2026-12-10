@@ -59,14 +59,20 @@
 .hero-frame-heart svg { width: 22px; height: 22px; }
 .hero-frame-heart .heart-fill { opacity: 0; transition: opacity 0.4s var(--ease) 0.2s; }
 .hero-frame-heart .heart-line { transition: stroke 0.4s var(--ease) 0.2s; }
-.hero-frame:hover .hero-frame-heart, .hero-frame:focus-visible .hero-frame-heart,
-.pf-item:hover .hero-frame-heart, .pf-item:focus-within .hero-frame-heart {
+.hero-frame:focus-visible .hero-frame-heart, .pf-item:focus-within .hero-frame-heart {
   opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); transition-delay: 0s;
 }
-.hero-frame:hover .heart-fill, .hero-frame:focus-visible .heart-fill,
-.pf-item:hover .heart-fill, .pf-item:focus-within .heart-fill { opacity: 1; }
-.hero-frame:hover .heart-line, .hero-frame:focus-visible .heart-line,
-.pf-item:hover .heart-line, .pf-item:focus-within .heart-line { stroke: rgba(30,30,30,0.35); }
+.hero-frame:focus-visible .heart-fill, .pf-item:focus-within .heart-fill { opacity: 1; }
+.hero-frame:focus-visible .heart-line, .pf-item:focus-within .heart-line { stroke: rgba(30,30,30,0.35); }
+/* Solo con ratón: en el iPhone, un :hover que hace aparecer algo se queda con el primer toque y el álbum o la
+   foto no se abren hasta el segundo */
+@media (hover: hover) {
+  .hero-frame:hover .hero-frame-heart, .pf-item:hover .hero-frame-heart {
+    opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); transition-delay: 0s;
+  }
+  .hero-frame:hover .heart-fill, .pf-item:hover .heart-fill { opacity: 1; }
+  .hero-frame:hover .heart-line, .pf-item:hover .heart-line { stroke: rgba(30,30,30,0.35); }
+}
 
 /* «Ampliar foto» (ZoomHint.astro) bajo el corazón; el corazón sube para dejarle sitio */
 .photo-zoom {
@@ -77,8 +83,10 @@
 }
 .photo-zoom svg { width: 14px; height: 14px; flex: none; }
 .hero-frame .hero-frame-heart { top: calc(50% - 26px); }
-.hero-frame:hover .photo-zoom, .hero-frame:focus-visible .photo-zoom,
-.album-cell:hover .photo-zoom, .album-photo:focus-visible .photo-zoom { opacity: 1; transform: translate(-50%, -50%); }
+.hero-frame:focus-visible .photo-zoom, .album-photo:focus-visible .photo-zoom { opacity: 1; transform: translate(-50%, -50%); }
+@media (hover: hover) {
+  .hero-frame:hover .photo-zoom, .album-cell:hover .photo-zoom { opacity: 1; transform: translate(-50%, -50%); }
+}
 /* En pantallas táctiles no hay hover: un toque ya abre la foto */
 @media (hover: none) { .photo-zoom { display: none; } }
 .pf-item-photo { position: relative; }

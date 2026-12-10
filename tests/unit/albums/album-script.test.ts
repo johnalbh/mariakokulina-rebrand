@@ -221,38 +221,114 @@ describe('album.ts: en una pantalla táctil ancha (tableta)', () => {
 
 });
 
-describe('album.ts: carrusel del móvil, un toque en la foto la guarda (como el «me gusta» de Instagram)', () => {
-  const expand = (i: number) => document.querySelector<HTMLElement>(`#albumGallery .album-expand[data-i="${i}"]`)!;
+describe('album.ts: carrusel del móvil, como en Instagram: dos toques guardan la foto, uno la abre', () => {
   const tapHint = () => document.querySelector<HTMLElement>('.album-tap-hint');
+  const burst = (i: number) => photoBtn(i).querySelector('.album-burst');
   beforeEach(() => { phone(); sessionStorage.clear(); });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); sessionStorage.clear(); localStorage.clear(); });
 
-  it('un toque la guarda con el corazón que late, sin abrir nada (sigue en la misma foto); otro, la quita', async () => {
+  it('dos toques seguidos la guardan con el corazón grande, sin abrir nada; su ♡ de la esquina la marca', async () => {
     vi.useFakeTimers();
     await load();
     photoBtn(1).click();
-    expect(store.isSelected(src('p2'))).toBe(true);
-    expect(lightbox.openLightbox).not.toHaveBeenCalled();
-    expect(photoBtn(1).querySelector('.album-burst svg')).not.toBeNull();
-    expect(photoBtn(1).querySelector('.album-burst')!.getAttribute('aria-hidden')).toBe('true');
-    vi.advanceTimersByTime(1000);
-    expect(photoBtn(1).querySelector('.album-burst')).toBeNull();
+    vi.advanceTimersByTime(150);
     photoBtn(1).click();
-    expect(store.count()).toBe(0);
-    expect(photoBtn(1).querySelector('.album-burst')).toBeNull(); // quitarla no hace latir el corazón
+    expect(store.isSelected(src('p2'))).toBe(true);
+    expect(store.getSelection().items).toEqual([{ src: src('p2'), thumb: '/photos/albums/boda/p2-thumb.jpg', title: 'Boda en Ronda' }]);
+    expect(burst(1)!.querySelector('svg')).not.toBeNull();
+    expect(burst(1)!.getAttribute('aria-hidden')).toBe('true');
+    expect(heart(1).getAttribute('aria-pressed')).toBe('true');
+    expect(heart(1).closest('.album-cell')!.classList.contains('is-saved')).toBe(true);
+    vi.advanceTimersByTime(1000);
+    expect(burst(1)).toBeNull();
+    expect(lightbox.openLightbox).not.toHaveBeenCalled(); // ni después: el segundo toque cancela la apertura
+  });
+
+  it('dos toques en una foto ya guardada: ahí se queda (nunca la quitan) y el corazón vuelve a latir', async () => {
+    vi.useFakeTimers();
+    await load();
+    store.toggle({ src: src('p2'), title: 'Boda en Ronda' });
+    photoBtn(1).click();
+    photoBtn(1).click();
+    expect(store.count()).toBe(1);
+    expect(burst(1)).not.toBeNull();
+    vi.advanceTimersByTime(1000);
+    photoBtn(1).click(); // un tercer toque seguido: vuelve a latir, no abre
+    photoBtn(1).click();
+    vi.advanceTimersByTime(1000);
+    expect(store.count()).toBe(1);
     expect(lightbox.openLightbox).not.toHaveBeenCalled();
   });
 
-  it('el botón de la esquina abre la foto en grande, en su posición, sin guardarla', async () => {
+  it('su ♡ de la esquina la quita (sin abrirla)', async () => {
     await load();
-    expect(expand(2).getAttribute('aria-label')).toBe('Ampliar foto (3)');
-    expand(2).click();
+    photoBtn(1).click();
+    photoBtn(1).click();
+    heart(1).click();
+    expect(store.count()).toBe(0);
+    expect(heart(1).closest('.album-cell')!.classList.contains('is-saved')).toBe(false);
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+  });
+
+  it('un toque solo la abre en grande, en su posición, en cuanto ya no puede llegar el segundo (300 ms)', async () => {
+    vi.useFakeTimers();
+    await load();
+    const g = document.getElementById('albumGallery')!;
+    Object.defineProperty(g, 'clientWidth', { configurable: true, value: 400 });
+    g.scrollLeft = 800; // la tercera foto, a la vista
+    g.dispatchEvent(new Event('scroll'));
+    photoBtn(2).click();
+    vi.advanceTimersByTime(299);
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
     expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
     expect(lightbox.openLightbox.mock.calls[0][1]).toBe(2);
     expect(store.count()).toBe(0);
+    expect(burst(2)).toBeNull();
   });
 
-  it('en la cuadrícula, tocar la foto la abre en grande (como antes)', async () => {
+  it('dos toques con más de 300 ms entre ellos son dos toques sueltos: no la guardan', async () => {
+    vi.useFakeTimers();
+    await load();
+    photoBtn(0).click();
+    vi.advanceTimersByTime(350);
+    photoBtn(0).click();
+    vi.advanceTimersByTime(350);
+    expect(store.count()).toBe(0);
+    expect(lightbox.openLightbox).toHaveBeenCalledTimes(2);
+  });
+
+  it('un toque mientras el carrusel aún encaja en esa foto la abre igual (se mira al final)', async () => {
+    vi.useFakeTimers();
+    await load();
+    photoBtn(1).click(); // tocada justo cuando llega…
+    const g = document.getElementById('albumGallery')!;
+    Object.defineProperty(g, 'clientWidth', { configurable: true, value: 400 });
+    g.scrollLeft = 400; // …y el carrusel termina de encajar en ella
+    g.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(300);
+    expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
+    expect(lightbox.openLightbox.mock.calls[0][1]).toBe(1);
+  });
+
+  it('un toque y enseguida deslizar a otra foto: no se abre la que ya se ha ido', async () => {
+    vi.useFakeTimers();
+    await load();
+    photoBtn(0).click();
+    const g = document.getElementById('albumGallery')!;
+    Object.defineProperty(g, 'clientWidth', { configurable: true, value: 400 });
+    g.scrollLeft = 400;
+    g.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(400);
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+  });
+
+  it('ya no hay botón de «ampliar» en la esquina: un toque en la foto la abre', async () => {
+    await load();
+    expect(document.querySelector('.album-expand')).toBeNull();
+  });
+
+  it('en la cuadrícula, tocar la foto la abre en grande al momento (como antes)', async () => {
     localStorage.setItem('mk-album-view', 'grid');
     await load();
     photoBtn(0).click();
@@ -260,13 +336,13 @@ describe('album.ts: carrusel del móvil, un toque en la foto la guarda (como el 
     expect(store.count()).toBe(0);
   });
 
-  it('la primera vez, el centro de la primera foto enseña «Toca la foto para guardarla» un momento; no vuelve a salir', async () => {
+  it('la primera vez, el centro de la primera foto enseña «Toca dos veces para guardarla» un momento; no vuelve a salir', async () => {
     vi.useFakeTimers();
     await load();
     expect(tapHint()!.closest('.album-photo')).toBe(photoBtn(0));
     expect(tapHint()!.getAttribute('aria-hidden')).toBe('true');
-    expect(tapHint()!.querySelector('.album-tap-hint-text')!.textContent).toBe(s.tapToSave);
-    expect(tapHint()!.querySelector('.alb-lb-center-heart svg')).not.toBeNull();
+    expect(tapHint()!.querySelector('.album-tap-hint-text')!.textContent).toBe(s.doubleTapToSave);
+    expect(tapHint()!.querySelector('.alb-lb-center-heart svg .heart-fill')!.getAttribute('fill')).toBe('url(#uaFlag)');
     vi.advanceTimersByTime(20);
     expect(tapHint()!.classList.contains('is-visible')).toBe(true);
     vi.advanceTimersByTime(2600);
@@ -302,38 +378,55 @@ describe('album.ts: carrusel del móvil, como una publicación de Instagram', ()
     el.dispatchEvent(new Event('scroll'));
   };
 
-  it('un punto por foto, el primero resaltado, y «1 / n»', async () => {
+  it('un punto por foto, el primero resaltado, «1 / n» y «♡ Me gusta el álbum»', async () => {
     await load();
     expect(dots()).toHaveLength(3);
     expect(active()).toBe(0);
     expect(count()).toBe('1 / 3');
     expect(like().getAttribute('aria-pressed')).toBe('false');
-    expect(like().querySelector('[data-on]')!.textContent).toBe(s.likeCtaShort);
+    expect(like().querySelector('[data-on]')!.textContent).toBe(s.likeAlbum);
   });
 
-  it('al deslizar de lado, los puntos, el nº y el ♡ siguen a la foto que se ve', async () => {
+  it('al deslizar de lado, los puntos y el nº siguen a la foto que se ve; el ♡ es del álbum entero', async () => {
     await load();
-    store.toggle({ src: src('p2') });
+    store.toggle({ src: src('p2') }); // una foto suelta guardada no es el álbum
     swipeTo(1);
     expect(active()).toBe(1);
     expect(count()).toBe('2 / 3');
-    expect(like().getAttribute('aria-pressed')).toBe('true');
-    expect(like().querySelector('[data-on]')!.textContent).toBe(s.likedCtaShort);
+    expect(like().getAttribute('aria-pressed')).toBe('false');
     swipeTo(2);
     expect(count()).toBe('3 / 3');
-    expect(like().getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('«♡ Me gusta» guarda (y quita) la foto que se ve, con el título del álbum', async () => {
+  it('«♡ Me gusta el álbum» guarda el álbum entero arriba, como uno solo (portada, título, nº de fotos); otro toque lo quita', async () => {
     await load();
     swipeTo(2);
     like().click();
-    expect(store.getSelection().items).toEqual([{ src: src('p3'), title: 'Boda en Ronda' }]);
+    expect(store.getSelection().items).toEqual([
+      { src: src('p1'), thumb: '/photos/albums/boda/p1-thumb.jpg', title: 'Boda en Ronda', album: 'boda', count: 3 },
+    ]);
     expect(like().getAttribute('aria-pressed')).toBe('true');
-    expect(heart(2).getAttribute('aria-pressed')).toBe('true'); // el de la cuadrícula, también
+    expect(like().querySelector('[data-on]')!.textContent).toBe(s.likedAlbum);
+    expect(heart(0).getAttribute('aria-pressed')).toBe('false'); // sus fotos no quedan guardadas una a una
     expect(lightbox.openLightbox).not.toHaveBeenCalled();
+    swipeTo(0);
+    expect(like().getAttribute('aria-pressed')).toBe('true');
     like().click();
     expect(store.count()).toBe(0);
+    expect(like().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('la foto elegida como portada representa al álbum guardado', async () => {
+    const withCover = album({ slug: 'boda', title: 'Boda en Ronda', coverId: 'p3', photos: [photo('p1'), photo('p2'), photo('p3')] });
+    albumsStore.publishedAlbums.mockResolvedValue([withCover]);
+    const container = await AstroContainer.create();
+    const res = await container.renderToResponse(AlbumPage, { params: { lang: 'es', slug: 'boda' } });
+    document.body.innerHTML = stripDevAttrs(bodyOf(await res.text())).replace(/<script(?![^>]*type="application\/(?:ld\+)?json")[\s\S]*?<\/script>/g, '');
+    vi.resetModules();
+    store = await import('../../../src/scripts/selection/store');
+    await import('../../../src/scripts/album');
+    like().click();
+    expect(store.getSelection().items[0]).toMatchObject({ src: src('p3'), album: 'boda', count: 3 });
   });
 
   it('pide ya las dos fotos siguientes a la que se ve (al deslizar no se ve el hueco)', async () => {
@@ -499,9 +592,7 @@ describe('album.ts: al bajar, el siguiente álbum (scroll infinito)', () => {
     expect(img.getAttribute('loading')).toBe('eager'); // la siguiente del carrusel se pide ya
     const btn = cells[1].querySelector<HTMLElement>('.album-photo')!;
     expect(btn.dataset.i).toBe('1');
-    const expandBtn = cells[1].querySelector<HTMLElement>('.album-expand')!;
-    expect(expandBtn.dataset.i).toBe('1');
-    expect(expandBtn.getAttribute('aria-label')).toBe('Ampliar foto (2)');
+    expect(cells[1].querySelector('.album-heart')!.getAttribute('data-i')).toBe('1');
     expect(btn.style.getPropertyValue('--r')).toBe('0.6667');
     expect(btn.getAttribute('aria-label')).toBe('2 / 2');
     expect(cells[1].querySelector('.alb-num')!.textContent).toBe('02');
@@ -532,6 +623,20 @@ describe('album.ts: al bajar, el siguiente álbum (scroll infinito)', () => {
     expect(store.getSelection().items).toEqual([{ src: '/photos/albums/playa/1.jpg', thumb: '/photos/albums/playa/1-thumb.jpg', title: 'Playa en Nerja' }]);
     expect(section.querySelector('.album-heart[data-i="0"]')!.getAttribute('aria-pressed')).toBe('true');
     expect(heart(0).getAttribute('aria-pressed')).toBe('false'); // la misma posición del primer álbum, no
+  });
+
+  it('su «♡ Me gusta el álbum» guarda ese álbum, con la portada que dice la API', async () => {
+    fetchMock.mockResolvedValue(ok({ ...apiAlbum('playa', 'Playa en Nerja', 3), cover: 2 }));
+    await loadFeed();
+    feedObserver().fire(end());
+    await vi.waitFor(() => expect(chapterSlugs()).toHaveLength(2));
+    const section = document.querySelector('.album-chapter[data-slug="playa"]')!;
+    section.querySelector<HTMLElement>('[data-post-like]')!.click();
+    expect(store.getSelection().items).toEqual([
+      { src: '/photos/albums/playa/3.jpg', thumb: '/photos/albums/playa/3-thumb.jpg', title: 'Playa en Nerja', album: 'playa', count: 3 },
+    ]);
+    expect(section.querySelector('[data-post-like]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('.album-chapter[data-slug="boda"] [data-post-like]')!.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('mientras lo pide, «Cargando el siguiente álbum…»', async () => {

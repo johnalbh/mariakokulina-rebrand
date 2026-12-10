@@ -10,6 +10,7 @@ import SpeedInsights from '@vercel/speed-insights/astro';
 import { strings } from '../i18n/strings';
 import { home, waDefault } from '../lib/cms';
 import { cmsShareImage } from '../lib/cms/image';
+import { scriptJson } from '../lib/http';
 import type { SchemaNode } from '../lib/seo/schema';
 import { isLang, DEFAULT_LANG, type Lang } from '../i18n';
 
@@ -85,12 +86,14 @@ const preloadSizes = preload?.srcset ? (preload.sizes ?? '100vw') : undefined;
           <svg class="sel-bar-heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#uaFlag)" d={HEART} /><path fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" d={HEART} /></svg>
           <span class="sel-bar-text">
             <span class="label">{s.selection.bar}</span>
-            <span class="sel-bar-count" data-count data-one={s.selection.photos(1).replace(/^1 /, '')} data-many={s.selection.photos(2).replace(/^2 /, '')}></span>
+            <span class="sel-bar-count" data-count></span>
           </span>
           <span class="sel-bar-thumbs" data-thumbs aria-hidden="true"></span>
           <span class="sel-bar-cta"><span class="sel-bar-cta-long">{s.selection.open}</span><span class="sel-bar-cta-short">{s.selection.openShort}</span> →</span>
         </a>
         <p class="sel-bar-tip" role="status" hidden>{s.selection.firstTip}</p>
+        {/* Palabras para «1 álbum · 3 fotos» (bar.ts, lib/selection/summary.ts) */}
+        <script type="application/json" id="selBarWords" set:html={scriptJson({ lang: uiLang, words: s.selection.countWords })} />
       </div>
     )}
 

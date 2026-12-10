@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Script de la página /<lang>/seleccion/ (src/scripts/selection/page.ts) sobre el HTML real de la página:
-// vista propia (tarjetas, comentarios, quitar, nombre y mensaje, WhatsApp con el enlace al día, copiar, vaciar)
-// y vista compartida (abrir el visor).
+// vista propia (tarjetas de fotos y de álbumes enteros, comentarios, quitar, nombre y mensaje, WhatsApp con el
+// enlace al día, copiar, vaciar) y vista compartida (abrir el visor; un álbum entero lleva a su página).
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { strings } from '../../../src/i18n/strings';
 import { decodeSelection, encodeSelection, type Selection } from '../../../src/lib/selection/codec';
@@ -23,6 +23,8 @@ isolateListeners();
 const A = { src: '/photos/albums/boda/1.jpg', thumb: '/photos/albums/boda/1-thumb.jpg', title: 'Boda de Holly y Erik', note: 'La luz' };
 const B = { src: '/photos/albums/boda/2.jpg' };
 const C = { src: '/photos/albums/familia/3.jpg', title: 'Familia en Nerja' };
+/** «Me gusta el álbum»: el álbum entero, con su portada (la misma foto que A). */
+const ALBUM = { src: A.src, thumb: A.thumb, title: 'Boda de Holly y Erik', album: 'boda-holly-y-erik', count: 34 };
 
 const renderBody = async (query = '') =>
   stripDevAttrs(bodyOf(await renderAstro(SelectionPage, { params: { lang: 'es' }, request: siteRequest(`/es/seleccion/${query}`) })))
@@ -34,7 +36,9 @@ let SHARED = '';
 beforeAll(async () => {
   OWN = await renderBody();
   SHARED = await renderBody(`?s=${await encodeSelection({ name: 'Ana', items: [A, B] })}`);
+  SHARED_ALBUM = await renderBody(`?s=${await encodeSelection({ items: [ALBUM, B] })}`);
 });
+let SHARED_ALBUM = '';
 
 let store: Store;
 let page: Page;
@@ -87,7 +91,7 @@ describe('vista propia: tarjetas', () => {
     expect($('selSend').hidden).toBe(false);
     expect($('selCount').textContent).toBe('3 fotos');
     const all = cards();
-    expect(all.map((c) => c.dataset.src)).toEqual([A.src, B.src, C.src]);
+    expect(all.map((c) => c.dataset.key)).toEqual([A.src, B.src, C.src]);
     expect(all.map((c) => c.querySelector('img')!.getAttribute('src'))).toEqual([A.thumb, B.src, C.src]);
     expect(all.map((c) => c.querySelector('img')!.alt)).toEqual([A.title, '', C.title]);
     expect(all.map((c) => c.querySelector('.alb-num')!.textContent)).toEqual(['01', '02', '03']);
@@ -115,12 +119,48 @@ describe('vista propia: tarjetas', () => {
     await load({ items: [A, B] });
     (cards()[0].querySelector('[data-remove]') as HTMLElement).click();
     expect(store.getSelection().items).toEqual([B]);
-    expect(cards().map((c) => c.dataset.src)).toEqual([B.src]);
+    expect(cards().map((c) => c.dataset.key)).toEqual([B.src]);
     expect(cards()[0].querySelector('.alb-num')!.textContent).toBe('01');
     expect($('selCount').textContent).toBe('1 foto');
     (cards()[0].querySelector('[data-remove]') as HTMLElement).click();
     expect($('selEmpty').hidden).toBe(false);
     expect($('selSend').hidden).toBe(true);
+  });
+
+  it('un álbum entero: su portada con «Álbum completo · 34 fotos», que lleva al álbum (no al visor)', async () => {
+    await load({ items: [B, ALBUM, A] });
+    expect($('selCount').textContent).toBe('1 álbum · 2 fotos');
+    const [photo, album, cover] = cards();
+    expect(album.classList.contains('is-album')).toBe(true);
+    expect(album.dataset.key).toBe('album:boda-holly-y-erik');
+    const link = album.querySelector<HTMLAnchorElement>('a.sel-card-photo')!;
+    expect(link.getAttribute('href')).toBe('/es/portafolio/boda-holly-y-erik');
+    expect(link.getAttribute('aria-label')).toBe(`${sel.viewAlbum}: Boda de Holly y Erik`);
+    expect(link.querySelector('img')!.getAttribute('src')).toBe(A.thumb);
+    expect(link.querySelector('.alb-num')!.textContent).toBe('02');
+    expect(album.querySelector('[data-open]')).toBeNull();
+    const kind = album.querySelector<HTMLElement>('[data-kind]')!;
+    expect([kind.textContent, kind.hidden]).toEqual(['Álbum completo · 34 fotos', false]);
+    expect(photo.querySelector<HTMLElement>('[data-kind]')!.hidden).toBe(true);
+    // su comentario pregunta por el álbum, no por «esta foto»
+    expect(album.querySelector('textarea')!.placeholder).toBe(sel.albumNotePlaceholder);
+    expect(photo.querySelector('textarea')!.placeholder).toBe(sel.notePlaceholder);
+    // Las fotos sueltas se abren en el visor, que no lleva el álbum: la portada guardada aparte es la 2.ª foto
+    expect([photo, cover].map((c) => c.querySelector<HTMLElement>('[data-open]')!.dataset.i)).toEqual(['0', '1']);
+    (cover.querySelector('[data-open] img') as HTMLElement).click();
+    expect(lightbox.openLightbox).toHaveBeenCalledWith(
+      { title: sel.bar, photos: [{ src: B.src, thumb: B.src, alt: undefined }, { src: A.src, thumb: A.thumb, alt: A.title }] },
+      1,
+    );
+  });
+
+  it('«Quitar» en un álbum entero quita el álbum, no su portada guardada aparte; su comentario es del álbum', async () => {
+    await load({ items: [ALBUM, A] });
+    type(cards()[0].querySelector('textarea')!, 'Todo el reportaje');
+    expect(store.getSelection().items.map((it) => it.note)).toEqual(['Todo el reportaje', 'La luz']);
+    (cards()[0].querySelector('[data-remove]') as HTMLElement).click();
+    expect(store.getSelection().items).toEqual([A]);
+    expect($('selCount').textContent).toBe('1 foto');
   });
 
   it('el comentario se guarda al escribir, sin rehacer la tarjeta (no se pierde el foco ni el cursor)', async () => {
@@ -183,7 +223,7 @@ describe('vista propia: enviar a Maria', () => {
     await load({ items: [A, B] });
     wa().addEventListener('click', (e) => e.preventDefault()); // sin navegar
     wa().click();
-    expect(va).toHaveBeenCalledWith('event', { name: 'selection_send', data: { photos: 2 } });
+    expect(va).toHaveBeenCalledWith('event', { name: 'selection_send', data: { photos: 2, albums: 0 } });
   });
 
   it('«Copiar enlace» copia el enlace y lo confirma', async () => {
@@ -246,6 +286,7 @@ describe('waMessage', () => {
     await load();
     expect(page.waMessage('{n} · {url}', { items: [A, B, C] }, 'https://x/y')).toBe('3 fotos · https://x/y');
     expect(page.waMessage('{n}', { name: 'Ana', items: [A] }, '')).toBe('1 foto\n— Ana');
+    expect(page.waMessage('{n}', { items: [ALBUM, B] }, '')).toBe('1 álbum · 1 foto');
   });
 
   it('shareUrl apunta a esta misma página con ?s=', async () => {
@@ -264,6 +305,14 @@ describe('vista compartida', () => {
       { title: sel.sharedLabel, photos: [{ src: A.src, thumb: A.thumb, alt: A.title }, { src: B.src, thumb: B.src, alt: undefined }] },
       1,
     );
+  });
+
+  it('un álbum entero no entra en el visor: las fotos sueltas se abren en su posición', async () => {
+    await load(null, SHARED_ALBUM);
+    const [album, photo] = [...document.querySelectorAll<HTMLElement>('.sel-card')];
+    expect(album.querySelector('a.sel-card-photo')!.getAttribute('href')).toBe('/es/portafolio/boda-holly-y-erik');
+    (photo.querySelector('.sel-card-photo') as HTMLElement).click();
+    expect(lightbox.openLightbox).toHaveBeenCalledWith({ title: sel.sharedLabel, photos: [{ src: B.src, thumb: B.src, alt: undefined }] }, 0);
   });
 
   it('no toca la preselección propia de quien lo abre', async () => {

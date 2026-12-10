@@ -118,12 +118,6 @@ const DICTIONARY = {
   selection: {
     // Barra de arriba
     bar: t('Tu preselección', 'Your shortlist', 'Ваш вибір'),
-    /** «3 fotos» (en ucraniano «фото» no cambia con el número). */
-    photos: t(
-      (n: number) => `${n} ${n === 1 ? 'foto' : 'fotos'}`,
-      (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`,
-      (n: number) => `${n} фото`,
-    ),
     open: t('Ver y enviar a Maria', 'View & send to Maria', 'Переглянути й надіслати'),
     openShort: t('Enviar', 'Send', 'Надіслати'),
     // Visor
@@ -134,18 +128,34 @@ const DICTIONARY = {
     likedCta: t('Guardada en tu preselección ✓', 'Saved to your shortlist ✓', 'Збережено у вашому виборі ✓'),
     likeCtaShort: t('Me gusta · Guardar', 'I love it · Save', 'Подобається · Зберегти'),
     likedCtaShort: t('Guardada ✓', 'Saved ✓', 'Збережено ✓'),
-    /** Pista en el centro de la foto ampliada: un clic (o un toque) en la foto la guarda o la quita. */
+    /** Pista en el centro de la foto ampliada: con ratón, un clic en la foto la guarda o la quita. */
     clickToSave: t('Clic para guardar', 'Click to save', 'Клацніть, щоб зберегти'),
-    tapToSave: t('Toca la foto para guardarla', 'Tap the photo to save it', 'Торкніться фото, щоб зберегти'),
     clickToRemove: t('Guardada ✓ · clic para quitar', 'Saved ✓ · click to remove', 'Збережено ✓ · клацніть, щоб прибрати'),
-    tapToRemove: t('Guardada ✓ · toca para quitar', 'Saved ✓ · tap to remove', 'Збережено ✓ · торкніться, щоб прибрати'),
+    /** En el móvil, como en Instagram: dos toques seguidos en la foto la guardan (carrusel del álbum y visor). */
+    doubleTapToSave: t('Toca dos veces para guardarla', 'Double-tap to save it', 'Торкніться двічі, щоб зберегти'),
+    /** «♡» bajo el carrusel del móvil: guarda el álbum entero (un solo elemento de la preselección). */
+    likeAlbum: t('Me gusta el álbum', 'Love this album', 'Подобається альбом'),
+    likedAlbum: t('Álbum guardado ✓', 'Album saved ✓', 'Альбом збережено ✓'),
+    /** Un álbum entero en la preselección: «Álbum completo · 34 fotos» (el número, con countWords). */
+    wholeAlbum: t('Álbum completo', 'Whole album', 'Увесь альбом'),
+    viewAlbum: t('Ver el álbum', 'View the album', 'Переглянути альбом'),
+    /**
+     * Palabras para contar la preselección en el navegador y en el servidor («1 álbum · 3 fotos»,
+     * lib/selection/summary.ts), según Intl.PluralRules: one (1), few (2–4 en ucraniano), many, other.
+     */
+    countWords: t(
+      { photo: { one: 'foto', few: 'fotos', many: 'fotos', other: 'fotos' }, album: { one: 'álbum', few: 'álbumes', many: 'álbumes', other: 'álbumes' } },
+      { photo: { one: 'photo', few: 'photos', many: 'photos', other: 'photos' }, album: { one: 'album', few: 'albums', many: 'albums', other: 'albums' } },
+      { photo: { one: 'фото', few: 'фото', many: 'фото', other: 'фото' }, album: { one: 'альбом', few: 'альбоми', many: 'альбомів', other: 'альбому' } },
+    ),
     noteLabel: t('Comentario para Maria', 'Note for Maria', 'Коментар для Марії'),
     notePlaceholder: t('¿Qué te gusta de esta foto? (opcional)', 'What do you love about this photo? (optional)', 'Що вам подобається в цьому фото? (необовʼязково)'),
+    albumNotePlaceholder: t('¿Qué te gusta de este álbum? (opcional)', 'What do you love about this album? (optional)', 'Що вам подобається в цьому альбомі? (необовʼязково)'),
     /** Aviso bajo la barra la primera vez que se guarda una foto. */
     firstTip: t(
-      'Foto guardada ♡ Aquí arriba se va formando tu preselección: cuando termines, envíasela a Maria.',
-      'Photo saved ♡ Your shortlist builds up here: when you’re done, send it to Maria.',
-      'Фото збережено ♡ Тут, угорі, збирається ваш вибір: коли закінчите, надішліть його Марії.',
+      'Guardada ♡ Aquí arriba se va formando tu preselección: cuando termines, envíasela a Maria.',
+      'Saved ♡ Your shortlist builds up here: when you’re done, send it to Maria.',
+      'Збережено ♡ Тут, угорі, збирається ваш вибір: коли закінчите, надішліть його Марії.',
     ),
     full: t('Has llegado al máximo de fotos', 'You have reached the photo limit', 'Досягнуто максимуму фото'),
     // Página /seleccion/
@@ -158,9 +168,9 @@ const DICTIONARY = {
     /** Título con la palabra destacada entre asteriscos (rich()). */
     title: t('Las fotos que te *inspiran*', 'The photos that *inspire* you', 'Фото, що вас *надихають*'),
     intro: t(
-      'Amplía cualquier foto de la web y pulsa ♡ (o toca la foto) para guardarla aquí. Cuéntale a Maria qué te gusta de cada una y envíale tu preselección: así sabrá qué estilo buscas antes de hablar.',
-      'Open any photo on the site and tap ♡ (or the photo itself) to save it here. Tell Maria what you love about each one and send her your shortlist, so she knows the style you are after before you talk.',
-      'Відкрийте будь-яке фото на сайті й натисніть ♡ (або саме фото), щоб зберегти тут. Розкажіть Марії, що вам подобається в кожному, і надішліть свій вибір — так вона знатиме, який стиль ви шукаєте, ще до розмови.',
+      'Pulsa ♡ en cualquier foto de la web (en el móvil, tócala dos veces) para guardarla aquí, o guarda un álbum entero con «Me gusta el álbum». Cuéntale a Maria qué te gusta de cada una y envíale tu preselección: así sabrá qué estilo buscas antes de hablar.',
+      'Tap ♡ on any photo on the site (on a phone, double-tap the photo) to save it here, or save a whole album with “Love this album”. Tell Maria what you love about each one and send her your shortlist, so she knows the style you are after before you talk.',
+      'Натисніть ♡ на будь-якому фото на сайті (на телефоні — торкніться фото двічі), щоб зберегти його тут, або збережіть цілий альбом кнопкою «Подобається альбом». Розкажіть Марії, що вам подобається в кожному, і надішліть свій вибір — так вона знатиме, який стиль ви шукаєте, ще до розмови.',
     ),
     empty: t('Aún no has guardado ninguna foto.', 'You haven’t saved any photos yet.', 'Ви ще не зберегли жодного фото.'),
     emptyCta: t('Ver el portafolio', 'View the portfolio', 'Переглянути портфоліо'),

@@ -93,19 +93,21 @@ describe('página de álbum /[lang]/portafolio/[slug]', () => {
     const gallery = html.slice(html.indexOf('id="albumGallery"'), html.indexOf('id="albumFeedEnd"'));
     expect(gallery.match(/class="album-photo"/g)).toHaveLength(2);
     expect(gallery.match(/class="album-heart"/g)).toHaveLength(2);
-    // carrusel del móvil: tocar la foto la guarda; el botón de la esquina la abre en grande
-    expect(gallery).toMatch(/<button type="button" class="album-expand" data-i="1" aria-label="Enlarge photo \(2\)">/);
+    // carrusel del móvil: un toque abre la foto, dos la guardan (album.ts); sin botón de «ampliar» en la esquina
+    expect(gallery).not.toContain('album-expand');
     // en el móvil, carrusel en el marco del álbum (la mediana: 2:3 de la primera y 3:2 de la segunda → 2:3) con
-    // su barra: puntos, «♡ Me gusta» de la foto que se ve y «1 / 2»
+    // su barra: puntos, «♡ Me gusta el álbum» (el álbum entero) y «1 / 2»
     expect(gallery).toContain('style="--post-r:0.6667"');
     expect(gallery).toMatch(/<div class="album-post-bar" data-post-bar>\s*<div class="album-dots" data-dots aria-hidden="true"><\/div>/);
-    expect(gallery).toMatch(/<button type="button" class="album-post-like" data-post-like aria-pressed="false" aria-label="Add to my shortlist"/);
+    expect(gallery).toMatch(/<button type="button" class="album-post-like" data-post-like aria-pressed="false">/);
+    expect(gallery).toMatch(/<span class="album-post-like-label" data-off="Love this album" data-on="Album saved ✓">Love this album<\/span>/);
     expect(gallery).toContain('<span class="album-post-count" data-post-count>1 / 2</span>');
     expect(html.match(/album-cover-badge/g)).toHaveLength(1);
     expect(html.indexOf('album-cover-badge')).toBeGreaterThan(html.indexOf('data-i="1"'));
     const data = JSON.parse(html.match(/<script type="application\/json" id="albumLightboxData">(.*?)<\/script>/s)![1]);
     expect(data).toEqual({
       title: 'Wedding',
+      cover: 1, // la foto elegida como portada: la que representa el álbum si se guarda entero
       meta: 'Weddings · Marbella · June 2026',
       photos: [
         { src: '/x/p1.jpg', thumb: '/x/p1-thumb.jpg', alt: 'Wedding, Marbella (1/2)' },
@@ -122,7 +124,7 @@ describe('página de álbum /[lang]/portafolio/[slug]', () => {
     expect(feed.next).toEqual(['otro-3', 'otro-4', 'otro-5', 'otro-2']);
     expect(feed.categories.wedding).toBe('Bodas');
     expect(feed.labels).toEqual({
-      album: 'Álbum', photos: 'fotos', loading: 'Cargando el siguiente álbum…', seenAll: 'Has visto todos los álbumes', tapToSave: 'Toca la foto para guardarla',
+      album: 'Álbum', photos: 'fotos', loading: 'Cargando el siguiente álbum…', seenAll: 'Has visto todos los álbumes', doubleTapToSave: 'Toca dos veces para guardarla',
     });
     expect(html).toMatch(/<section class="album-chapter" data-slug="boda">/);
     expect(html).toContain('<template id="albumChapterTpl">');

@@ -69,13 +69,17 @@ describe('/<lang>/seleccion/', () => {
       expect(doc.getElementById('selWa')!.getAttribute('rel')).toBe('noopener');
     });
 
-    it('datos para page.ts: modo, WhatsApp, palabras para «1 foto / 3 fotos» y textos de los botones', async () => {
+    it('datos para page.ts: modo, WhatsApp, palabras para «1 álbum · 3 fotos» y textos de los botones', async () => {
       const { doc } = await render('es');
       expect(pageData(doc)).toEqual({
         mode: 'own',
         wa: doc.getElementById('selWa')!.getAttribute('href'),
-        photosOne: 'foto',
-        photosMany: 'fotos',
+        lang: 'es',
+        words: es.selection.countWords,
+        wholeAlbum: es.selection.wholeAlbum,
+        viewAlbum: es.selection.viewAlbum,
+        albumNotePlaceholder: es.selection.albumNotePlaceholder,
+        albumBase: '/es/portafolio/',
         waText: es.selection.waText,
         copied: es.selection.copied,
         clear: es.selection.clear,
@@ -85,9 +89,15 @@ describe('/<lang>/seleccion/', () => {
       });
     });
 
-    it('en ucraniano «фото» no cambia con el número', async () => {
+    it('en ucraniano, sus palabras y su plural («фото» no cambia)', async () => {
       const { doc } = await render('uk');
-      expect(pageData(doc)).toMatchObject({ photosOne: 'фото', photosMany: 'фото' });
+      expect(pageData(doc)).toMatchObject({ lang: 'uk', words: strings('uk').selection.countWords, albumBase: '/uk/portafolio/' });
+    });
+
+    it('la plantilla de tarjeta tiene sitio para «Álbum completo · 34 fotos» (oculto en las fotos)', async () => {
+      const { doc } = await render('es');
+      const kind = (doc.getElementById('selCardTpl') as HTMLTemplateElement).content.querySelector<HTMLElement>('[data-kind]')!;
+      expect(kind.hidden).toBe(true);
     });
 
     it('no repite la barra de la preselección (ya es su página), pero lleva el visor', async () => {
@@ -115,6 +125,22 @@ describe('/<lang>/seleccion/', () => {
       expect(cards.map((c) => c.querySelector('.sel-card-photo')!.getAttribute('data-i'))).toEqual(['0', '1']);
       expect(cards.map((c) => c.querySelector('.alb-num')!.textContent)).toEqual(['01', '02']);
       expect(doc.getElementById('selOwn')).toBeNull();
+    });
+
+    it('un álbum entero: su portada enlaza al álbum, con «Álbum completo · 34 fotos»; el visor, solo para las fotos', async () => {
+      const album = { src: '/photos/albums/boda/1.jpg', thumb: '/photos/albums/boda/1-thumb.jpg', title: 'Boda de Holly y Erik', album: 'boda-holly-y-erik', count: 34, note: 'Todo' };
+      const { doc } = await render('en', `?s=${await encodeSelection({ items: [SHARED.items[1], album, SHARED.items[0]] })}`);
+      expect(doc.querySelector('.sel-count')!.textContent).toBe('1 album · 2 photos');
+      const cards = [...doc.querySelectorAll<HTMLElement>('.sel-grid .sel-card')];
+      expect(cards.map((c) => c.classList.contains('is-album'))).toEqual([false, true, false]);
+      const link = cards[1].querySelector('a.sel-card-photo')!;
+      expect(link.getAttribute('href')).toBe('/en/portafolio/boda-holly-y-erik');
+      expect(link.getAttribute('aria-label')).toBe('View the album: Boda de Holly y Erik');
+      expect(cards[1].querySelector('.sel-card-kind')!.textContent).toBe('Whole album · 34 photos');
+      expect(cards[1].querySelector('.sel-card-note-text')!.textContent).toBe('Todo');
+      expect(cards[1].querySelector('[data-i]')).toBeNull();
+      expect([cards[0], cards[2]].map((c) => c.querySelector('.sel-card-photo')!.getAttribute('data-i'))).toEqual(['0', '1']);
+      expect(cards.map((c) => c.querySelector('.alb-num')!.textContent)).toEqual(['01', '02', '03']);
     });
 
     it('datos para el visor: las fotos del enlace', async () => {
@@ -186,9 +212,9 @@ describe('Layout.astro: barra de la preselección y aviso de derechos de autor',
     const bar = doc.getElementById('selBar')!;
     expect(bar.hidden).toBe(true);
     expect(bar.querySelector('a')!.getAttribute('href')).toBe('/en/seleccion/');
-    const count = bar.querySelector<HTMLElement>('[data-count]')!;
-    expect(count.dataset.one).toBe('photo');
-    expect(count.dataset.many).toBe('photos');
+    expect(bar.querySelector('[data-count]')).not.toBeNull();
+    // Las palabras para contar («1 album · 3 photos»), como datos de página (bar.ts)
+    expect(JSON.parse(bar.querySelector('#selBarWords')!.textContent!)).toEqual({ lang: 'en', words: strings('en').selection.countWords });
     expect(bar.querySelector('[data-thumbs]')).not.toBeNull();
     expect(bar.querySelector<HTMLElement>('.sel-bar-tip')!.hidden).toBe(true);
     expect(bar.querySelector('.sel-bar-tip')!.textContent).toBe(strings('en').selection.firstTip);

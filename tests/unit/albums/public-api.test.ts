@@ -57,6 +57,15 @@ describe('GET /api/albums/[slug]', () => {
     expect(body.pageTitle).toContain('Boda en Marbella');
   });
 
+  it('dice cuál es su portada (la foto que lo representa si se guarda entero): la elegida o, sin elegir, la primera', async () => {
+    store.getAlbum.mockResolvedValue(album({ coverId: 'p3' }));
+    expect((await (await one(ctx('http://x/api/albums/x', { slug: 'x' }))).json()).cover).toBe(2);
+    store.getAlbum.mockResolvedValue(album({ coverId: null }));
+    expect((await (await one(ctx('http://x/api/albums/x', { slug: 'x' }))).json()).cover).toBe(0);
+    store.getAlbum.mockResolvedValue(album({ coverId: 'borrada' }));
+    expect((await (await one(ctx('http://x/api/albums/x', { slug: 'x' }))).json()).cover).toBe(0);
+  });
+
   it('una foto sin versión mediana sale sin «mid»', async () => {
     store.getAlbum.mockResolvedValue(album({ photos: [photo('a', '/photos/albums/boda', { mid: undefined })] }));
     const { photos } = await (await one(ctx('http://x/api/albums/x', { slug: 'x' }))).json();

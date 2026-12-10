@@ -1,9 +1,11 @@
-// Barra de arriba con la preselección (marcado en Layout.astro, #selBar): aparece en cuanto hay una foto
-// guardada, con el número, las últimas miniaturas y el enlace a /<lang>/seleccion/ para verla y enviarla.
+// Barra de arriba con la preselección (marcado en Layout.astro, #selBar): aparece en cuanto hay una foto (o un
+// álbum entero) guardada, con cuántos hay («1 álbum · 3 fotos»), las últimas miniaturas (un álbum, como un
+// montón de fotos) y el enlace a /<lang>/seleccion/ para verla y enviarla.
 // Con la barra visible, <html> lleva .has-sel-bar: la cabecera y el visor bajan su altura (selection.css).
 // Guardar una foto no mueve nada de lo que se está mirando: al aparecer o irse la barra se compensa su altura
 // (la página no salta) y el aviso de la primera foto no recoge los toques (el carrusel se sigue deslizando).
-import type { Selection } from '../../lib/selection/codec';
+import type { Selection, SelectionItem } from '../../lib/selection/codec';
+import { countText, type CountWords } from '../../lib/selection/summary';
 import { getSelection, subscribe } from './store';
 
 /** Miniaturas que caben en la barra; el resto se resume en «+N». */
@@ -36,12 +38,25 @@ function firstTip(bar: HTMLElement) {
   setTimeout(hide, TIP_MS);
 }
 
-function thumb(src: string): HTMLImageElement {
+function thumb(item: SelectionItem): HTMLImageElement {
   const img = document.createElement('img');
-  img.src = src;
+  img.src = item.thumb ?? item.src;
   img.alt = '';
   img.decoding = 'async';
+  if (item.album) img.className = 'is-album';
   return img;
+}
+
+/**
+ * Desplaza la página al momento. La web tiene scroll-behavior: smooth (la compensación no debe verse) y no se usa
+ * scrollBy({ behavior: 'instant' }): un Safari que no conozca ese valor lanza un error y la barra no se pinta.
+ */
+function jumpBy(top: number) {
+  const html = document.documentElement;
+  const before = html.style.scrollBehavior;
+  html.style.scrollBehavior = 'auto';
+  window.scrollBy(0, top);
+  html.style.scrollBehavior = before;
 }
 
 export function selectionBar() {
@@ -49,7 +64,16 @@ export function selectionBar() {
   if (!bar) return;
   const counter = bar.querySelector<HTMLElement>('[data-count]')!;
   const thumbs = bar.querySelector<HTMLElement>('[data-thumbs]')!;
-  const [one, many] = [counter.dataset.one ?? '', counter.dataset.many ?? ''];
+  // Palabras del idioma de la página (<script id="selBarWords"> en Layout.astro); sin ellas, solo los números
+  let lang = 'es';
+  let words: CountWords = { photo: { other: '' }, album: { other: '' } };
+  try {
+    const data = JSON.parse(document.getElementById('selBarWords')?.textContent ?? '') as { lang: string; words: CountWords };
+    lang = data.lang;
+    words = data.words;
+  } catch {
+    // dato roto
+  }
   let shown = -1;
 
   /**
@@ -64,16 +88,15 @@ export function selectionBar() {
     document.documentElement.classList.toggle('has-sel-bar', visible);
     if (!keepInPlace) return; // al cargar la página no hay nada que conservar
     const moved = (content?.getBoundingClientRect().top ?? 0) - before;
-    // instant: la web tiene scroll-behavior: smooth, y la compensación no debe verse
-    if (moved) window.scrollBy({ top: moved, left: 0, behavior: 'instant' });
+    if (moved) jumpBy(moved);
   };
 
   const render = (sel: Selection) => {
     const n = sel.items.length;
     setVisible(n > 0, shown >= 0);
-    counter.textContent = `${n} ${n === 1 ? one : many}`;
+    counter.textContent = countText(sel.items, words, lang);
     // Las más recientes primero
-    const latest = sel.items.slice(-MAX_THUMBS).reverse().map((it) => thumb(it.thumb ?? it.src));
+    const latest = sel.items.slice(-MAX_THUMBS).reverse().map(thumb);
     if (n > MAX_THUMBS) {
       const more = document.createElement('span');
       more.className = 'sel-bar-more';

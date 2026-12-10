@@ -1,8 +1,8 @@
-// Preselección del visitante en su navegador (localStorage): las fotos marcadas con ♡ en el visor,
-// su comentario, y el nombre y mensaje para Maria. La comparten la barra de arriba (bar.ts), el visor
+// Preselección del visitante en su navegador (localStorage): las fotos marcadas con ♡ y los álbumes enteros
+// («Me gusta el álbum»), cada uno con su comentario, y el nombre y mensaje para Maria. La comparten la barra de arriba (bar.ts), el visor
 // (lightbox.ts) y la página /<lang>/seleccion/ (page.ts). Cada cambio avisa con el evento CHANGE,
 // también entre pestañas (evento `storage`).
-import { LIMITS, sanitizeSelection, type Selection, type SelectionItem } from '../../lib/selection/codec';
+import { itemKey, LIMITS, sanitizeSelection, type Selection, type SelectionItem } from '../../lib/selection/codec';
 
 const KEY = 'mk-selection';
 /** Evento en `document` tras cada cambio (detail = la preselección nueva). */
@@ -53,15 +53,23 @@ export const getSelection = (): Selection => read();
 
 export const count = () => getSelection().items.length;
 
-export const isSelected = (src: string) => getSelection().items.some((it) => it.src === src);
+/** ¿Está guardado? (la clave de itemKey(): la foto, o «album:<slug>» para un álbum entero) */
+export const has = (key: string) => getSelection().items.some((it) => itemKey(it) === key);
+
+/** ¿Está guardada esta foto suelta? (que su álbum entero lo esté no cuenta) */
+export const isSelected = (src: string) => has(src);
+
+/** ¿Está guardado el álbum entero? */
+export const isAlbumSaved = (slug: string) => has(itemKey({ src: '', album: slug }));
 
 export const isFull = () => count() >= LIMITS.items;
 
-/** Añade la foto si no está (devuelve true) o la quita si ya estaba (false). */
+/** Añade la foto o el álbum si no está (devuelve true) o lo quita si ya estaba (false). */
 export function toggle(item: SelectionItem): boolean {
   const sel = getSelection();
-  if (sel.items.some((it) => it.src === item.src)) {
-    write({ ...sel, items: sel.items.filter((it) => it.src !== item.src) });
+  const key = itemKey(item);
+  if (sel.items.some((it) => itemKey(it) === key)) {
+    write({ ...sel, items: sel.items.filter((it) => itemKey(it) !== key) });
     return false;
   }
   if (sel.items.length >= LIMITS.items) return false;
@@ -69,18 +77,20 @@ export function toggle(item: SelectionItem): boolean {
   return true;
 }
 
-/** Comentario de una foto; si aún no estaba en la preselección, la añade (escribir es querer guardarla). */
+/** Comentario de una foto o álbum; si aún no estaba en la preselección, lo añade (escribir es querer guardarlo). */
 export function setNote(item: SelectionItem, note: string) {
   const sel = getSelection();
-  const exists = sel.items.some((it) => it.src === item.src);
+  const key = itemKey(item);
+  const exists = sel.items.some((it) => itemKey(it) === key);
   if (!exists && (!note.trim() || sel.items.length >= LIMITS.items)) return;
-  const items = exists ? sel.items.map((it) => (it.src === item.src ? { ...it, note } : it)) : [...sel.items, { ...item, note }];
+  const items = exists ? sel.items.map((it) => (itemKey(it) === key ? { ...it, note } : it)) : [...sel.items, { ...item, note }];
   write({ ...sel, items });
 }
 
-export function remove(src: string) {
+/** Quita una foto o un álbum (su clave de itemKey()). */
+export function remove(key: string) {
   const sel = getSelection();
-  write({ ...sel, items: sel.items.filter((it) => it.src !== src) });
+  write({ ...sel, items: sel.items.filter((it) => itemKey(it) !== key) });
 }
 
 export function setDetails(details: Pick<Selection, 'name' | 'message'>) {

@@ -1,8 +1,10 @@
 // Página /<lang>/seleccion/ (src/pages/[lang]/seleccion.astro).
-//   · Vista propia: pinta la preselección guardada (fotos, comentario editable, quitar), y nombre + mensaje para
-//     Maria. El botón de WhatsApp lleva siempre el enlace al día (/<lang>/seleccion/?s=…) dentro del mensaje.
+//   · Vista propia: pinta la preselección guardada (fotos y álbumes enteros, comentario editable, quitar), y
+//     nombre + mensaje para Maria. El botón de WhatsApp lleva siempre el enlace al día (/<lang>/seleccion/?s=…)
+//     dentro del mensaje. Una foto se abre en el visor; un álbum entero lleva a su página.
 //   · Vista compartida (?s=…): ya viene pintada del servidor; aquí solo se abre el visor.
-import { encodeSelection, type Selection, type SelectionItem } from '../../lib/selection/codec';
+import { encodeSelection, isPhotoItem, itemKey, type Selection, type SelectionItem } from '../../lib/selection/codec';
+import { countText, sayCount, type CountWords } from '../../lib/selection/summary';
 import { track } from '../analytics';
 import { openLightbox, type LightboxAlbum } from '../lightbox';
 import { clear, getSelection, remove, setDetails, setNote, subscribe } from './store';
@@ -10,9 +12,15 @@ import { clear, getSelection, remove, setDetails, setNote, subscribe } from './s
 interface PageData {
   mode: 'own' | 'shared';
   wa: string;
-  photosOne: string;
-  photosMany: string;
-  /** {n} = «3 fotos» · {url} = enlace */
+  lang: string;
+  /** Para contar: «1 álbum · 3 fotos» (lib/selection/summary.ts). */
+  words: CountWords;
+  /** «Álbum completo», «Ver el álbum» y la pista de su comentario (tarjeta de un álbum entero), y el principio de su dirección. */
+  wholeAlbum: string;
+  viewAlbum: string;
+  albumNotePlaceholder: string;
+  albumBase: string;
+  /** {n} = «1 álbum · 3 fotos» · {url} = enlace */
   waText: string;
   copied: string;
   clear: string;
@@ -28,11 +36,12 @@ const LINK_DEBOUNCE_MS = 200;
 
 const data = JSON.parse(document.getElementById('selectionData')?.textContent ?? 'null') as PageData | null;
 const pad = (n: number) => String(n).padStart(2, '0');
-const photos = (n: number) => `${n} ${n === 1 ? data!.photosOne : data!.photosMany}`;
+const count = (items: SelectionItem[]) => countText(items, data!.words, data!.lang);
 
+/** El visor con las fotos sueltas (los álbumes enteros no entran: su tarjeta lleva al álbum). */
 const toLightbox = (title: string, items: SelectionItem[]): LightboxAlbum => ({
   title,
-  photos: items.map((it) => ({ src: it.src, thumb: it.thumb ?? it.src, alt: it.title })),
+  photos: items.filter(isPhotoItem).map((it) => ({ src: it.src, thumb: it.thumb ?? it.src, alt: it.title })),
 });
 
 /** Enlace a esta preselección (lo que se envía a Maria). */
@@ -41,9 +50,9 @@ export async function shareUrl(sel: Selection): Promise<string> {
   return `${location.origin}${location.pathname}?s=${s}`;
 }
 
-/** Texto del mensaje de WhatsApp: saludo, número de fotos, enlace y, si lo hay, el nombre como firma. */
+/** Texto del mensaje de WhatsApp: saludo, cuántas fotos (y álbumes), enlace y, si lo hay, el nombre como firma. */
 export function waMessage(template: string, sel: Selection, url: string): string {
-  const text = template.replace('{n}', photos(sel.items.length)).replace('{url}', url);
+  const text = template.replace('{n}', count(sel.items)).replace('{url}', url);
   return sel.name ? `${text}\n— ${sel.name}` : text;
 }
 
@@ -83,14 +92,30 @@ function ownView(page: PageData) {
     }, link ? LINK_DEBOUNCE_MS : 0);
   };
 
-  const card = (it: SelectionItem, i: number): HTMLElement => {
+  /** Tarjeta de una foto (`photo`: su nº en el visor) o de un álbum entero (un enlace al álbum). */
+  const card = (it: SelectionItem, i: number, photo: number): HTMLElement => {
     const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
-    li.dataset.src = it.src;
+    li.dataset.key = itemKey(it);
     const img = li.querySelector('img')!;
     img.src = it.thumb ?? it.src;
     img.alt = it.title ?? '';
     li.querySelector('.alb-num')!.textContent = pad(i + 1);
-    li.querySelector<HTMLElement>('[data-open]')!.dataset.i = String(i);
+    const open = li.querySelector<HTMLElement>('[data-open]')!;
+    if (it.album) {
+      li.classList.add('is-album');
+      const link = document.createElement('a');
+      link.className = open.className;
+      link.href = `${page.albumBase}${encodeURIComponent(it.album)}`;
+      link.setAttribute('aria-label', `${page.viewAlbum}: ${it.title ?? ''}`);
+      link.append(...open.childNodes);
+      open.replaceWith(link);
+      const kind = li.querySelector<HTMLElement>('[data-kind]')!;
+      kind.textContent = it.count ? `${page.wholeAlbum} · ${sayCount(it.count, page.words.photo, page.lang)}` : page.wholeAlbum;
+      kind.hidden = false;
+      li.querySelector('textarea')!.placeholder = page.albumNotePlaceholder;
+    } else {
+      open.dataset.i = String(photo);
+    }
     const title = li.querySelector<HTMLElement>('[data-title]')!;
     title.textContent = it.title ?? '';
     title.hidden = !it.title;
@@ -104,10 +129,11 @@ function ownView(page: PageData) {
     empty.hidden = n > 0;
     form.hidden = n === 0;
     toolbar.hidden = n === 0;
-    counter.textContent = photos(n);
+    counter.textContent = count(sel.items);
     const typing = grid.contains(document.activeElement);
-    const same = grid.children.length === n && sel.items.every((it, i) => (grid.children[i] as HTMLElement).dataset.src === it.src);
-    if (!(typing && same)) grid.replaceChildren(...sel.items.map(card));
+    const same = grid.children.length === n && sel.items.every((it, i) => (grid.children[i] as HTMLElement).dataset.key === itemKey(it));
+    let photo = 0;
+    if (!(typing && same)) grid.replaceChildren(...sel.items.map((it, i) => card(it, i, it.album ? -1 : photo++)));
     if (document.activeElement !== nameInput) nameInput.value = sel.name ?? '';
     if (document.activeElement !== messageInput) messageInput.value = sel.message ?? '';
     refreshLink();
@@ -115,23 +141,26 @@ function ownView(page: PageData) {
 
   grid.addEventListener('click', (e) => {
     const target = e.target as Element;
-    const src = target.closest<HTMLElement>('.sel-card')?.dataset.src;
+    const key = target.closest<HTMLElement>('.sel-card')?.dataset.key;
     const open = target.closest<HTMLElement>('[data-open]');
-    if (!src) return;
-    if (target.closest('[data-remove]')) remove(src);
+    if (!key) return;
+    if (target.closest('[data-remove]')) remove(key);
     else if (open) openLightbox(toLightbox(page.lightboxTitle, getSelection().items), Number(open.dataset.i));
   });
   grid.addEventListener('input', (e) => {
     const area = e.target as HTMLTextAreaElement;
-    const src = area.closest<HTMLElement>('.sel-card')?.dataset.src;
-    const item = getSelection().items.find((it) => it.src === src);
+    const key = area.closest<HTMLElement>('.sel-card')?.dataset.key;
+    const item = getSelection().items.find((it) => itemKey(it) === key);
     if (item) setNote(item, area.value);
   });
 
   form.addEventListener('input', () => setDetails({ name: nameInput.value, message: messageInput.value }));
   form.addEventListener('submit', (e) => e.preventDefault());
 
-  wa.addEventListener('click', () => track('selection_send', { photos: getSelection().items.length }));
+  wa.addEventListener('click', () => {
+    const { items } = getSelection();
+    track('selection_send', { photos: items.length, albums: items.filter((it) => it.album).length });
+  });
 
   copy.addEventListener('click', async () => {
     const url = link || (await shareUrl(getSelection()));

@@ -5,10 +5,13 @@
 //
 // Formato de ?s=: «z» + JSON comprimido (deflate-raw) en base64url, o «j» + JSON sin comprimir si el
 // navegador no tiene CompressionStream. El JSON es compacto: { v: 1, n?: nombre, m?: mensaje,
-// i: [[src, thumb?, título?, comentario?], …] }.
+// i: [[src, thumb?, título?, comentario?, álbum?, nº de fotos?], …] }.
+//
+// Cada elemento es una foto o un álbum entero («♡ Me gusta el álbum»): este lleva `album` (su dirección) y
+// `count`, y su `src`/`thumb` son la portada. Un álbum cuenta como un elemento.
 
 export interface SelectionItem {
-  /** Foto grande (la del visor). Es la identidad de la foto dentro de la preselección. */
+  /** Foto grande (la del visor); en un álbum, su portada. Identidad de una foto: ver itemKey(). */
   src: string;
   /** Miniatura para las rejillas (si no hay, se usa la grande). */
   thumb?: string;
@@ -16,6 +19,10 @@ export interface SelectionItem {
   title?: string;
   /** Comentario del visitante para Maria. */
   note?: string;
+  /** Álbum entero: su slug (/<lang>/portafolio/<slug>/). Sin él, el elemento es una sola foto. */
+  album?: string;
+  /** Álbum entero: cuántas fotos tiene. */
+  count?: number;
 }
 
 export interface Selection {
@@ -60,6 +67,17 @@ export function isPhotoUrl(url: unknown, { dev = false }: CodecOptions = {}): ur
   return OWN_PHOTO.test(url) || SUPABASE_PHOTO.test(url) || (dev && DEV_IMAGE.test(url));
 }
 
+/** Slug de álbum (slugify(): minúsculas, cifras y guiones; nada que pueda salirse de la dirección). */
+const ALBUM_SLUG = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
+/** Fotos de un álbum entero: un número razonable o nada. */
+const MAX_ALBUM_PHOTOS = 10_000;
+
+/** Identidad de un elemento de la preselección: la foto, o el álbum entero (una portada puede estar en los dos). */
+export const itemKey = (item: Pick<SelectionItem, 'src' | 'album'>): string => (item.album ? `album:${item.album}` : item.src);
+
+/** ¿Es una foto suelta (y no un álbum entero)? */
+export const isPhotoItem = (item: Pick<SelectionItem, 'album'>): boolean => !item.album;
+
 /** Texto libre: sin caracteres de control (salvo saltos de línea), recortado y sin espacios sobrantes. */
 const cleanText = (value: unknown, max: number): string | undefined => {
   if (typeof value !== 'string') return undefined;
@@ -77,13 +95,21 @@ export function sanitizeSelection(input: unknown, options: CodecOptions = {}): S
   for (const entry of Array.isArray(raw.items) ? raw.items : []) {
     if (items.length >= LIMITS.items) break;
     const item = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
-    if (!isPhotoUrl(item.src, options) || seen.has(item.src)) continue;
-    seen.add(item.src);
+    if (!isPhotoUrl(item.src, options)) continue;
+    // Un álbum con un slug que no lo es se descarta (no se convierte en foto suelta)
+    if (item.album !== undefined && item.album !== '' && (typeof item.album !== 'string' || !ALBUM_SLUG.test(item.album))) continue;
+    const album = typeof item.album === 'string' && item.album ? item.album : undefined;
+    const key = itemKey({ src: item.src, album });
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const count = Number(item.count);
     items.push(dropEmpty({
       src: item.src,
       thumb: isPhotoUrl(item.thumb, options) ? item.thumb : undefined,
       title: cleanText(item.title, LIMITS.title),
       note: cleanText(item.note, LIMITS.note),
+      album,
+      count: album && Number.isInteger(count) && count > 0 && count <= MAX_ALBUM_PHOTOS ? count : undefined,
     }));
   }
   return dropEmpty({ name: cleanText(raw.name, LIMITS.name), message: cleanText(raw.message, LIMITS.message), items });
@@ -96,12 +122,12 @@ function dropEmpty<T extends object>(obj: T): T {
 
 // ── Forma compacta (la que va en el enlace) ──
 
-type CompactItem = [string, string?, string?, string?];
+type CompactItem = [string, string?, string?, string?, string?, number?];
 interface Compact { v: number; n?: string; m?: string; i: CompactItem[] }
 
 function toCompact(sel: Selection): Compact {
   const i = sel.items.map((it): CompactItem => {
-    const row: CompactItem = [it.src, it.thumb ?? '', it.title ?? '', it.note ?? ''];
+    const row: CompactItem = [it.src, it.thumb ?? '', it.title ?? '', it.note ?? '', it.album ?? '', it.count ?? 0];
     while (row.length > 1 && !row[row.length - 1]) row.pop();
     return row;
   });
@@ -111,7 +137,9 @@ function toCompact(sel: Selection): Compact {
 function fromCompact(data: unknown): unknown {
   const c = (data && typeof data === 'object' ? data : {}) as Partial<Compact>;
   if (c.v !== FORMAT_VERSION || !Array.isArray(c.i)) return null;
-  const items = c.i.map((row) => (Array.isArray(row) ? { src: row[0], thumb: row[1] || undefined, title: row[2], note: row[3] } : null));
+  const items = c.i.map((row) => (Array.isArray(row)
+    ? { src: row[0], thumb: row[1] || undefined, title: row[2], note: row[3], album: row[4] || undefined, count: row[5] }
+    : null));
   return { name: c.n, message: c.m, items };
 }
 

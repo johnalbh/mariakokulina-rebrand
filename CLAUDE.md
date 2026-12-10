@@ -50,8 +50,8 @@ src/
                          images.ts (sharp sizes), auth.ts (HMAC token, isAdmin), api.ts (shared route responses)
   lib/booking/           booking flow: session catalogue, validation/contact (checkout input), Stripe, Supabase,
                          Cal.com, notifications · booking UI copy: components/booking/copy.ts
-  lib/selection/codec.ts visitor shortlist ↔ ?s= link (deflate-raw + base64url, limits, own-photo URL whitelist);
-                         shared by the browser and the server
+  lib/selection/codec.ts visitor shortlist ↔ ?s= link (deflate-raw + base64url, limits, own-photo URL whitelist,
+                         photo or whole-album items); summary.ts («1 álbum · 3 fotos»); shared by browser and server
   lib/botid/             Vercel BotID: routes.ts (the protected { path, method } list, shared), client.ts
                          (protectRequests(), production only), check.ts (isBot(), fails open)
   lib/http.ts            json(), CDN cache headers, publicOrigin() (trusted origin only), scriptJson()
@@ -111,12 +111,14 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   «Nuevo» badge (`scripts/seen-albums.ts`, localStorage `mk-albums-seen`; opening an album clears it). Album page
   (`scripts/album.ts`): on ≤640 px each album is an Instagram-style post: its photos in a horizontal scroll-snap
   carousel, all in one frame (`--post-r` = `postRatio()`, the median photo ratio clamped 2:3…3:2, photos contained),
-  with `AlbumPostBar.astro` below (windowed dots, «♡ Me gusta» for the photo in view, «n / total»; a sideways
-  swipe on that bar also changes photo); or a grid (`.album-views` toggle, localStorage `mk-album-view`). In the
-  carousel one tap on a photo saves it (big heart `.album-burst`, another tap removes it) and the corner button
-  `.album-expand` opens the viewer; the first album of a visit shows «Toca la foto para guardarla» on its first
-  photo (`.album-tap-hint`, sessionStorage `mk-album-tap-hint`). In the grid and on wide screens a tap/click on a
-  photo opens the viewer. «Sigue bajando» (`#albumScrollHint`) shows if the visitor hasn't scrolled after 3 s and
+  with `AlbumPostBar.astro` below (windowed dots, «♡ Me gusta el álbum» = the whole album as one shortlist entry,
+  «n / total»; a sideways swipe on that bar also changes photo); or a grid (`.album-views` toggle, localStorage
+  `mk-album-view`). In the carousel, like Instagram: a double tap (< `DOUBLE_TAP_MS` = 300 ms) saves the photo
+  (add-only; Ukraine-flag heart `.album-burst` pops and floats away) and a single tap opens the viewer once the
+  second tap can no longer come (not if the carousel has moved to another photo meanwhile); a saved photo shows its
+  ♡ in the corner (`.album-heart`, hidden on unsaved ones), which removes it. The first album of a visit shows «Toca
+  dos veces para guardarla» on its first photo (`.album-tap-hint`, sessionStorage `mk-album-tap-hint`). In the grid
+  and on wide screens a tap/click on a photo opens the viewer at once. «Sigue bajando» (`#albumScrollHint`) shows if the visitor hasn't scrolled after 3 s and
   goes away on the first scroll. Reaching the end loads the next
   published album below (`#albumFeedData` = the others in order, `GET /api/albums/[slug]` → `<template
   id="albumChapterTpl">`, 404s skipped, «Has visto todos los álbumes» at the end); the album in view sets the URL
@@ -124,8 +126,9 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
 - **Viewer (`scripts/lightbox.ts`)** — wide screens with a mouse: one photo, arrows, thumbnails, a click on the photo
   toggles it in the shortlist. Touch screens and ≤760 px (`VERTICAL_QUERY`): `.is-vertical`, photos stacked in
   `#albLbReel` with `scroll-snap` (swipe up/down, ↑/↓ keys; only index-1…index+2 get their `src`), album title on
-  top, «♡ Me gusta» + `#albLbCount` below like an Instagram post, «Desliza hacia arriba» hint once; one tap on the
-  photo saves it, another removes it (tapping the background doesn't close there: use ✕).
+  top, «♡ Me gusta» + `#albLbCount` below like an Instagram post, «Desliza hacia arriba» hint once; a double tap on
+  the photo saves it (add-only, the heart beats again if already saved; a single tap does nothing; «♡ Me gusta»
+  toggles), and tapping the background doesn't close there: use ✕.
 - **Admin** — `/admin` (noindex, robots `Disallow`): `AlbumAdmin.tsx` → `/api/admin/login` (`ADMIN_PASSWORD`,
   `admin` in dev; HMAC token 12 h), `/api/admin/albums`, `/api/admin/upload` (sharp → 1600/960/480 px). The browser
   first shrinks each photo to ≤2400 px JPEG (Vercel's 4.5 MB body limit), uploads 3 at a time with progress, accepts
@@ -141,14 +144,20 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   Page data is passed via `<script type="application/json" id="…">`. Carousels: `data-carousel="cards|pages"` with
   `data-track/prev/next/counter`. Lightbox: `openLightbox({ title, meta, photos }, index)`. Custom analytics events
   go through `track()` (`scripts/analytics.ts`): `selection_add`, `selection_send`, `selection_copy`, `album_next`.
-- **Shortlist («preselección»)** — visitors save any photo with ♡ (one tap/click): on the album grid
-  (`.album-heart`), in the mobile carousel (a tap on the photo, or «♡ Me gusta» below) or in the viewer (the
-  «♡ Me gusta» button, or a click/tap on the photo, which toggles it). The bar appearing never moves the page
-  (`selection/bar.ts` compensates its height) and its first-save tip lets touches through. It lives in `localStorage` (`scripts/selection/store.ts`)
-  and shows in a sticky top bar (`#selBar` in `Layout`, hidden while empty; `selectionBar` prop). `/[lang]/seleccion/`
-  (SSR, noindex) is the editable view (per-photo note, name, message) whose WhatsApp button carries a
-  `/[lang]/seleccion/?s=…` link: the whole shortlist is encoded in the link (`lib/selection/codec.ts`), no database.
-  Opening that link renders the read-only view Maria sees. Only photo URLs of the site itself are accepted.
+- **Shortlist («preselección»)** — visitors save any photo with ♡: on the album grid (`.album-heart`, one click), in
+  the mobile carousel (double tap on the photo) or in the viewer (the «♡ Me gusta» button; with a mouse a click on
+  the photo toggles it, on touch a double tap saves it). «♡ Me gusta el álbum» (mobile post bar) saves a whole album
+  as ONE entry: `{ src/thumb: its cover, title, album: slug, count }` (`albumItem()` in `selection/like.ts`); items
+  are identified by `itemKey()` (src, or `album:<slug>`) and counted with `countText()` (`lib/selection/summary.ts`,
+  Intl.PluralRules + `strings.selection.countWords`: «1 álbum · 3 fotos»; the bar reads them from `#selBarWords`).
+  The bar appearing never moves the page (`selection/bar.ts` compensates its height via `jumpBy()`: no
+  `behavior:'instant'`, which Safari may reject) and its first-save tip lets touches through. It lives in
+  `localStorage` (`scripts/selection/store.ts`) and shows in a sticky top bar (`#selBar` in `Layout`, hidden while
+  empty; `selectionBar` prop). `/[lang]/seleccion/` (SSR, noindex) is the editable view (per-item note, name,
+  message; an album card is a stacked cover with «Álbum completo · 49 fotos» linking to the album) whose WhatsApp
+  button carries a `/[lang]/seleccion/?s=…` link: the whole shortlist is encoded in the link
+  (`lib/selection/codec.ts`), no database. Opening that link renders the read-only view Maria sees. Only photo URLs
+  of the site itself (and valid album slugs) are accepted.
 - **Photo protection** — the 1600 px version of every album photo carries Maria's signature (`lib/albums/watermark.ts`,
   EXIF marker `mk-watermark-v1`); grids use only the 480/960 px versions (`photoSrcset`). `scripts/photo-guard.ts`
   (every page, via `site.ts`) blocks the context menu/drag/long-press and Ctrl/Cmd+S/U, shows `#guardToast`
@@ -174,6 +183,8 @@ hreflang (+ x-default → en), Open Graph (1200 px JPG with dimensions), Twitter
 
 ## Conventions
 
+- **iPhone taps:** a `:hover` rule that reveals something (opacity → 1, visibility → visible) makes iOS spend the
+  first tap on the hover: put it inside `@media (hover: hover)` (`tests/unit/site/public-styles.test.ts` checks it).
 - **Design rules:** photos are never filtered, tinted, veiled or zoomed; the bronze `--accent` is only for small-caps
   labels and the emphasised word in titles (no italics there); the only italic is the footer subtitle.
   Palette and fonts: `src/styles/tokens.css`.

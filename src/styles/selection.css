@@ -18,7 +18,13 @@
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-@keyframes sel-beat { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.3); } }
+/* El ♡ al guardar, como en Instagram: crece, rebota y vuelve a su sitio */
+@keyframes sel-beat {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.32); }
+  50% { transform: scale(0.9); }
+  75% { transform: scale(1.08); }
+}
 @keyframes sel-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
 
 /* ── 1. Barra de arriba: fija sobre la cabecera, que baja su altura ── */
@@ -33,9 +39,11 @@ html.has-sel-bar { --sel-bar-h: 52px; }
 .sel-bar-heart { flex: none; width: 20px; height: 20px; color: var(--contrast); overflow: visible; }
 .sel-bar-text { flex: none; display: flex; align-items: baseline; gap: 0.7rem; white-space: nowrap; }
 .sel-bar-count { font-family: var(--serif); font-size: 1.08rem; line-height: 1; }
-.sel-bar-thumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+.sel-bar-thumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding-block: 4px; overflow: hidden; }
 .sel-bar-thumbs img, .sel-bar-more { flex: none; width: 34px; height: 34px; }
 .sel-bar-thumbs img { object-fit: cover; background: var(--paper-2); }
+/* Un álbum entero: su portada como un montón de fotos */
+.sel-bar-thumbs img.is-album { margin-right: 3px; box-shadow: 3px 3px 0 -1px var(--white), 3px 3px 0 0 var(--gray-light); }
 .sel-bar-more {
   display: grid; place-items: center; background: var(--paper-2); color: var(--gray-2);
   font-family: var(--sans-accent); font-size: 0.62rem; letter-spacing: 0.08em;
@@ -114,9 +122,16 @@ html.has-sel-bar .alb-lb { top: var(--sel-bar-h); }
   }
   .album-cell.is-saved:hover::after { opacity: 0; }
 }
-/* Carrusel del móvil (album.css): el ♡ de cada foto sobra; el de la barra de debajo guarda la que se ve */
+/* Carrusel del móvil (album.ts): dos toques guardan la foto; solo las guardadas llevan su ♡, en la esquina y con
+   la bandera (tocarlo la quita). El de la barra de debajo es el del álbum entero. */
 @media (max-width: 640px) {
-  .album:not(.is-grid) .album-heart { display: none; }
+  .album:not(.is-grid) .album-cell:not(.is-saved) .album-heart { display: none; }
+  .album:not(.is-grid) .album-heart {
+    top: 0.15rem; right: 0.15rem; left: auto; width: 44px; height: 44px; border-radius: 0;
+    background: none; color: var(--white); opacity: 1; transform: none;
+  }
+  .album:not(.is-grid) .album-heart svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+  .album:not(.is-grid) .album-heart .sel-tip { display: none; }
   .album:not(.is-grid) .album-cell.is-saved::after { content: none; }
 }
 .album-post-like {
@@ -155,27 +170,40 @@ html.has-sel-bar .alb-lb { top: var(--sel-bar-h); }
 .alb-lb-center-text { padding: 0.45rem 0.8rem; }
 .alb-lb-burst { width: clamp(80px, 16vw, 130px); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(0); }
 .alb-lb-burst svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.35)); }
-.alb-lb-burst.is-on { animation: sel-burst 0.9s var(--ease) both; }
+.alb-lb-burst.is-on { animation: sel-burst 1s linear both; }
+/* El corazón grande de Instagram, con los colores de la bandera: aparece de golpe, rebota, se queda un instante
+   y se va hacia arriba, encogiendo (lightbox.ts y album.ts esperan 1 s) */
 @keyframes sel-burst {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
-  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
-  32% { transform: translate(-50%, -50%) scale(0.95); }
-  70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+  22% { transform: translate(-50%, -50%) scale(0.9); }
+  32% { transform: translate(-50%, -50%) scale(1.06); }
+  42% { transform: translate(-50%, -50%) scale(1); }
+  72% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -130%) scale(0.4); }
 }
-/* Carrusel del móvil (album.ts): el mismo corazón grande al guardar una foto con un toque, y la pista
-   «Toca la foto para guardarla» la primera vez, en el centro de la foto */
+/* Carrusel del móvil (album.ts): el mismo corazón grande al guardar una foto con dos toques, y la pista
+   «Toca dos veces para guardarla» la primera vez, en el centro de la foto */
 .album-burst, .album-tap-hint { position: absolute; z-index: 2; top: 50%; left: 50%; pointer-events: none; }
-.album-burst { width: clamp(80px, 26vw, 120px); aspect-ratio: 1; animation: sel-burst 0.9s var(--ease) both; }
+.album-burst { width: clamp(90px, 28vw, 128px); aspect-ratio: 1; animation: sel-burst 1s linear both; }
 .album-burst svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.35)); }
 .album-tap-hint {
   display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
   opacity: 0; transform: translate(-50%, -50%) scale(0.92); transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
 }
 .album-tap-hint.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.album-tap-hint .heart-fill { opacity: 0; }
+/* El corazón de la pista con la bandera, latiendo dos veces seguidas: los dos toques */
+.album-tap-hint .alb-lb-center-heart svg { animation: sel-two-beats 1.3s var(--ease) 0.3s 2 both; }
+@keyframes sel-two-beats {
+  0%, 40%, 100% { transform: scale(1); }
+  10%, 30% { transform: scale(1.3); }
+  20% { transform: scale(1); }
+}
 .album-tap-hint-text { padding: 0.45rem 0.8rem; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .album-burst { animation-duration: 0.01s; } }
+@media (prefers-reduced-motion: reduce) {
+  .album-burst { animation-duration: 0.01s; }
+  .album-tap-hint .alb-lb-center-heart svg { animation: none; }
+}
 
 /* Botón grande y centrado bajo la foto; guardada, el comentario aparece al lado (debajo en el móvil) */
 .alb-lb-like-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1rem; padding: 0 0.8rem 0.8rem; }
@@ -254,6 +282,14 @@ html.has-sel-bar .alb-lb { top: var(--sel-bar-h); }
 }
 .sel-card-body { display: flex; flex-direction: column; gap: 0.55rem; }
 .sel-card-title { margin: 0; font-family: var(--sans-accent); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+/* Un álbum entero: la portada como un montón de fotos (dos detrás), «Álbum completo · 34 fotos» y un enlace al álbum */
+.sel-card.is-album .sel-card-photo {
+  cursor: pointer; overflow: visible; margin: 10px 10px 0 0; width: calc(100% - 10px);
+  box-shadow: 5px -5px 0 0 var(--white), 5px -5px 0 1px var(--gray-light), 10px -10px 0 0 var(--white), 10px -10px 0 1px var(--gray-light);
+}
+.sel-card.is-album .sel-card-photo img { position: relative; }
+.sel-card-kind { margin: 0; font-family: var(--sans); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+.sel-card-kind[hidden] { display: none; }
 .sel-card-note textarea {
   width: 100%; min-height: 3.4rem; padding: 0.6rem 0.7rem; resize: vertical; border: 1px solid var(--line); border-radius: 0;
   background: var(--white); color: var(--ink); font-family: var(--sans); font-size: 0.9rem; line-height: 1.5;

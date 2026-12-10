@@ -2,7 +2,7 @@
 // límites de los textos y enlaces rotos, manipulados o «bomba» que el servidor debe rechazar.
 import { deflateRawSync } from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { decodeSelection, encodeSelection, isPhotoUrl, LIMITS, sanitizeSelection, type Selection } from '../../../src/lib/selection/codec';
+import { decodeSelection, encodeSelection, isPhotoItem, isPhotoUrl, itemKey, LIMITS, sanitizeSelection, type Selection } from '../../../src/lib/selection/codec';
 
 const SUPABASE = 'https://abcd1234.supabase.co/storage/v1/object/public/albums/boda/p1.jpg';
 
@@ -101,6 +101,30 @@ describe('sanitizeSelection', () => {
     expect(sanitizeSelection({ items }).items).toHaveLength(LIMITS.items);
   });
 
+  it('un álbum entero («Me gusta el álbum») es otro elemento que su portada, aunque comparta la foto', () => {
+    const cover = { src: '/photos/albums/boda/p1.jpg', title: 'Boda' };
+    const album = { ...cover, album: 'boda-ana', count: 34 };
+    const sel = sanitizeSelection({ items: [cover, album, { ...album, note: 'repetido' }] });
+    expect(sel.items).toEqual([cover, album]);
+    expect(sel.items.map(itemKey)).toEqual(['/photos/albums/boda/p1.jpg', 'album:boda-ana']);
+    expect(sel.items.map(isPhotoItem)).toEqual([true, false]);
+  });
+
+  it('un álbum con una dirección que no es un slug se descarta (no se cuela como foto suelta ni en el enlace)', () => {
+    const src = '/photos/albums/boda/p1.jpg';
+    for (const album of ['../admin', 'Boda Ana', 'a/b', '-boda', 'boda-', 'x'.repeat(81), 42, {}]) {
+      expect(sanitizeSelection({ items: [{ src, album }] }).items, String(album)).toEqual([]);
+    }
+    expect(sanitizeSelection({ items: [{ src, album: '' }] }).items).toEqual([{ src }]); // vacío: una foto
+  });
+
+  it('el nº de fotos de un álbum es un entero razonable, o no se guarda; una foto suelta no lo lleva', () => {
+    const src = '/photos/albums/boda/p1.jpg';
+    const counts = [34, 0, -2, 1.5, '34', 'x', 99_999].map((count) => sanitizeSelection({ items: [{ src, album: 'boda', count }] }).items[0].count);
+    expect(counts).toEqual([34, undefined, undefined, undefined, 34, undefined, undefined]);
+    expect(sanitizeSelection({ items: [{ src, count: 3 }] }).items[0]).toEqual({ src });
+  });
+
   it('cualquier otra cosa es una preselección vacía', () => {
     for (const input of [null, undefined, 'texto', 42, [], { items: 'no' }]) expect(sanitizeSelection(input)).toEqual({ items: [] });
   });
@@ -132,6 +156,18 @@ describe('encodeSelection / decodeSelection', () => {
     const s = await encodeSelection({ items });
     expect(s.length).toBeLessThan(1500);
     expect((await decodeSelection(s))!.items).toHaveLength(30);
+  });
+
+  it('un álbum entero va y vuelve por el enlace con su dirección y su nº de fotos', async () => {
+    const sel: Selection = {
+      items: [
+        { src: '/photos/albums/boda/p1.jpg', thumb: '/photos/albums/boda/p1-thumb.jpg', title: 'Boda de Ana', album: 'boda-ana', count: 34 },
+        { src: '/photos/albums/boda/p1.jpg', title: 'Boda de Ana', note: 'Esta sobre todo' },
+      ],
+    };
+    expect(await decodeSelection(await encodeSelection(sel))).toEqual(sel);
+    const json = (await import('node:zlib')).inflateRawSync(Buffer.from((await encodeSelection(sel)).slice(1), 'base64url')).toString();
+    expect(JSON.parse(json).i[0]).toEqual(['/photos/albums/boda/p1.jpg', '/photos/albums/boda/p1-thumb.jpg', 'Boda de Ana', '', 'boda-ana', 34]);
   });
 
   it('la forma compacta no guarda campos vacíos', async () => {

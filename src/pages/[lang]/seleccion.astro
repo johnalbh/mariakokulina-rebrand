@@ -1,7 +1,9 @@
 ---
 // PRESELECCIÓN (SSR, noindex). Dos vistas en la misma dirección:
-//   · /<lang>/seleccion/        → la del visitante: sus fotos guardadas con ♡ (localStorage, las pinta
+//   · /<lang>/seleccion/        → la del visitante: sus fotos y álbumes guardados con ♡ (localStorage, los pinta
 //                                 src/scripts/selection/page.ts), comentarios, nombre y mensaje → WhatsApp.
+// Un álbum entero es una tarjeta con su portada y «Álbum completo · 34 fotos» que lleva al álbum; las fotos
+// sueltas se abren en el visor.
 //   · /<lang>/seleccion/?s=…    → la que recibe Maria: la preselección viene entera en el enlace
 //                                 (src/lib/selection/codec.ts) y se pinta aquí, solo lectura.
 import Layout from '../../layouts/Layout.astro';
@@ -14,6 +16,7 @@ import { waLink } from '../../lib/cms';
 import { rich } from '../../lib/cms/format';
 import { scriptJson } from '../../lib/http';
 import { decodeSelection, LIMITS } from '../../lib/selection/codec';
+import { countText, sayCount } from '../../lib/selection/summary';
 
 export const prerender = false;
 
@@ -29,11 +32,21 @@ const mode = param === null ? 'own' : 'shared';
 const sharedName = shared?.name?.replace(/\*/g, '') ?? '';
 const title = mode === 'shared' ? sel.sharedTitle(sharedName) : sel.title;
 
+const albumHref = (slug: string) => `/${lang}/portafolio/${slug}`;
+const albumKind = (count?: number) => (count ? `${sel.wholeAlbum} · ${sayCount(count, sel.countWords.photo, lang)}` : sel.wholeAlbum);
+// Vista compartida: cada tarjeta con su nº de foto en el visor (los álbumes no entran en él: llevan al álbum)
+let photoIndex = 0;
+const sharedCards = (shared?.items ?? []).map((it) => ({ it, photo: it.album ? -1 : photoIndex++ }));
+
 const data = {
   mode,
   wa: waLink(),
-  photosOne: sel.photos(1).replace(/^1 /, ''),
-  photosMany: sel.photos(2).replace(/^2 /, ''),
+  lang,
+  words: sel.countWords,
+  wholeAlbum: sel.wholeAlbum,
+  viewAlbum: sel.viewAlbum,
+  albumNotePlaceholder: sel.albumNotePlaceholder,
+  albumBase: `/${lang}/portafolio/`,
   waText: sel.waText,
   copied: sel.copied,
   clear: sel.clear,
@@ -57,16 +70,24 @@ const data = {
     {mode === 'shared' && (
       shared ? (
         <section class="container sel-shared">
-          <p class="sel-count">{sel.photos(shared.items.length)}</p>
+          <p class="sel-count">{countText(shared.items, sel.countWords, lang)}</p>
           <ol class="sel-grid">
-            {shared.items.map((it, i) => (
-              <li class="sel-card">
-                <button type="button" class="sel-card-photo" data-i={i} aria-label={`${i + 1} / ${shared.items.length}`}>
-                  <img src={it.thumb ?? it.src} alt={it.title ?? ''} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
-                  <span class="alb-num">{String(i + 1).padStart(2, '0')}</span>
-                </button>
-                {(it.title || it.note) && (
+            {sharedCards.map(({ it, photo }, i) => (
+              <li class={it.album ? 'sel-card is-album' : 'sel-card'}>
+                {it.album ? (
+                  <a class="sel-card-photo" href={albumHref(it.album)} aria-label={`${sel.viewAlbum}: ${it.title ?? ''}`}>
+                    <img src={it.thumb ?? it.src} alt={it.title ?? ''} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                    <span class="alb-num">{String(i + 1).padStart(2, '0')}</span>
+                  </a>
+                ) : (
+                  <button type="button" class="sel-card-photo" data-i={photo} aria-label={`${i + 1} / ${shared.items.length}`}>
+                    <img src={it.thumb ?? it.src} alt={it.title ?? ''} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                    <span class="alb-num">{String(i + 1).padStart(2, '0')}</span>
+                  </button>
+                )}
+                {(it.album || it.title || it.note) && (
                   <div class="sel-card-body">
+                    {it.album && <p class="sel-card-kind">{albumKind(it.count)}</p>}
                     {it.title && <p class="sel-card-title">{it.title}</p>}
                     {it.note && <p class="sel-card-note-text">{it.note}</p>}
                   </div>
@@ -102,6 +123,7 @@ const data = {
           <li class="sel-card">
             <button type="button" class="sel-card-photo" data-open><img alt="" loading="lazy" decoding="async" /><span class="alb-num"></span></button>
             <div class="sel-card-body">
+              <p class="sel-card-kind" data-kind hidden></p>
               <p class="sel-card-title" data-title></p>
               <label class="sel-card-note">
                 <span class="sr-only">{sel.noteLabel}</span>

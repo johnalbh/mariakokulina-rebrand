@@ -238,6 +238,13 @@ describe('preselección: botón «♡ Me gusta»', () => {
     expect(liked).toEqual([true, false, false]);
   });
 
+  it('un álbum entero guardado («Me gusta el álbum») no marca su portada como foto guardada', () => {
+    store.toggle({ src: album.photos[0].src, title: album.title, album: 'boda', count: album.photos.length });
+    openLightbox(album, 0);
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('false');
+    expect(document.querySelectorAll('.alb-lb-thumb.is-liked')).toHaveLength(0);
+  });
+
   it('se entera de los cambios hechos fuera del visor (barra, otra pestaña)', () => {
     openLightbox(album, 0);
     store.toggle({ src: '/photos/albums/boda/1.jpg' });
@@ -268,7 +275,7 @@ describe('preselección: clic o toque en la foto', () => {
     expect($('albLbBurst').classList.contains('is-on')).toBe(true);
     expect(stage().classList.contains('is-bursting')).toBe(true);
     expect(isOpen()).toBe(true);
-    vi.advanceTimersByTime(900);
+    vi.advanceTimersByTime(1000);
     expect(stage().classList.contains('is-bursting')).toBe(false);
   });
 
@@ -311,12 +318,12 @@ describe('preselección: clic o toque en la foto', () => {
     expect(centerText()).toBe(s.clickToRemove);
   });
 
-  it('en pantallas táctiles dice «toca»', () => {
+  it('en pantallas táctiles dice «toca dos veces»; guardada, «Guardada ✓» (se quita con el botón)', () => {
     setTouchOnly(true);
     openLightbox(album, 0);
-    expect(centerText()).toBe(s.tapToSave);
+    expect(centerText()).toBe(s.doubleTapToSave);
     $('albLbLike').click();
-    expect(centerText()).toBe(s.tapToRemove);
+    expect(centerText()).toBe(s.likedCtaShort);
   });
 
   it('en pantallas táctiles la pista del centro se enseña unos segundos al abrir, solo la primera vez', () => {
@@ -527,26 +534,56 @@ describe('visor vertical (móvil y pantallas táctiles), como en Instagram', () 
     expect($('albLbCounter').textContent).toBe('1 / 6');
   });
 
-  it('con el dedo, un toque en la foto la guarda con el corazón grande; otro toque la quita', () => {
+  it('con el dedo, como en Instagram: dos toques seguidos la guardan con el corazón grande; uno suelto, nada', () => {
+    vi.useFakeTimers();
     setVertical();
     sizeReel();
     openLightbox(six, 1);
+    tap(1);
+    expect(store.count()).toBe(0);
+    expect($('albLbBurst').classList.contains('is-on')).toBe(false);
+    vi.advanceTimersByTime(200);
     tap(1);
     expect(store.getSelection().items).toEqual([{ src: '/photos/albums/ronda/2.jpg', thumb: '/photos/albums/ronda/2t.jpg', title: 'Boda en Ronda' }]);
     expect($('albLbLike').getAttribute('aria-pressed')).toBe('true');
     expect($('albLbBurst').classList.contains('is-on')).toBe(true);
     expect(isOpen()).toBe(true);
-    tap(1);
-    expect(store.count()).toBe(0);
-    expect($('albLbLike').getAttribute('aria-pressed')).toBe('false');
-    expect(isOpen()).toBe(true);
   });
 
-  it('tras deslizar, el toque guarda la foto que se ve', () => {
+  it('dos toques más en una foto guardada no la quitan (el corazón vuelve a latir); la quita el botón', () => {
+    vi.useFakeTimers();
+    setVertical();
+    sizeReel();
+    openLightbox(six, 1);
+    tap(1); tap(1);
+    vi.advanceTimersByTime(1000);
+    $('albLbBurst').classList.remove('is-on');
+    tap(1); tap(1);
+    expect(store.count()).toBe(1);
+    expect($('albLbBurst').classList.contains('is-on')).toBe(true);
+    $('albLbLike').click();
+    expect(store.count()).toBe(0);
+  });
+
+  it('dos toques con más de 300 ms entre ellos no la guardan', () => {
+    vi.useFakeTimers();
     setVertical();
     sizeReel();
     openLightbox(six, 0);
+    tap(0);
+    vi.advanceTimersByTime(350);
+    tap(0);
+    expect(store.count()).toBe(0);
+  });
+
+  it('tras deslizar, dos toques guardan la foto que se ve; un toque antes de deslizar y otro después, no', () => {
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    tap(0);
     swipeTo(3);
+    tap(3);
+    expect(store.count()).toBe(0);
     tap(3);
     expect(store.getSelection().items.map((it) => it.src)).toEqual(['/photos/albums/ronda/4.jpg']);
   });
@@ -562,13 +599,13 @@ describe('visor vertical (móvil y pantallas táctiles), como en Instagram', () 
     expect(isOpen()).toBe(false);
   });
 
-  it('el centro lo explica en palabras de pantalla táctil: «toca»', () => {
+  it('el centro lo explica en palabras de pantalla táctil: «toca dos veces»', () => {
     setVertical();
     sizeReel();
     openLightbox(six, 0);
-    expect(centerText()).toBe(s.tapToSave);
+    expect(centerText()).toBe(s.doubleTapToSave);
     $('albLbLike').click();
-    expect(centerText()).toBe(s.tapToRemove);
+    expect(centerText()).toBe(s.likedCtaShort);
   });
 
   it('en una ventana estrecha con ratón, un clic en la foto la guarda y otro la quita; en el fondo, cierra', () => {

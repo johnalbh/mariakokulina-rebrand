@@ -1,7 +1,7 @@
 ---
 // PÁGINA DE ÁLBUM (SSR: lee el almacén en cada visita, así lo publicado en /admin aparece al momento).
 // Rejilla de fotos en el orden del álbum; en el móvil, como una publicación de Instagram: carrusel horizontal con
-// puntos y «♡ Me gusta» debajo (o cuadrícula). Cualquier foto abre el visor compartido. Al bajar hasta el final,
+// puntos y «♡ Me gusta el álbum» debajo (o cuadrícula); un toque abre la foto en el visor, dos la guardan. Al bajar hasta el final,
 // src/scripts/album.ts carga debajo el siguiente álbum publicado (molde <template id="albumChapterTpl">), y así
 // hasta verlos todos: los álbumes, uno debajo de otro, como el feed de Instagram.
 import Layout from '../../../layouts/Layout.astro';
@@ -56,9 +56,10 @@ const schema = [
   imageGallery({ name: loc.title, description, url: pageUrl(lang, path), lang, photos }),
   breadcrumbs(lang, [{ name: loc.title, path }]),
 ];
-// Datos para el visor (src/scripts/album.ts)
+// Datos para el visor (src/scripts/album.ts); `cover`: la foto que representa el álbum si se guarda entero
 const lightbox = {
   title: loc.title,
+  cover: Math.max(0, album.photos.findIndex((p) => p.id === coverPhoto.id)),
   meta: [category, loc.location, loc.date].filter(Boolean).join(' · '),
   photos: photos.map((p) => ({ src: p.src, thumb: p.thumb, alt: p.alt })),
 };
@@ -68,7 +69,7 @@ const feed = {
   lang,
   next: [...live.slice(position + 1), ...live.slice(0, position)].map((a) => a.slug),
   categories: s.categories,
-  labels: { album: s.album.album, photos: s.album.photos, loading: s.album.loadingNext, seenAll: s.album.seenAll, tapToSave: s.selection.tapToSave },
+  labels: { album: s.album.album, photos: s.album.photos, loading: s.album.loadingNext, seenAll: s.album.seenAll, doubleTapToSave: s.selection.doubleTapToSave },
 };
 ---
 

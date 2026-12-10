@@ -21,8 +21,11 @@
 .brand-mark { width: 20px; height: 20px; color: var(--contrast); overflow: visible; }
 .brand-mark-fill { opacity: 0; transition: opacity 0.35s var(--ease); }
 .brand-mark-line { transition: stroke 0.35s var(--ease); }
-.brand:hover .brand-mark-fill { opacity: 1; }
-.brand:hover .brand-mark-line { stroke: rgba(30,30,30,0.35); }
+/* Solo con ratón: en el iPhone, el :hover que tiñe el corazón se quedaría con el primer toque del logo */
+@media (hover: hover) {
+  .brand:hover .brand-mark-fill { opacity: 1; }
+  .brand:hover .brand-mark-line { stroke: rgba(30,30,30,0.35); }
+}
 .brand-name {
   font-family: var(--serif); font-weight: 500;
   font-size: clamp(1.25rem, 1rem + 0.9vw, 1.7rem);
@@ -57,7 +60,7 @@
 .header-inquire:hover { color: var(--accent); border-color: var(--accent); }
 .lang-switch { display: flex; gap: 0.2rem; }
 .lang-btn { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em; padding: 0.3rem 0.45rem; color: var(--gray); opacity: 0.7; transition: color 0.3s var(--ease), opacity 0.3s var(--ease); }
-.lang-btn:hover { color: var(--ink); opacity: 1; }
+@media (hover: hover) { .lang-btn:hover { color: var(--ink); opacity: 1; } }
 .lang-btn.active { color: var(--accent); opacity: 1; }
 .lang-flag { display: inline-block; width: 18px; height: 12px; border-radius: 1px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,0.12); flex-shrink: 0; }
 .lang-flag svg { display: block; width: 100%; height: 100%; }
