@@ -113,8 +113,10 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   carousel, all in one frame (`--post-r` = `postRatio()`, the median photo ratio clamped 2:3…3:2, photos contained),
   with `AlbumPostBar.astro` below (windowed dots, «♡ Me gusta el álbum» = the whole album as one shortlist entry,
   «n / total»; a sideways swipe on that bar also changes photo); or a grid (`.album-views` toggle, localStorage
-  `mk-album-view`). In the carousel, like Instagram: a double tap (< `DOUBLE_TAP_MS` = 300 ms) saves the photo
-  (add-only; Ukraine-flag heart `.album-burst` pops and floats away) and a single tap opens the viewer once the
+  `mk-album-view`). In the carousel, like Instagram: a double tap (< `DOUBLE_TAP_MS` = 350 ms) saves the photo
+  (add-only; Ukraine-flag heart `.album-burst` pops and floats away), and after that every further tap less than
+  `LIKE_STREAK_MS` (700 ms) after the previous one beats it again (`tapRhythm()` in `selection/like.ts`, shared with
+  the viewer: before it, the odd tap of a rhythm opened the vertical viewer). A single tap opens the viewer once the
   second tap can no longer come (not if the carousel has moved to another photo meanwhile); a saved photo shows its
   ♡ in the corner (`.album-heart`, hidden on unsaved ones), which removes it. The first album of a visit shows «Toca
   dos veces para guardarla» on its first photo (`.album-tap-hint`, sessionStorage `mk-album-tap-hint`). In the grid
@@ -127,8 +129,8 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   toggles it in the shortlist. Touch screens and ≤760 px (`VERTICAL_QUERY`): `.is-vertical`, photos stacked in
   `#albLbReel` with `scroll-snap` (swipe up/down, ↑/↓ keys; only index-1…index+2 get their `src`), album title on
   top, «♡ Me gusta» + `#albLbCount` below like an Instagram post, «Desliza hacia arriba» hint once; a double tap on
-  the photo saves it (add-only, the heart beats again if already saved; a single tap does nothing; «♡ Me gusta»
-  toggles), and tapping the background doesn't close there: use ✕.
+  the photo saves it (add-only, `tapRhythm()`: the heart beats again on each further tap; a single tap does nothing;
+  «♡ Me gusta» toggles), and tapping the background doesn't close there: use ✕.
 - **Admin** — `/admin` (noindex, robots `Disallow`): `AlbumAdmin.tsx` → `/api/admin/login` (`ADMIN_PASSWORD`,
   `admin` in dev; HMAC token 12 h), `/api/admin/albums`, `/api/admin/upload` (sharp → 1600/960/480 px). The browser
   first shrinks each photo to ≤2400 px JPEG (Vercel's 4.5 MB body limit), uploads 3 at a time with progress, accepts
@@ -185,6 +187,9 @@ hreflang (+ x-default → en), Open Graph (1200 px JPG with dimensions), Twitter
 
 - **iPhone taps:** a `:hover` rule that reveals something (opacity → 1, visibility → visible) makes iOS spend the
   first tap on the hover: put it inside `@media (hover: hover)` (`tests/unit/site/public-styles.test.ts` checks it).
+  Tappable photo surfaces set `-webkit-tap-highlight-color: transparent` (no gray flash) and `user-select: none`; a
+  horizontal scroller sets `overflow-y: hidden` (with `overflow-x: auto` alone, y computes to `auto`). Heart
+  animations (`sel-beat`, `sel-burst`) move only transform/opacity, with per-keyframe curves (no `linear` steps).
 - **Design rules:** photos are never filtered, tinted, veiled or zoomed; the bronze `--accent` is only for small-caps
   labels and the emphasised word in titles (no italics there); the only italic is the footer subtitle.
   Palette and fonts: `src/styles/tokens.css`.

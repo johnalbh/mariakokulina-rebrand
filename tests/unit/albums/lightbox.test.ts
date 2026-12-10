@@ -565,15 +565,33 @@ describe('visor vertical (móvil y pantallas táctiles), como en Instagram', () 
     expect(store.count()).toBe(0);
   });
 
-  it('dos toques con más de 300 ms entre ellos no la guardan', () => {
+  it('dos toques con más de 350 ms entre ellos no la guardan', () => {
     vi.useFakeTimers();
     setVertical();
     sizeReel();
     openLightbox(six, 0);
     tap(0);
-    vi.advanceTimersByTime(350);
+    vi.advanceTimersByTime(400);
     tap(0);
     expect(store.count()).toBe(0);
+  });
+
+  it('tras guardarla, cada toque más a buen ritmo vuelve a hacer latir el corazón', () => {
+    vi.useFakeTimers();
+    setVertical();
+    sizeReel();
+    openLightbox(six, 0);
+    tap(0);
+    vi.advanceTimersByTime(200);
+    tap(0);
+    for (let k = 0; k < 3; k++) {
+      vi.advanceTimersByTime(550);
+      $('albLbBurst').classList.remove('is-on');
+      tap(0);
+      expect($('albLbBurst').classList.contains('is-on'), `toque ${k + 3}`).toBe(true);
+    }
+    expect(store.count()).toBe(1);
+    expect(isOpen()).toBe(true);
   });
 
   it('tras deslizar, dos toques guardan la foto que se ve; un toque antes de deslizar y otro después, no', () => {

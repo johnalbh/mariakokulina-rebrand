@@ -17,6 +17,35 @@ export function albumItem(album: { title: string; photos: { src: string; thumb?:
   return { src: photo.src, thumb: photo.thumb || undefined, title: album.title, album: slug, count: album.photos.length };
 }
 
+/** Dos toques en la misma foto con menos de esto (ms) entre ellos la guardan (el carrusel abre la foto si no llega el segundo). */
+export const DOUBLE_TAP_MS = 350;
+/** Tras guardarla, cada toque que llega antes de esto (ms) desde el anterior vuelve a hacer latir el corazón. */
+export const LIKE_STREAK_MS = 700;
+
+/**
+ * El ritmo de los toques en una foto, como en Instagram: el segundo de dos toques seguidos la guarda, y a partir
+ * de ahí cada toque más a buen ritmo (aunque sea más lento que un doble toque) sigue siendo «me gusta»: nunca
+ * cuenta como un toque suelto, que en el carrusel abriría la foto.
+ */
+export function tapRhythm() {
+  let last = -Infinity;
+  let liking = false;
+  return {
+    /** Un toque más: ¿guarda la foto? */
+    likes(now = Date.now()): boolean {
+      const gap = now - last;
+      last = now;
+      liking = gap < DOUBLE_TAP_MS || (liking && gap < LIKE_STREAK_MS);
+      return liking;
+    },
+    /** Otra foto: empieza de cero. */
+    reset() {
+      last = -Infinity;
+      liking = false;
+    },
+  };
+}
+
 /** Guarda la foto o el álbum (y lo cuenta en la analítica) o, si ya estaba, lo quita. Devuelve true si lo guardó. */
 export function toggleLike(item: SelectionItem): boolean {
   const added = toggle(item);

@@ -43,8 +43,12 @@
 }
 .album-view[aria-pressed='true'] { background: var(--ink); color: var(--white); }
 .album-gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-/* touch-action: sin la espera del doble toque (el toque abre la foto al momento) */
-.album-photo { position: relative; padding: 0; border: 0; background: var(--paper-2); cursor: zoom-in; overflow: hidden; touch-action: manipulation; }
+/* touch-action: sin la espera del doble toque (el toque abre la foto al momento); sin el velo gris que el iPhone pone
+   sobre lo que se toca ni la selección del doble toque */
+.album-photo {
+  position: relative; padding: 0; border: 0; background: var(--paper-2); cursor: zoom-in; overflow: hidden; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
 .album-photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
 .alb-num {
   position: absolute; top: 0.35rem; left: 0.35rem; z-index: 2;
@@ -74,10 +78,12 @@
   .album-head-side { width: 100%; justify-content: space-between; }
   .album-views { display: inline-flex; border: 1px solid var(--line); }
   /* Carrusel (la vista por defecto), como una publicación de Instagram: las fotos del álbum se pasan de lado,
-     de una en una, a todo el ancho y en el mismo marco (--post-r, postRatio()); cada una entera dentro */
+     de una en una, a todo el ancho y en el mismo marco (--post-r, postRatio()); cada una entera dentro.
+     overflow-y: hidden, porque con overflow-x: auto el vertical sería «auto»: si algo asomara por arriba o por abajo,
+     el carrusel también se desplazaría en vertical y el gesto de lado dejaría de ir fino */
   .album:not(.is-grid) .album-gallery {
     display: flex; gap: 0; width: 100%;
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
   }
   .album:not(.is-grid) .album-gallery::-webkit-scrollbar { display: none; }
   .album:not(.is-grid) .album-cell { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }

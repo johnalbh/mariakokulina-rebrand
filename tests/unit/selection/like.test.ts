@@ -2,7 +2,7 @@
 // ♡ compartido por la rejilla del álbum y el visor (src/scripts/selection/like.ts).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMITS } from '../../../src/lib/selection/codec';
-import { albumItem, photoItem, saveLike, setStateText, toggleLike } from '../../../src/scripts/selection/like';
+import { albumItem, DOUBLE_TAP_MS, LIKE_STREAK_MS, photoItem, saveLike, setStateText, tapRhythm, toggleLike } from '../../../src/scripts/selection/like';
 import { clear, count, isAlbumSaved, isSelected } from '../../../src/scripts/selection/store';
 
 afterEach(() => {
@@ -52,6 +52,42 @@ describe('saveLike (dos toques, como en Instagram)', () => {
     for (let i = 0; i < LIMITS.items; i++) toggleLike({ src: `/photos/full-${i}.jpg` });
     expect(saveLike({ src: '/photos/otra.jpg' })).toBe(false);
     expect(isSelected('/photos/otra.jpg')).toBe(false);
+  });
+});
+
+describe('tapRhythm (el ritmo de los toques en una foto, como en Instagram)', () => {
+  it('el segundo de dos toques seguidos guarda; el primero, no', () => {
+    const r = tapRhythm();
+    expect(r.likes(1000)).toBe(false);
+    expect(r.likes(1000 + DOUBLE_TAP_MS - 1)).toBe(true);
+  });
+
+  it('dos toques con más tiempo entre ellos son dos toques sueltos', () => {
+    const r = tapRhythm();
+    expect(r.likes(1000)).toBe(false);
+    expect(r.likes(1000 + DOUBLE_TAP_MS)).toBe(false);
+  });
+
+  it('tras guardar, cada toque más a buen ritmo sigue siendo «me gusta» (4.º, 5.º toque…), aunque vaya más lento que un doble toque', () => {
+    const r = tapRhythm();
+    const gap = LIKE_STREAK_MS - 100; // más lento que un doble toque, como se toca al repetir
+    expect(gap).toBeGreaterThan(DOUBLE_TAP_MS);
+    let t = 0;
+    expect([r.likes(t), r.likes((t += 200)), r.likes((t += gap)), r.likes((t += gap)), r.likes((t += gap))]).toEqual([false, true, true, true, true]);
+    // una pausa larga termina la racha: el siguiente es un toque suelto
+    expect(r.likes((t += LIKE_STREAK_MS))).toBe(false);
+  });
+
+  it('sin haber guardado, toques lentos nunca guardan', () => {
+    const r = tapRhythm();
+    expect([0, 500, 1000, 1500].map((t) => r.likes(t))).toEqual([false, false, false, false]);
+  });
+
+  it('reset: un toque en otra foto empieza de cero', () => {
+    const r = tapRhythm();
+    r.likes(0);
+    r.reset();
+    expect(r.likes(100)).toBe(false);
   });
 });
 

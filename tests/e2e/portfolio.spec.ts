@@ -134,6 +134,29 @@ test.describe('álbum', () => {
     expect(errors).toEqual([]);
   });
 
+  test('en el móvil, seguir tocando la foto tras guardarla (5, 6 toques) solo la hace latir: no se abre el visor vertical', async ({ page, request }, info) => {
+    test.skip(!isMobile(info), 'gesto de pantalla táctil');
+    const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string; count: number }[] };
+    const album = albums.find((a) => a.count >= 3)!;
+    await page.goto(`/es/portafolio/${album.slug}`);
+    const gallery = page.locator('#albumGallery');
+    const photo = gallery.locator('.album-photo[data-i="0"]');
+    await doubleTap(page, photo);
+    const box = (await photo.boundingBox())!;
+    for (let k = 0; k < 4; k++) {
+      await page.waitForTimeout(450); // más lento que un doble toque, como se sigue tocando
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 3);
+      await expect(photo.locator('.album-burst')).toHaveCount(1);
+    }
+    await page.waitForTimeout(800);
+    await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#selBar [data-count]')).toHaveText('1 foto');
+    // el carrusel sigue siendo de lado: no se desplaza en vertical y pasa a la siguiente
+    expect(await gallery.evaluate((el) => [getComputedStyle(el).overflowY, el.scrollHeight <= el.clientHeight])).toEqual(['hidden', true]);
+    await gallery.evaluate((el) => el.scrollTo({ left: el.clientWidth }));
+    await expect(page.locator('.album-chapter').first().locator('[data-post-count]')).toHaveText(`2 / ${album.count}`);
+  });
+
   test('«Sigue bajando» aparece al abrir el álbum y se va al bajar', async ({ page, request }) => {
     const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string }[] };
     await page.goto(`/es/portafolio/${albums[0].slug}`);

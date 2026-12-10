@@ -9,7 +9,7 @@
 // toques seguidos (nunca la quitan: eso, con el botón). Lo anuncia el corazón del centro al pasar el ratón (y en
 // pantallas táctiles unos segundos al abrir). Guardada, admite un comentario para Maria.
 import { isPhotoItem, type SelectionItem } from '../lib/selection/codec';
-import { photoItem, saveLike, setStateText, toggleLike } from './selection/like';
+import { photoItem, saveLike, setStateText, tapRhythm, toggleLike } from './selection/like';
 import { isFull, getSelection, setNote, subscribe } from './selection/store';
 
 export interface LightboxPhoto { src: string; thumb: string; alt?: string }
@@ -23,8 +23,6 @@ const TOUCH_HINT_MS = 2600;
 const SWIPE_HINT_MS = 3500;
 /** Duración de la animación del corazón grande (selection.css, sel-burst). */
 const BURST_MS = 1000;
-/** Pantallas táctiles: dos toques en la foto con menos de esto (ms) entre ellos la guardan. */
-const DOUBLE_TAP_MS = 300;
 /** Visor vertical: en pantallas táctiles (móvil, tableta) y en las estrechas aunque tengan ratón. */
 const VERTICAL_QUERY = '(hover: none), (max-width: 760px)';
 /** Visor vertical: fotos que se cargan por delante de la que se ve (y una por detrás). */
@@ -103,8 +101,8 @@ function setup() {
   let swipeHintShown = false;
   let swipeHintTimer = 0;
   let scrollIdle = 0;
-  /** Pantallas táctiles: cuándo fue el último toque en la foto (dos seguidos la guardan). */
-  let lastTapAt = -Infinity;
+  /** Pantallas táctiles: el ritmo de los toques en la foto (dos seguidos la guardan; ver tapRhythm). */
+  const rhythm = tapRhythm();
   const isOpen = () => root.classList.contains('is-open');
   const wrap = (k: number, n: number) => ((k % n) + n) % n;
 
@@ -197,7 +195,7 @@ function setup() {
     if (!album) return;
     const n = album.photos.length;
     index = wrap(k, n);
-    lastTapAt = -Infinity; // un toque en la foto anterior y otro en esta no son dos toques
+    rhythm.reset(); // un toque en la foto anterior y otro en esta no son dos toques
     const p = album.photos[index];
     if (vertical) {
       loadAround(index);
@@ -294,11 +292,8 @@ function setup() {
       if (!(vertical && touchOnly())) close();
     } else if (!touchOnly()) {
       if (toggleCurrent()) playBurst();
-    } else {
-      const now = Date.now();
-      const double = now - lastTapAt < DOUBLE_TAP_MS;
-      lastTapAt = now;
-      const item = double ? current() : null;
+    } else if (rhythm.likes()) {
+      const item = current();
       if (item && saveLike(item)) playBurst();
     }
   });

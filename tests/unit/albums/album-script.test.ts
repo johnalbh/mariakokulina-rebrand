@@ -224,6 +224,13 @@ describe('album.ts: en una pantalla táctil ancha (tableta)', () => {
 describe('album.ts: carrusel del móvil, como en Instagram: dos toques guardan la foto, uno la abre', () => {
   const tapHint = () => document.querySelector<HTMLElement>('.album-tap-hint');
   const burst = (i: number) => photoBtn(i).querySelector('.album-burst');
+  /** Desliza el carrusel hasta la foto i (la que se ve es la que se puede tocar). */
+  const view = (i: number) => {
+    const g = document.getElementById('albumGallery')!;
+    Object.defineProperty(g, 'clientWidth', { configurable: true, value: 400 });
+    g.scrollLeft = 400 * i;
+    g.dispatchEvent(new Event('scroll'));
+  };
   beforeEach(() => { phone(); sessionStorage.clear(); });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); sessionStorage.clear(); localStorage.clear(); });
 
@@ -270,7 +277,7 @@ describe('album.ts: carrusel del móvil, como en Instagram: dos toques guardan l
     expect(lightbox.openLightbox).not.toHaveBeenCalled();
   });
 
-  it('un toque solo la abre en grande, en su posición, en cuanto ya no puede llegar el segundo (300 ms)', async () => {
+  it('un toque solo la abre en grande, en su posición, en cuanto ya no puede llegar el segundo (350 ms)', async () => {
     vi.useFakeTimers();
     await load();
     const g = document.getElementById('albumGallery')!;
@@ -278,7 +285,7 @@ describe('album.ts: carrusel del móvil, como en Instagram: dos toques guardan l
     g.scrollLeft = 800; // la tercera foto, a la vista
     g.dispatchEvent(new Event('scroll'));
     photoBtn(2).click();
-    vi.advanceTimersByTime(299);
+    vi.advanceTimersByTime(349);
     expect(lightbox.openLightbox).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
@@ -287,15 +294,50 @@ describe('album.ts: carrusel del móvil, como en Instagram: dos toques guardan l
     expect(burst(2)).toBeNull();
   });
 
-  it('dos toques con más de 300 ms entre ellos son dos toques sueltos: no la guardan', async () => {
+  it('dos toques con más de 350 ms entre ellos son dos toques sueltos: no la guardan', async () => {
     vi.useFakeTimers();
     await load();
     photoBtn(0).click();
-    vi.advanceTimersByTime(350);
+    vi.advanceTimersByTime(400);
     photoBtn(0).click();
-    vi.advanceTimersByTime(350);
+    vi.advanceTimersByTime(400);
     expect(store.count()).toBe(0);
     expect(lightbox.openLightbox).toHaveBeenCalledTimes(2);
+  });
+
+  it('tras guardarla, seguir tocando a buen ritmo (4, 5 toques…) solo hace latir el corazón: nunca abre el visor vertical', async () => {
+    // En el iPhone, el 3.er o el 5.º toque de una racha contaba como suelto y abría el visor (fotos en vertical)
+    vi.useFakeTimers();
+    await load();
+    view(1);
+    photoBtn(1).click();
+    vi.advanceTimersByTime(200);
+    photoBtn(1).click(); // guardada
+    for (let k = 0; k < 4; k++) {
+      vi.advanceTimersByTime(550);
+      photoBtn(1).click();
+      expect(burst(1), `toque ${k + 3}`).not.toBeNull();
+    }
+    vi.advanceTimersByTime(2000);
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+    expect(store.count()).toBe(1);
+    // tras una pausa, un toque suelto vuelve a abrirla
+    photoBtn(1).click();
+    vi.advanceTimersByTime(350);
+    expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
+  });
+
+  it('un toque en una foto y otro, enseguida, en otra no son un doble toque', async () => {
+    vi.useFakeTimers();
+    await load();
+    photoBtn(0).click();
+    vi.advanceTimersByTime(100);
+    view(1);
+    photoBtn(1).click();
+    vi.advanceTimersByTime(400);
+    expect(store.count()).toBe(0);
+    expect(lightbox.openLightbox).toHaveBeenCalledTimes(1); // solo la segunda: la primera ya no espera
+    expect(lightbox.openLightbox.mock.calls[0][1]).toBe(1);
   });
 
   it('un toque mientras el carrusel aún encaja en esa foto la abre igual (se mira al final)', async () => {
@@ -306,7 +348,7 @@ describe('album.ts: carrusel del móvil, como en Instagram: dos toques guardan l
     Object.defineProperty(g, 'clientWidth', { configurable: true, value: 400 });
     g.scrollLeft = 400; // …y el carrusel termina de encajar en ella
     g.dispatchEvent(new Event('scroll'));
-    vi.advanceTimersByTime(300);
+    vi.advanceTimersByTime(350);
     expect(lightbox.openLightbox).toHaveBeenCalledTimes(1);
     expect(lightbox.openLightbox.mock.calls[0][1]).toBe(1);
   });

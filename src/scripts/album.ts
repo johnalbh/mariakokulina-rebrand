@@ -16,7 +16,7 @@ import { track } from './analytics';
 import { openLightbox, type LightboxAlbum } from './lightbox';
 import { markSeen } from './seen-albums';
 import { isPhotoItem } from '../lib/selection/codec';
-import { albumItem, photoItem, saveLike, setStateText, toggleLike } from './selection/like';
+import { albumItem, DOUBLE_TAP_MS, photoItem, saveLike, setStateText, tapRhythm, toggleLike } from './selection/like';
 import { getSelection, isAlbumSaved, subscribe } from './selection/store';
 
 /** Datos de la página para el scroll infinito (<script id="albumFeedData">). */
@@ -45,8 +45,6 @@ const TAP_HINT_MS = 2600;
 const TAP_HINT_KEY = 'mk-album-tap-hint';
 /** Duración del corazón que late sobre la foto al guardarla (selection.css, sel-burst). */
 const BURST_MS = 1000;
-/** Carrusel: dos toques en la misma foto con menos de esto (ms) entre ellos la guardan; uno solo la abre después. */
-const DOUBLE_TAP_MS = 300;
 /** Pantallas en las que la vista de fotos grandes es el carrusel (album.css). */
 const CAROUSEL_QUERY = '(max-width: 640px)';
 /** …y se va al bajar más de esto (px). */
@@ -234,34 +232,29 @@ function syncHearts() {
   });
 }
 
-/** Primer toque en una foto del carrusel, a la espera de un segundo (ver tapPhoto). */
-let lastTap: { photo: HTMLElement; at: number; timer: number } | null = null;
-
-function cancelTap() {
-  if (lastTap) clearTimeout(lastTap.timer);
-  lastTap = null;
-}
+/** Toques en las fotos del carrusel: la última tocada, su ritmo y la apertura que espera a un segundo toque. */
+const rhythm = tapRhythm();
+let tappedPhoto: HTMLElement | null = null;
+let openTimer = 0;
 
 /**
  * Carrusel, como en Instagram: dos toques seguidos en la foto la guardan con el corazón grande (si ya estaba, ahí
- * se queda y el corazón vuelve a latir) y uno solo la abre en grande, en cuanto ya no puede llegar el segundo; si
- * entretanto se ha deslizado a otra foto, no (se mira al final: el carrusel puede seguir encajando tras el toque).
+ * se queda y el corazón vuelve a latir), igual que cada toque más a buen ritmo (tapRhythm); un toque suelto la abre
+ * en grande, en cuanto ya no puede llegar el segundo, y no si entretanto se ha deslizado a otra foto (se mira al
+ * final: el carrusel puede seguir encajando tras el toque).
  */
 function tapPhoto(chapter: Chapter, photo: HTMLElement, i: number) {
-  const now = Date.now();
-  if (lastTap && lastTap.photo === photo && now - lastTap.at < DOUBLE_TAP_MS) {
-    clearTimeout(lastTap.timer);
-    lastTap = { photo, at: now, timer: 0 }; // un tercer toque seguido vuelve a guardar, no abre
+  if (photo !== tappedPhoto) rhythm.reset();
+  tappedPhoto = photo;
+  clearTimeout(openTimer);
+  if (rhythm.likes()) {
     const p = chapter.album.photos[i];
     if (p && saveLike(photoItem(p, chapter.album.title))) burst(photo);
     return;
   }
-  cancelTap();
-  const timer = window.setTimeout(() => {
-    lastTap = null;
+  openTimer = window.setTimeout(() => {
     if (chapter.index === i) openLightbox(chapter.album, i);
   }, DOUBLE_TAP_MS);
-  lastTap = { photo, at: now, timer };
 }
 
 root?.addEventListener('click', (e) => {

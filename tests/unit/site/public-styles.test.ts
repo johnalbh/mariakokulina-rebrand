@@ -57,6 +57,34 @@ describe('estilos de la web pública', () => {
     expect(css).not.toMatch(/\.album:not\(\.is-grid\) \.album-heart \{ display: none; \}/);
   });
 
+  it('el carrusel del móvil solo se desplaza de lado (con overflow-x: auto, el vertical sería «auto» y se perdía el gesto de lado)', () => {
+    const gallery = cssRules(publicCss()).find((r) => r.selector === '.album:not(.is-grid) .album-gallery');
+    expect(gallery?.body).toMatch(/overflow-x: auto;/);
+    expect(gallery?.body).toMatch(/overflow-y: hidden;/);
+  });
+
+  it('tocar una foto (carrusel, rejilla o visor) no la vela de gris en el iPhone ni la selecciona', () => {
+    const rules = cssRules(publicCss());
+    for (const selector of ['.album-photo', '.alb-lb-stage']) {
+      const body = rules.filter((r) => r.selector === selector && !r.at.length).map((r) => r.body).join(';');
+      expect(body, selector).toMatch(/-webkit-tap-highlight-color: transparent/);
+      expect(body, selector).toMatch(/(^|[\s;])user-select: none/);
+    }
+  });
+
+  it('los corazones se animan solo con transform y opacity, con curvas (sin tramos lineales a tirones), en su propia capa', () => {
+    const rules = cssRules(publicCss());
+    for (const name of ['sel-beat', 'sel-burst']) {
+      const frames = rules.filter((r) => r.at.includes(`@keyframes ${name}`));
+      expect(frames.length, name).toBeGreaterThan(2);
+      const props = new Set(frames.flatMap((f) => [...f.body.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1])));
+      expect([...props].sort(), name).toEqual(['animation-timing-function', 'opacity', 'transform'].filter((p) => props.has(p)));
+      expect(props.has('animation-timing-function'), name).toBe(true);
+    }
+    expect(rules.filter((r) => /animation: sel-(burst|beat)\b[^;]*\blinear\b/.test(r.body))).toEqual([]);
+    expect(rules.find((r) => r.selector === '.alb-lb-burst, .album-burst')?.body).toMatch(/will-change: transform, opacity/);
+  });
+
   it('el número de las miniaturas (.alb-num, visor y rejilla) tiene su estilo base fuera de admin.css', () => {
     // Antes solo estaba en admin.css: en la web, los números del visor salían sin formato
     expect(publicCss()).toMatch(/(^|\n)\.alb-num \{[^}]*position: absolute/);
