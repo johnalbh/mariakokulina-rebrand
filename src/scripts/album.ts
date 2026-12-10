@@ -44,6 +44,8 @@ const VIEW_KEY = 'mk-album-view';
 const DOTS_WINDOW = 5;
 /** Carrusel: fotos que se piden por delante de la que se ve (al deslizar no se ve el hueco). */
 const POST_AHEAD = 2;
+/** Deslizar de lado sobre la barra de debajo (puntos, ♡): a partir de esta distancia (px) pasa de foto. */
+const BAR_SWIPE_PX = 30;
 
 function readJson<T>(id: string): T | null {
   try {
@@ -101,10 +103,42 @@ function paintPost(chapter: Chapter) {
   }
 }
 
+/** Lleva el carrusel a la foto k (el desplazamiento actualiza puntos, ♡ y nº: ver initPost). */
+function goToPhoto(gallery: HTMLElement, k: number) {
+  const left = k * gallery.clientWidth;
+  if (typeof gallery.scrollTo === 'function') gallery.scrollTo({ left, behavior: 'smooth' });
+  else gallery.scrollLeft = left;
+}
+
+/**
+ * Deslizar de lado sobre la barra de debajo (los puntos o la fila del ♡) pasa de foto, igual que sobre la foto.
+ * Un toque sin deslizar sigue siendo un toque (el ♡ guarda la foto).
+ */
+function barSwipe(chapter: Chapter, gallery: HTMLElement) {
+  const bar = chapter.el.querySelector<HTMLElement>('[data-post-bar]');
+  if (!bar) return;
+  let start: { x: number; y: number } | null = null;
+  bar.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    start = t ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  bar.addEventListener('touchend', (e) => {
+    const t = e.changedTouches[0];
+    if (!start || !t || !gallery.clientWidth) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < BAR_SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return; // un toque, o bajando la página
+    const last = chapter.album.photos.length - 1;
+    goToPhoto(gallery, Math.min(last, Math.max(0, chapter.index + (dx < 0 ? 1 : -1))));
+  });
+}
+
 /** Prepara el carrusel de un álbum: un punto por foto y, al deslizar, la foto que queda a la vista. */
 function initPost(chapter: Chapter) {
   const gallery = chapter.el.querySelector<HTMLElement>('[data-gallery]');
   if (!gallery) return;
+  barSwipe(chapter, gallery);
   const n = chapter.album.photos.length;
   const dots = chapter.el.querySelector<HTMLElement>('[data-dots]');
   dots?.replaceChildren(...Array.from({ length: n > 1 ? n : 0 }, () => {

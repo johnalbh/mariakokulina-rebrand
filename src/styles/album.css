@@ -82,10 +82,12 @@
   .album:not(.is-grid) .album-photo { display: block; width: 100%; aspect-ratio: var(--post-r, 4 / 5); background: var(--white); }
   .album:not(.is-grid) .album-photo img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; }
   .album:not(.is-grid) .album-photo .alb-num { display: none; }
-  .album:not(.is-grid) .album-post-bar { display: block; padding: 0 5vw; }
+  /* pan-y: el gesto de lado sobre la barra lo recoge album.ts (pasa de foto); el vertical baja la página */
+  .album:not(.is-grid) .album-post-bar { display: block; padding: 0 5vw; touch-action: pan-y; }
 }
-/* Puntos bajo el carrusel: el de la foto que se ve, oscuro; con muchas fotos, solo los cercanos (album.ts) */
-.album-dots { display: flex; justify-content: center; align-items: center; gap: 5px; height: 6px; margin: 0.85rem 0 0.15rem; }
+/* Puntos bajo el carrusel: el de la foto que se ve, oscuro; con muchas fotos, solo los cercanos (album.ts).
+   Fila alta (aunque los puntos sean pequeños) para que sea fácil deslizar sobre ella */
+.album-dots { display: flex; justify-content: center; align-items: center; gap: 5px; height: 30px; margin: 0.1rem 0 -0.4rem; }
 .album-dots:empty { visibility: hidden; }
 .album-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background 0.25s var(--ease), transform 0.25s var(--ease); }
 .album-dot.is-active { background: var(--ink); }

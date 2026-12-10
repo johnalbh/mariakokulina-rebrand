@@ -61,6 +61,24 @@ test.describe('álbum', () => {
     await gallery.evaluate((el) => el.scrollTo({ left: el.clientWidth }));
     await expect(count).toHaveText(`2 / ${album.count}`);
     await expect.poll(async () => Math.round((await gallery.locator('.album-photo').nth(1).boundingBox())!.x)).toBe(0);
+    // deslizar de lado sobre los puntos también pasa de foto
+    // (sin la animación del desplazamiento de la página: el toque llegaría mientras se mueve)
+    const dotsRow = bar.locator('[data-dots]');
+    await dotsRow.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const height = page.viewportSize()!.height;
+    await expect.poll(async () => {
+      const b = await dotsRow.boundingBox();
+      return Boolean(b && b.y > 0 && b.y + b.height < height);
+    }).toBe(true);
+    const dots = await dotsRow.boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    const y = dots!.y + dots!.height / 2;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 300, y }] });
+    for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 300 - 25 * i, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(count).toHaveText(`3 / ${album.count}`);
+    await gallery.evaluate((el) => el.scrollTo({ left: el.clientWidth }));
+    await expect(count).toHaveText(`2 / ${album.count}`);
     // «♡ Me gusta» guarda la que se ve
     const like = bar.locator('[data-post-like]');
     await like.tap();

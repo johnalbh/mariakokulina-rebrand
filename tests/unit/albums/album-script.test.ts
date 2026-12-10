@@ -291,6 +291,32 @@ describe('album.ts: carrusel del móvil, como una publicación de Instagram', ()
     expect(state()).toBe('------sooooA');
   });
 
+  it('deslizar de lado sobre la barra (puntos o fila del ♡) pasa de foto; un toque o bajar la página, no', async () => {
+    await load();
+    const g = gallery();
+    Object.defineProperty(g, 'clientWidth', { configurable: true, value: 400 });
+    const scrollTo = vi.fn();
+    g.scrollTo = scrollTo as unknown as HTMLElement['scrollTo'];
+    const touch = (type: string, x: number, y = 0, el: Element = bar()) => {
+      const e = new Event(type, { bubbles: true });
+      Object.defineProperty(e, type === 'touchstart' ? 'touches' : 'changedTouches', { value: [{ clientX: x, clientY: y }] });
+      el.dispatchEvent(e);
+    };
+    const dotsRow = bar().querySelector('[data-dots]')!;
+    touch('touchstart', 300, 0, dotsRow); touch('touchend', 150, 10, dotsRow); // ← siguiente
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 400, behavior: 'smooth' });
+    swipeTo(1);
+    touch('touchstart', 100, 0, like()); touch('touchend', 260, 0, like()); // → anterior
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'smooth' });
+    scrollTo.mockClear();
+    touch('touchstart', 200); touch('touchend', 210); // un toque
+    touch('touchstart', 200, 0); touch('touchend', 160, 200); // bajando la página
+    expect(scrollTo).not.toHaveBeenCalled();
+    swipeTo(0);
+    touch('touchstart', 100); touch('touchend', 260); // ya en la primera: se queda
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'smooth' });
+  });
+
   it('elegir cuadrícula y volver al carrusel lo deja en la primera foto', async () => {
     await load();
     swipeTo(2);
