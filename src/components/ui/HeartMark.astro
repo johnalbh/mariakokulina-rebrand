@@ -1,12 +1,12 @@
 ---
 // El corazón de la marca: contorno + relleno con la bandera de Ucrania (gradiente #uaFlag,
 // definido una sola vez en Layout). Se usa en el logo y sobre las fotos al pasar el ratón.
+import { HEART_PATH as HEART } from './heart';
 interface Props {
   /** 'brand' = logo de la cabecera · 'photo' = insignia sobre las fotos (oculta hasta el hover). */
   variant: 'brand' | 'photo';
 }
 const { variant } = Astro.props;
-const HEART = 'M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z';
 ---
 {variant === 'brand' ? (
   <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">

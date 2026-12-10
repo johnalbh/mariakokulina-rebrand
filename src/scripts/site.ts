@@ -1,4 +1,6 @@
 // Comportamiento común a todas las páginas (lo carga Layout.astro).
+import './photo-guard';
+import { selectionBar } from './selection/bar';
 
 /** Píxeles de scroll a partir de los que la cabecera muestra su borde inferior. */
 const HEADER_SCROLLED_AT = 60;
@@ -99,7 +101,7 @@ function start(...features: (() => void)[]) {
   }
 }
 
-start(stickyHeader, revealOnScroll, footerYear, trackConversions, mobileCtaBar, inlineEditor);
+start(stickyHeader, revealOnScroll, footerYear, trackConversions, mobileCtaBar, selectionBar, inlineEditor);
 
 // Módulo ES (se carga con <script> en Layout/Header/home.ts y se importa en los tests).
 export {};

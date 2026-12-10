@@ -1,0 +1,11 @@
+---
+// Rótulo «Ampliar foto» que aparece en el centro de una foto al pasar el ratón: indica que se puede pulsar
+// para verla en grande (rejilla de los álbumes y tira de la portada). Estilos en sections.css (.photo-zoom).
+interface Props { label: string; }
+---
+<span class="photo-zoom photo-label" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" />
+  </svg>
+  {Astro.props.label}
+</span>

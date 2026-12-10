@@ -29,7 +29,7 @@ describe('AlbumCard', () => {
     const html = await render(AlbumCard, { tile, lang: 'es' });
     expect(html).toContain('href="/es/portafolio/boda-en-marbella"');
     expect(html).toContain('src="/photos/albums/boda/p2-thumb.jpg"');
-    expect(html).toContain('/photos/albums/boda/p2-thumb.jpg 480w, /photos/albums/boda/p2-mid.jpg 960w, /photos/albums/boda/p2.jpg 1600w');
+    expect(html).toContain('/photos/albums/boda/p2-thumb.jpg 480w, /photos/albums/boda/p2-mid.jpg 960w');
     expect(html).toContain('alt="Boda en Marbella"');
     expect(html).toMatch(/data-slot="count">Álbum · 3</);
     expect(html).toMatch(/data-slot="meta">Parejas · Marbella</);

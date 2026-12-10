@@ -2,7 +2,6 @@
 import { openLightbox, type LightboxPhoto } from './lightbox';
 import { photoSrcset } from '../lib/albums/types';
 import './carousel';
-import './photo-guard';
 
 interface HomeConfig {
   lang: string;

@@ -3,6 +3,7 @@ Allow: /
 Disallow: /admin
 Disallow: /panel
 Disallow: /keystatic
+Disallow: /*/seleccion
 Allow: /api/albums
 Disallow: /api/
 

@@ -1,59 +1,88 @@
 // @vitest-environment happy-dom
-// Visor de fotos (src/scripts/lightbox.ts) sobre el mismo marcado que AlbumLightbox.astro.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// Visor de fotos (src/scripts/lightbox.ts) sobre el marcado real de AlbumLightbox.astro: navegación, cierre y
+// la preselección (botón «♡ Me gusta», clic o toque en la foto, corazón del centro, comentario para Maria).
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import AlbumLightbox from '../../../src/components/album/AlbumLightbox.astro';
+import { strings } from '../../../src/i18n/strings';
 import type { LightboxAlbum } from '../../../src/scripts/lightbox';
+import { isolateListeners, renderAstro, stripDevAttrs } from '../site/helpers';
 
-const MARKUP = `
-  <button id="before">foto</button>
-  <div id="albumLb" class="alb-lb" aria-hidden="true" role="dialog">
-    <button class="alb-lb-close" id="albLbClose">✕</button>
-    <div class="alb-lb-body">
-      <div class="alb-lb-stage" id="albLbStage">
-        <button id="albLbPrev">‹</button><img id="albLbImg" src="" alt="" /><button id="albLbNext">›</button>
-        <span id="albLbCounter"></span>
-        <p><span id="albLbTitle"></span><span id="albLbMeta"></span></p>
-      </div>
-      <ol id="albLbThumbs"></ol>
-    </div>
-  </div>`;
+type Store = typeof import('../../../src/scripts/selection/store');
+const s = strings('es').selection;
+
+isolateListeners();
+
+let MARKUP = '';
+beforeAll(async () => {
+  MARKUP = `<button id="before">foto</button>${stripDevAttrs(await renderAstro(AlbumLightbox, { props: { lang: 'es' } }))}`;
+});
 
 const album: LightboxAlbum = {
   title: 'Boda en Marbella',
   meta: 'Bodas · Marbella',
   photos: [
-    { src: '/1.jpg', thumb: '/1t.jpg', alt: 'Foto uno' },
-    { src: '/2.jpg', thumb: '/2t.jpg', alt: 'Foto dos' },
-    { src: '/3.jpg', thumb: '/3t.jpg' },
+    { src: '/photos/albums/boda/1.jpg', thumb: '/photos/albums/boda/1t.jpg', alt: 'Foto uno' },
+    { src: '/photos/albums/boda/2.jpg', thumb: '/photos/albums/boda/2t.jpg', alt: 'Foto dos' },
+    { src: '/photos/albums/boda/3.jpg', thumb: '/photos/albums/boda/3t.jpg' },
   ],
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const img = () => $<HTMLImageElement>('albLbImg');
+const stage = () => $('albLbStage');
 const key = (k: string) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
 const touch = (type: string, clientX: number) => {
   const e = new Event(type);
   Object.defineProperty(e, type === 'touchstart' ? 'touches' : 'changedTouches', { value: [{ clientX }] });
-  $('albLbStage').dispatchEvent(e);
+  stage().dispatchEvent(e);
 };
+const isOpen = () => $('albumLb').classList.contains('is-open');
+
+// happy-dom no maqueta: la foto se coloca a mano dentro del escenario (1000×800) en x 200–600, y 100–700.
+const rect = (left: number, top: number, width: number, height: number) =>
+  ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+const STAGE = rect(0, 0, 1000, 800);
+const PHOTO = rect(200, 100, 400, 600);
+const IN = { clientX: 400, clientY: 400 };
+const OUT = { clientX: 50, clientY: 400 };
+const placePhoto = () => {
+  vi.spyOn(stage(), 'getBoundingClientRect').mockReturnValue(STAGE);
+  vi.spyOn(img(), 'getBoundingClientRect').mockReturnValue(PHOTO);
+};
+const clickStage = (at: { clientX: number; clientY: number }) => stage().dispatchEvent(new MouseEvent('click', { bubbles: true, ...at }));
+const mouse = (type: string, at = IN) => stage().dispatchEvent(new MouseEvent(type, { bubbles: true, ...at }));
 
 let openLightbox: (a: LightboxAlbum, start?: number) => void;
+let store: Store;
+
+/** Pantalla táctil (sin hover) o con ratón: lo que pregunta el visor con matchMedia('(hover: none)'). */
+const setTouchOnly = (touchOnly: boolean) =>
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: touchOnly && q === '(hover: none)', media: q }) as MediaQueryList);
 
 beforeEach(async () => {
   document.body.innerHTML = MARKUP;
   Element.prototype.scrollIntoView ??= () => {};
+  setTouchOnly(false);
   vi.resetModules(); // el visor se prepara una vez por página: módulo nuevo en cada test
   ({ openLightbox } = await import('../../../src/scripts/lightbox'));
+  store = await import('../../../src/scripts/selection/store'); // el mismo módulo que usa el visor
 });
-// Cerrar antes de limpiar el DOM: los escuchadores de teclado de tests anteriores siguen en document.
-afterEach(() => key('Escape'));
+// Cerrar antes de limpiar el DOM
+afterEach(() => {
+  key('Escape');
+  vi.useRealTimers();
+  document.documentElement.classList.remove('lb-open');
+  delete (window as { va?: unknown }).va;
+});
 
 describe('openLightbox', () => {
   it('abre en la foto pedida con título, datos, contador y miniaturas numeradas', () => {
     $('before').focus();
     openLightbox(album, 1);
-    expect($('albumLb').classList.contains('is-open')).toBe(true);
+    expect(isOpen()).toBe(true);
     expect($('albumLb').getAttribute('aria-hidden')).toBe('false');
-    expect(img().getAttribute('src')).toBe('/2.jpg');
+    expect(document.documentElement.classList.contains('lb-open')).toBe(true);
+    expect(img().getAttribute('src')).toBe('/photos/albums/boda/2.jpg');
     expect(img().alt).toBe('Foto dos');
     expect($('albLbTitle').textContent).toBe('Boda en Marbella');
     expect($('albLbMeta').textContent).toBe('Bodas · Marbella');
@@ -62,7 +91,7 @@ describe('openLightbox', () => {
     expect(thumbs.map((t) => t.textContent)).toEqual(['01', '02', '03']);
     expect(thumbs.map((t) => t.getAttribute('aria-label'))).toEqual(['1 / 3', '2 / 3', '3 / 3']);
     expect(thumbs.map((t) => t.classList.contains('is-active'))).toEqual([false, true, false]);
-    expect(thumbs[0].querySelector('img')?.getAttribute('src')).toBe('/1t.jpg');
+    expect(thumbs[0].querySelector('img')?.getAttribute('src')).toBe('/photos/albums/boda/1t.jpg');
     expect(document.body.style.overflow).toBe('hidden');
     expect(document.activeElement?.id).toBe('albLbClose');
   });
@@ -84,14 +113,14 @@ describe('openLightbox', () => {
   it('teclado: flechas para moverse y Escape para cerrar', () => {
     openLightbox(album, 0);
     key('ArrowRight');
-    expect(img().getAttribute('src')).toBe('/2.jpg');
+    expect(img().getAttribute('src')).toBe('/photos/albums/boda/2.jpg');
     key('ArrowLeft');
     key('ArrowLeft');
-    expect(img().getAttribute('src')).toBe('/3.jpg');
+    expect(img().getAttribute('src')).toBe('/photos/albums/boda/3.jpg');
     key('Escape');
-    expect($('albumLb').classList.contains('is-open')).toBe(false);
+    expect(isOpen()).toBe(false);
     key('ArrowRight'); // cerrado: no hace nada
-    expect(img().getAttribute('src')).toBe('/3.jpg');
+    expect(img().getAttribute('src')).toBe('/photos/albums/boda/3.jpg');
   });
 
   it('una miniatura salta a su foto', () => {
@@ -100,21 +129,25 @@ describe('openLightbox', () => {
     expect($('albLbCounter').textContent).toBe('3 / 3');
   });
 
-  it('cerrar devuelve el foco a lo que lo tenía y desbloquea el scroll', () => {
+  it('cerrar devuelve el foco a lo que lo tenía, desbloquea el scroll y quita lb-open', () => {
     $('before').focus();
     openLightbox(album);
     $('albLbClose').click();
     expect($('albumLb').getAttribute('aria-hidden')).toBe('true');
     expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.classList.contains('lb-open')).toBe(false);
     expect(document.activeElement?.id).toBe('before');
   });
 
-  it('clic en el fondo cierra; clic en la foto no', () => {
+  it('clic en el fondo blanco cierra; en la foto (o en un botón) no', () => {
     openLightbox(album);
+    placePhoto();
     img().click();
-    expect($('albumLb').classList.contains('is-open')).toBe(true);
-    $('albLbStage').click();
-    expect($('albumLb').classList.contains('is-open')).toBe(false);
+    clickStage(IN);
+    $('albLbCounter').click();
+    expect(isOpen()).toBe(true);
+    clickStage(OUT);
+    expect(isOpen()).toBe(false);
   });
 
   it('deslizar el dedo más de 45 px cambia de foto; menos, no', () => {
@@ -146,7 +179,7 @@ describe('openLightbox', () => {
 
   it('un álbum sin fotos no abre el visor', () => {
     expect(() => openLightbox({ title: 'Vacío', photos: [] })).not.toThrow();
-    expect($('albumLb').classList.contains('is-open')).toBe(false);
+    expect(isOpen()).toBe(false);
   });
 
   it('sin el marcado del visor en la página no hace nada', async () => {
@@ -154,5 +187,205 @@ describe('openLightbox', () => {
     vi.resetModules();
     const fresh = await import('../../../src/scripts/lightbox');
     expect(() => fresh.openLightbox(album)).not.toThrow();
+  });
+});
+
+describe('preselección: botón «♡ Me gusta»', () => {
+  const like = () => $<HTMLButtonElement>('albLbLike');
+  const labels = () => [...like().querySelectorAll<HTMLElement>('[data-on]')].map((l) => l.textContent);
+  const centerText = () => document.querySelector<HTMLElement>('.alb-lb-center-text')!.textContent;
+
+  it('sin guardar: invita a guardarla y el comentario no se ve', () => {
+    openLightbox(album, 0);
+    expect(like().getAttribute('aria-pressed')).toBe('false');
+    expect(labels()).toEqual([s.likeCta, s.likeCtaShort]);
+    expect($('albLbNoteWrap').hidden).toBe(true);
+    expect($('albLbCenter').classList.contains('is-liked')).toBe(false);
+    expect(centerText()).toBe(s.clickToSave);
+  });
+
+  it('pulsarlo guarda la foto con el título del álbum; pulsarlo otra vez la quita', () => {
+    openLightbox(album, 1);
+    like().click();
+    expect(store.getSelection().items).toEqual([{ src: '/photos/albums/boda/2.jpg', thumb: '/photos/albums/boda/2t.jpg', title: 'Boda en Marbella' }]);
+    expect(like().getAttribute('aria-pressed')).toBe('true');
+    expect(labels()).toEqual([s.likedCta, s.likedCtaShort]);
+    expect($('albLbNoteWrap').hidden).toBe(false);
+    expect($('albLbCenter').classList.contains('is-liked')).toBe(true);
+    expect(centerText()).toBe(s.clickToRemove);
+    like().click();
+    expect(store.count()).toBe(0);
+    expect(like().getAttribute('aria-pressed')).toBe('false');
+    expect($('albLbNoteWrap').hidden).toBe(true);
+  });
+
+  it('cuenta la foto guardada en Vercel Analytics (selection_add), no la quitada', () => {
+    const va = vi.fn();
+    (window as { va?: unknown }).va = va;
+    openLightbox(album, 0);
+    $('albLbLike').click();
+    $('albLbLike').click();
+    expect(va).toHaveBeenCalledTimes(1);
+    expect(va).toHaveBeenCalledWith('event', { name: 'selection_add', data: { from: 'Boda en Marbella' } });
+  });
+
+  it('las miniaturas guardadas llevan su corazón; al cambiar de foto el botón refleja la nueva', () => {
+    openLightbox(album, 0);
+    $('albLbLike').click();
+    $('albLbNext').click();
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('false');
+    const liked = [...document.querySelectorAll('.alb-lb-thumb')].map((t) => t.classList.contains('is-liked'));
+    expect(liked).toEqual([true, false, false]);
+  });
+
+  it('se entera de los cambios hechos fuera del visor (barra, otra pestaña)', () => {
+    openLightbox(album, 0);
+    store.toggle({ src: '/photos/albums/boda/1.jpg' });
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('true');
+    store.clear();
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('con la preselección llena avisa en una foto sin guardar', () => {
+    for (let i = 0; i < 60; i++) store.toggle({ src: `/photos/otra-${i}.jpg` });
+    openLightbox(album, 0);
+    expect($('albLbFull').hidden).toBe(false);
+    $('albLbLike').click();
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('preselección: clic o toque en la foto', () => {
+  const centerText = () => document.querySelector<HTMLElement>('.alb-lb-center-text')!.textContent;
+
+  it('un clic sobre la foto la guarda, con el corazón grande, y el visor sigue abierto', () => {
+    vi.useFakeTimers();
+    openLightbox(album, 2);
+    placePhoto();
+    clickStage(IN);
+    expect(store.getSelection().items).toEqual([{ src: '/photos/albums/boda/3.jpg', thumb: '/photos/albums/boda/3t.jpg', title: 'Boda en Marbella' }]);
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('true');
+    expect($('albLbBurst').classList.contains('is-on')).toBe(true);
+    expect(stage().classList.contains('is-bursting')).toBe(true);
+    expect(isOpen()).toBe(true);
+    vi.advanceTimersByTime(900);
+    expect(stage().classList.contains('is-bursting')).toBe(false);
+  });
+
+  it('otro clic sobre una foto guardada la quita, sin corazón grande', () => {
+    openLightbox(album, 0);
+    placePhoto();
+    $('albLbLike').click();
+    clickStage(IN);
+    expect(store.count()).toBe(0);
+    expect($('albLbLike').getAttribute('aria-pressed')).toBe('false');
+    expect($('albLbBurst').classList.contains('is-on')).toBe(false);
+    expect(stage().classList.contains('is-bursting')).toBe(false);
+    expect(isOpen()).toBe(true);
+  });
+
+  it('un clic en las flechas o el contador no guarda nada', () => {
+    openLightbox(album, 0);
+    placePhoto();
+    $('albLbCounter').dispatchEvent(new MouseEvent('click', { bubbles: true, ...IN }));
+    $('albLbNext').click();
+    expect(store.count()).toBe(0);
+  });
+
+  it('el corazón del centro aparece solo con el puntero sobre la foto', () => {
+    openLightbox(album, 0);
+    placePhoto();
+    mouse('mousemove', IN);
+    expect(stage().classList.contains('is-over-photo')).toBe(true);
+    mouse('mousemove', OUT);
+    expect(stage().classList.contains('is-over-photo')).toBe(false);
+    mouse('mousemove', IN);
+    stage().dispatchEvent(new MouseEvent('mouseleave'));
+    expect(stage().classList.contains('is-over-photo')).toBe(false);
+  });
+
+  it('con ratón el centro dice «clic»: para guardar o, ya guardada, para quitar', () => {
+    openLightbox(album, 0);
+    expect(centerText()).toBe(s.clickToSave);
+    $('albLbLike').click();
+    expect(centerText()).toBe(s.clickToRemove);
+  });
+
+  it('en pantallas táctiles dice «toca»', () => {
+    setTouchOnly(true);
+    openLightbox(album, 0);
+    expect(centerText()).toBe(s.tapToSave);
+    $('albLbLike').click();
+    expect(centerText()).toBe(s.tapToRemove);
+  });
+
+  it('en pantallas táctiles la pista del centro se enseña unos segundos al abrir, solo la primera vez', () => {
+    vi.useFakeTimers();
+    setTouchOnly(true);
+    openLightbox(album, 0);
+    expect(stage().classList.contains('is-hinting')).toBe(true);
+    vi.advanceTimersByTime(2600);
+    expect(stage().classList.contains('is-hinting')).toBe(false);
+    key('Escape');
+    openLightbox(album, 1);
+    expect(stage().classList.contains('is-hinting')).toBe(false);
+  });
+
+  it('con ratón no hay pista al abrir (aparece al pasar por la foto)', () => {
+    openLightbox(album, 0);
+    expect(stage().classList.contains('is-hinting')).toBe(false);
+  });
+
+  it('coloca el corazón sobre la foto al cargarla (variables --ph-*)', () => {
+    openLightbox(album, 0);
+    placePhoto();
+    img().dispatchEvent(new Event('load'));
+    expect(stage().style.getPropertyValue('--ph-top')).toBe('100px');
+    expect(stage().style.getPropertyValue('--ph-left')).toBe('200px');
+    expect(stage().style.getPropertyValue('--ph-w')).toBe('400px');
+    expect(stage().style.getPropertyValue('--ph-h')).toBe('600px');
+  });
+});
+
+describe('preselección: comentario para Maria', () => {
+  const note = () => $<HTMLInputElement>('albLbNote');
+  const type = (text: string) => {
+    note().value = text;
+    note().dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  it('el comentario se guarda con la foto y vuelve a salir al volver a ella', () => {
+    openLightbox(album, 0);
+    $('albLbLike').click();
+    type('La luz');
+    expect(store.getSelection().items[0].note).toBe('La luz');
+    $('albLbNext').click();
+    expect(note().value).toBe('');
+    $('albLbPrev').click();
+    expect(note().value).toBe('La luz');
+  });
+
+  it('escribir en una foto sin guardar la guarda', () => {
+    openLightbox(album, 1);
+    type('Me encanta');
+    expect(store.getSelection().items).toEqual([expect.objectContaining({ src: '/photos/albums/boda/2.jpg', note: 'Me encanta' })]);
+  });
+
+  it('mientras se escribe, las flechas mueven el cursor y no la foto; Escape sí cierra', () => {
+    openLightbox(album, 0);
+    $('albLbLike').click();
+    note().focus();
+    note().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect($('albLbCounter').textContent).toBe('1 / 3');
+    note().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(isOpen()).toBe(false);
+  });
+
+  it('Intro termina el comentario (quita el foco)', () => {
+    openLightbox(album, 0);
+    $('albLbLike').click();
+    note().focus();
+    note().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(document.activeElement).not.toBe(note());
   });
 });

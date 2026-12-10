@@ -69,11 +69,12 @@ export const isLive = (a: Pick<Album, 'published' | 'photos'>) => a.published &&
 export const cover = (a: Pick<Album, 'photos' | 'coverId'>): AlbumPhoto | undefined =>
   a.photos.find((p) => p.id === a.coverId) ?? a.photos[0];
 
-/** srcset de una foto de álbum (miniatura 480 · intermedia 960 · grande 1600). */
+/**
+ * srcset de una foto de álbum en las rejillas: miniatura 480 + intermedia 960. La grande (1600, con la firma de
+ * Maria, ver watermark.ts) es solo para el visor; entra aquí únicamente si la foto no tiene intermedia.
+ */
 export const photoSrcset = (p: Pick<AlbumPhoto, 'thumb' | 'mid' | 'src'>) =>
-  [`${p.thumb} ${PHOTO_SIZES.thumb}w`, p.mid ? `${p.mid} ${PHOTO_SIZES.mid}w` : null, `${p.src} ${PHOTO_SIZES.large}w`]
-    .filter(Boolean)
-    .join(', ');
+  [`${p.thumb} ${PHOTO_SIZES.thumb}w`, p.mid ? `${p.mid} ${PHOTO_SIZES.mid}w` : `${p.src} ${PHOTO_SIZES.large}w`].join(', ');
 
 /** Cuadro de un álbum en las rejillas del portafolio (src/components/album/AlbumCard.astro). */
 export interface AlbumTile {

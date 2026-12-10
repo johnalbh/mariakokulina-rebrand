@@ -14,7 +14,8 @@ Objetivo: que Maria aparezca cuando alguien busca **«fotógrafa de bodas en Mar
 | hreflang | `alternates()` | Un `<link rel="alternate">` por idioma + `x-default` → inglés |
 | Raíz `/` | `src/pages/index.astro` | Redirige al idioma guardado o al del navegador; `noindex, follow` con enlaces a las 3 versiones |
 | Páginas sin versión por idioma | `standalone` en el Layout | Canonical propio y sin hreflang (p. ej. `/retrit-po-retushi/`, en ruso) |
-| Privadas | `Disallow` en `public/robots.txt` + `noindex` | `/admin`, `/panel`, `/keystatic`, `/api/` (y `noindex` en `/reservar/gracias`) |
+| Galerías de clientes | `src/pages/disk/[...path].ts` | `/disk/<galería>` → 301 a la misma ruta en `mariakokulina.wfolio.pro` (enlaces de la web anterior) |
+| Privadas | `Disallow` en `public/robots.txt` + `noindex` | `/admin`, `/panel`, `/keystatic`, `/api/`, `/*/seleccion` (preselecciones de visitantes; y `noindex` en `/reservar/gracias`) |
 
 ## 2. Etiquetas del `<head>` (SeoHead.astro)
 

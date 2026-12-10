@@ -24,3 +24,4 @@
 @import './responsive.css';
 @import './album.css';       /* cuadros de álbum y página de álbum */
 @import './lightbox.css';    /* visor de fotos + protección de las imágenes */
+@import './selection.css';   /* preselección (♡), barra de arriba y aviso de derechos de autor */

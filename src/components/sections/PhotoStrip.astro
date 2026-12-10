@@ -1,8 +1,10 @@
 ---
 // Tira de fotogramas verticales (3:4), color natural, sin velo. En la home cada fotograma es un
-// botón que abre el lightbox (data-i = posición); en bodas y ciudades son fotos fijas.
+// botón que abre el lightbox (data-i = posición): al pasar el ratón, velo oscuro con el corazón y «Ampliar foto»;
+// en bodas y ciudades son fotos fijas.
 import CmsImg from '../ui/CmsImg.astro';
 import HeartMark from '../ui/HeartMark.astro';
+import ZoomHint from '../ui/ZoomHint.astro';
 import type { CmsImage } from '../../lib/cms/image';
 interface Props {
   images: CmsImage[];
@@ -26,7 +28,7 @@ const cols = images.length === 6 ? undefined : `--cols:${images.length}`;
   {images.map((img, i) => {
     const photo = <CmsImg image={img} alt={i === 0 ? firstAlt : ''} sizes={sizes} priority={priority && i === 0} lazy={i >= eager} />;
     return interactive ? (
-      <button type="button" class="hero-frame" data-i={i} aria-label={enlargeLabel}>{photo}<HeartMark variant="photo" /></button>
+      <button type="button" class="hero-frame" data-i={i} aria-label={enlargeLabel}>{photo}<HeartMark variant="photo" />{enlargeLabel && <ZoomHint label={enlargeLabel} />}</button>
     ) : (
       <div class="hero-frame">{photo}</div>
     );

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import sharp from 'sharp';
+import { isStamped } from '../../../src/lib/albums/watermark';
 import {
   UsageError, albumMonth, byCapture, coverIdAt, exifDate, parseArgs, slugify, sortByOrderFile, upsertLocal,
 } from '../../../scripts/import-album.mjs';
@@ -192,6 +193,9 @@ describe('comando (carpeta temporal, almacén local)', () => {
     expect(a.photos[0]).toMatchObject({ id: 'boda-de-ana-001', src: '/photos/albums/boda-de-ana/boda-de-ana-001.jpg', mid: '/photos/albums/boda-de-ana/boda-de-ana-001-mid.jpg', thumb: '/photos/albums/boda-de-ana/boda-de-ana-001-thumb.jpg', w: 1600, h: 800 });
     expect(readdirSync(join(root, 'public/photos/albums/boda-de-ana'))).toHaveLength(9);
     expect((await sharp(join(root, 'public/photos/albums/boda-de-ana/boda-de-ana-001-thumb.jpg')).metadata()).width).toBe(480);
+    // La grande sale con la firma de Maria; la intermedia y la miniatura, limpias.
+    const file = (suffix: string) => readFileSync(join(root, `public/photos/albums/boda-de-ana/boda-de-ana-001${suffix}.jpg`));
+    expect(await Promise.all(['', '-mid', '-thumb'].map((suffix) => isStamped(file(suffix))))).toEqual([true, false, false]);
   });
 
   it('reimportar con la misma dirección reemplaza el álbum y conserva su id', async () => {

@@ -1,0 +1,144 @@
+---
+// PRESELECCIÓN (SSR, noindex). Dos vistas en la misma dirección:
+//   · /<lang>/seleccion/        → la del visitante: sus fotos guardadas con ♡ (localStorage, las pinta
+//                                 src/scripts/selection/page.ts), comentarios, nombre y mensaje → WhatsApp.
+//   · /<lang>/seleccion/?s=…    → la que recibe Maria: la preselección viene entera en el enlace
+//                                 (src/lib/selection/codec.ts) y se pinta aquí, solo lectura.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import AlbumLightbox from '../../components/album/AlbumLightbox.astro';
+import { isLang } from '../../i18n';
+import { strings } from '../../i18n/strings';
+import { waLink } from '../../lib/cms';
+import { rich } from '../../lib/cms/format';
+import { scriptJson } from '../../lib/http';
+import { decodeSelection, LIMITS } from '../../lib/selection/codec';
+
+export const prerender = false;
+
+const { lang } = Astro.params;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const s = strings(lang);
+const sel = s.selection;
+
+const param = Astro.url.searchParams.get('s');
+const shared = param === null ? null : await decodeSelection(param, { dev: import.meta.env.DEV });
+const mode = param === null ? 'own' : 'shared';
+// El nombre va dentro de *…* (palabra destacada): sin asteriscos propios que rompan el énfasis
+const sharedName = shared?.name?.replace(/\*/g, '') ?? '';
+const title = mode === 'shared' ? sel.sharedTitle(sharedName) : sel.title;
+
+const data = {
+  mode,
+  wa: waLink(),
+  photosOne: sel.photos(1).replace(/^1 /, ''),
+  photosMany: sel.photos(2).replace(/^2 /, ''),
+  waText: sel.waText,
+  copied: sel.copied,
+  clear: sel.clear,
+  clearConfirm: sel.clearConfirm,
+  lightboxTitle: mode === 'shared' ? sel.sharedLabel : sel.bar,
+  items: shared?.items ?? [],
+};
+---
+
+<Layout lang={lang} title={sel.seoTitle} description={sel.seoDescription} path="seleccion" noindex selectionBar={mode === 'shared'}>
+  <Header lang={lang} compact />
+
+  <main class="sel-page" data-mode={mode}>
+    <div class="container sel-head">
+      <p class="label">{mode === 'shared' ? sel.sharedLabel : sel.bar}</p>
+      <h1 set:html={rich(title)} />
+      {mode === 'own' && <p class="sel-intro">{sel.intro}</p>}
+      {shared?.message && <blockquote class="sel-message">{shared.message}</blockquote>}
+    </div>
+
+    {mode === 'shared' && (
+      shared ? (
+        <section class="container sel-shared">
+          <p class="sel-count">{sel.photos(shared.items.length)}</p>
+          <ol class="sel-grid">
+            {shared.items.map((it, i) => (
+              <li class="sel-card">
+                <button type="button" class="sel-card-photo" data-i={i} aria-label={`${i + 1} / ${shared.items.length}`}>
+                  <img src={it.thumb ?? it.src} alt={it.title ?? ''} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                  <span class="alb-num">{String(i + 1).padStart(2, '0')}</span>
+                </button>
+                {(it.title || it.note) && (
+                  <div class="sel-card-body">
+                    {it.title && <p class="sel-card-title">{it.title}</p>}
+                    {it.note && <p class="sel-card-note-text">{it.note}</p>}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : (
+        <p class="container sel-empty">{sel.sharedInvalid}</p>
+      )
+    )}
+
+    {mode === 'shared' && (
+      <div class="container sel-foot">
+        <a class="btn btn-primary" href={`/${lang}/#inquire`}>{s.common.checkDate}</a>
+        <a class="link-cta" href={`/${lang}/#portfolio`}>{sel.sharedOwn} →</a>
+      </div>
+    )}
+
+    {mode === 'own' && (
+      <section class="container sel-own" id="selOwn">
+        <div class="sel-empty" id="selEmpty" hidden>
+          <p>{sel.empty}</p>
+          <a class="btn btn-secondary" href={`/${lang}/#portfolio`}>{sel.emptyCta}</a>
+        </div>
+        <div class="sel-toolbar" id="selToolbar" hidden>
+          <p class="sel-count" id="selCount"></p>
+          <button type="button" class="sel-clear" id="selClear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg><span>{sel.clear}</span></button>
+        </div>
+        <ol class="sel-grid" id="selGrid"></ol>
+        <template id="selCardTpl">
+          <li class="sel-card">
+            <button type="button" class="sel-card-photo" data-open><img alt="" loading="lazy" decoding="async" /><span class="alb-num"></span></button>
+            <div class="sel-card-body">
+              <p class="sel-card-title" data-title></p>
+              <label class="sel-card-note">
+                <span class="sr-only">{sel.noteLabel}</span>
+                <textarea rows="2" maxlength={LIMITS.note} placeholder={sel.notePlaceholder}></textarea>
+              </label>
+              <button type="button" class="sel-card-remove" data-remove>{sel.remove}</button>
+            </div>
+          </li>
+        </template>
+
+        <form class="sel-send" id="selSend" hidden>
+          <p class="label">{sel.detailsLabel}</p>
+          <div class="sel-send-fields">
+            <label>
+              <span>{sel.name}</span>
+              <input name="name" type="text" maxlength={LIMITS.name} autocomplete="name" />
+            </label>
+            <label>
+              <span>{sel.message}</span>
+              <textarea name="message" rows="3" maxlength={LIMITS.message} placeholder={sel.messagePlaceholder}></textarea>
+            </label>
+          </div>
+          <div class="sel-actions">
+            <a class="btn btn-primary" id="selWa" href={waLink()} target="_blank" rel="noopener">{sel.send}</a>
+            <button type="button" class="link-cta" id="selCopy">{sel.copy}</button>
+          </div>
+          <p class="sel-status" id="selStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    )}
+  </main>
+
+  <AlbumLightbox lang={lang} />
+  <Footer lang={lang} />
+
+  <script type="application/json" id="selectionData" set:html={scriptJson(data)} />
+  <script>
+    import '../../scripts/selection/page';
+  </script>
+</Layout>

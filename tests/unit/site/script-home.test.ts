@@ -110,7 +110,7 @@ describe('portafolio', () => {
     expect(t.dataset.count).toBe('7');
     const img = t.querySelector('img')!;
     expect(img.getAttribute('src')).toBe('/p/nuevo-480.jpg');
-    expect(img.getAttribute('srcset')).toBe('/p/nuevo-480.jpg 480w, /p/nuevo-960.jpg 960w, /p/nuevo-1600.jpg 1600w');
+    expect(img.getAttribute('srcset')).toBe('/p/nuevo-480.jpg 480w, /p/nuevo-960.jpg 960w');
     expect(img.alt).toBe('Boda nueva');
     expect(t.querySelector('[data-slot="count"]')!.textContent).toBe(`${strings('es').album.album} · 7`);
     expect(t.querySelector('[data-slot="title"]')!.textContent).toBe('Boda nueva');

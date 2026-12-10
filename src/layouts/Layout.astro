@@ -4,6 +4,7 @@
 import '../styles/index.css';
 import SeoHead, { type ShareImage } from '../components/seo/SeoHead.astro';
 import Icon from '../components/ui/Icon.astro';
+import { HEART_PATH as HEART } from '../components/ui/heart';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { strings } from '../i18n/strings';
@@ -35,6 +36,8 @@ export interface Props {
   mobileCta?: string;
   /** Botón flotante de WhatsApp (se oculta en los paneles privados). */
   showWhatsApp?: boolean;
+  /** Barra de arriba con la preselección del visitante; por defecto donde hay WhatsApp (no en los paneles ni en landings). */
+  selectionBar?: boolean;
   /** Página fuera del esquema /<lang>/ (landing del retiro, en ruso): canonical propio, sin hreflang. */
   standalone?: { ogLocale: string; waLabel: string };
 }
@@ -47,6 +50,7 @@ const CYRILLIC_LANGS: readonly string[] = ['uk', 'ru'];
 const CRITICAL_FONTS = ['cormorant-garamond-400', 'manrope-400'];
 
 const { lang, title, description, path = '', image, schema, noindex = false, preload, mobileCta, showWhatsApp = true, standalone } = Astro.props;
+const showSelectionBar = Astro.props.selectionBar ?? (showWhatsApp && !standalone);
 const uiLang: Lang = isLang(lang) ? lang : DEFAULT_LANG;
 const s = strings(uiLang);
 const waHref = Astro.props.waHref ?? waDefault(uiLang);
@@ -74,6 +78,22 @@ const preloadSizes = preload?.srcset ? (preload.sizes ?? '100vw') : undefined;
       <defs><linearGradient id="uaFlag" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0057B7" /><stop offset="0.5" stop-color="#FFD700" /></linearGradient></defs>
     </svg>
 
+    <!-- Preselección del visitante (src/scripts/selection/bar.ts): oculta hasta que guarda la primera foto -->
+    {showSelectionBar && (
+      <div class="sel-bar" id="selBar" hidden>
+        <a class="sel-bar-link container" href={`/${uiLang}/seleccion/`}>
+          <svg class="sel-bar-heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#uaFlag)" d={HEART} /><path fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" d={HEART} /></svg>
+          <span class="sel-bar-text">
+            <span class="label">{s.selection.bar}</span>
+            <span class="sel-bar-count" data-count data-one={s.selection.photos(1).replace(/^1 /, '')} data-many={s.selection.photos(2).replace(/^2 /, '')}></span>
+          </span>
+          <span class="sel-bar-thumbs" data-thumbs aria-hidden="true"></span>
+          <span class="sel-bar-cta"><span class="sel-bar-cta-long">{s.selection.open}</span><span class="sel-bar-cta-short">{s.selection.openShort}</span> →</span>
+        </a>
+        <p class="sel-bar-tip" role="status" hidden>{s.selection.firstTip}</p>
+      </div>
+    )}
+
     {showWhatsApp && (
       <a class="wa-float" href={waHref} target="_blank" rel="noopener" aria-label="WhatsApp">
         <Icon name="whatsapp" size={22} />
@@ -89,6 +109,11 @@ const preloadSizes = preload?.srcset ? (preload.sizes ?? '100vw') : undefined;
     )}
 
     <slot />
+
+    <!-- Aviso de derechos de autor (src/scripts/photo-guard.ts) -->
+    <div class="guard-toast" id="guardToast" role="status" aria-live="polite" hidden>
+      <b>{s.protect.notice}</b>{showSelectionBar && <span>{s.protect.hint}</span>}
+    </div>
 
     <script>
       import '../scripts/site';

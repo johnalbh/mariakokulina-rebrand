@@ -6,13 +6,14 @@
 //
 // · Ordena por fecha de captura (EXIF); las fotos sin fecha van al final, por nombre de archivo.
 //   Con --order <archivo.json> respeta un orden explícito: [{ "file": "x.jpg" }, …] o ["x.jpg", …].
-// · Renombra a <slug>-001.jpg … y genera 1600 px (vista) + 960 px (rejilla) + 480 px (miniatura).
+// · Renombra a <slug>-001.jpg … y genera 1600 px (vista, con la firma de Maria) + 960 px (rejilla) + 480 px (miniatura).
 // · SIN filtros: color natural, solo redimensionado y un enfoque mínimo.
 // · Destino: public/photos/albums/<slug>/ + alta en src/data/albums.json.
 //   Si hay SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY, sube al bucket `albums`
 //   y guarda el álbum en la tabla `albums` (producción).
 // Las funciones exportadas no tocan disco ni red (las prueba tests/unit/albums/import-album.test.ts).
 import sharp from 'sharp';
+import { stampedJpeg } from '../src/lib/albums/watermark.ts';
 import { readdirSync, mkdirSync, rmSync, existsSync, readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -134,11 +135,12 @@ export function upsertLocal(all, album) {
   return list.map((a, k) => ({ ...a, sort: k }));
 }
 
-/** Las tres versiones de una foto. Sin filtros: solo giro EXIF, reducción y un enfoque mínimo. */
+/** Las tres versiones de una foto. Sin filtros: solo giro EXIF, reducción y un enfoque mínimo.
+ *  La grande lleva la firma de Maria (src/lib/albums/watermark.ts); la intermedia y la miniatura, no. */
 async function resizeVersions(path) {
   const img = sharp(path).rotate();
   const inside = (side) => ({ width: side, height: side, fit: 'inside', withoutEnlargement: true });
-  const large = await img.clone().resize(inside(SIZES.large)).sharpen({ sigma: 0.5 }).jpeg({ quality: 82, mozjpeg: true, progressive: true }).toBuffer({ resolveWithObject: true });
+  const large = await stampedJpeg(img.clone().resize(inside(SIZES.large)).sharpen({ sigma: 0.5 }));
   const mid = await img.clone().resize(inside(SIZES.mid)).sharpen({ sigma: 0.5 }).jpeg({ quality: 80, mozjpeg: true, progressive: true }).toBuffer();
   const thumb = await img.clone().resize(inside(SIZES.thumb)).jpeg({ quality: 74, mozjpeg: true, progressive: true }).toBuffer();
   return { large: large.data, mid, thumb, width: large.info.width, height: large.info.height };

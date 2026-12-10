@@ -1,8 +1,12 @@
 ---
-// Visor de fotos compartido (portada y páginas de álbum): foto grande, flechas, gestos y
-// miniaturas numeradas. Se abre con openLightbox() de src/scripts/lightbox.ts.
+// Visor de fotos compartido (portada, páginas de álbum y preselección): foto grande, flechas, gestos y
+// miniaturas numeradas. Se abre con openLightbox() de src/scripts/lightbox.ts. Para guardar la foto en la
+// preselección del visitante (src/scripts/selection/): el botón grande «♡ Me gusta» bajo la foto, o un clic (un
+// toque) en la propia foto, que anuncia el corazón del centro al pasar el ratón. Al guardarla aparece el
+// comentario opcional para Maria.
 import { strings } from '../../i18n/strings';
 import type { Lang } from '../../i18n';
+import { HEART_PATH as HEART } from '../ui/heart';
 interface Props { lang: Lang; }
 const s = strings(Astro.props.lang);
 ---
@@ -13,9 +17,34 @@ const s = strings(Astro.props.lang);
       <button class="alb-lb-arrow alb-lb-prev" id="albLbPrev" aria-label={s.common.previous}>‹</button>
       <img id="albLbImg" src="" alt="" />
       <button class="alb-lb-arrow alb-lb-next" id="albLbNext" aria-label={s.common.next}>›</button>
+      <span class="alb-lb-center" id="albLbCenter" aria-hidden="true">
+        <span class="alb-lb-center-heart">
+          <svg viewBox="0 0 24 24">
+            <path class="heart-fill" fill="url(#uaFlag)" d={HEART} />
+            <path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d={HEART} />
+          </svg>
+        </span>
+        <span class="alb-lb-center-text photo-label" data-off-mouse={s.selection.clickToSave} data-off-touch={s.selection.tapToSave} data-on-mouse={s.selection.clickToRemove} data-on-touch={s.selection.tapToRemove}>{s.selection.clickToSave}</span>
+      </span>
+      <span class="alb-lb-burst" id="albLbBurst" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="url(#uaFlag)" stroke="#fff" stroke-width="0.8" d={HEART} /></svg></span>
       <span class="alb-lb-counter" id="albLbCounter"></span>
       <p class="alb-lb-caption"><span id="albLbTitle"></span><span class="alb-lb-meta" id="albLbMeta"></span></p>
     </div>
     <ol class="alb-lb-thumbs" id="albLbThumbs" aria-label={s.album.thumbsLabel}></ol>
+  </div>
+  <div class="alb-lb-like-bar">
+    <button type="button" class="alb-lb-like" id="albLbLike" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="heart-fill" fill="url(#uaFlag)" d={HEART} />
+        <path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" d={HEART} />
+      </svg>
+      <span class="alb-lb-like-long" data-off={s.selection.likeCta} data-on={s.selection.likedCta}>{s.selection.likeCta}</span>
+      <span class="alb-lb-like-short" data-off={s.selection.likeCtaShort} data-on={s.selection.likedCtaShort}>{s.selection.likeCtaShort}</span>
+    </button>
+    <label class="alb-lb-note" id="albLbNoteWrap" hidden>
+      <span class="sr-only">{s.selection.noteLabel}</span>
+      <input id="albLbNote" type="text" maxlength="300" placeholder={s.selection.notePlaceholder} autocomplete="off" enterkeyhint="done" />
+    </label>
+    <span class="alb-lb-full" id="albLbFull" role="status" hidden>{s.selection.full}</span>
   </div>
 </div>

@@ -47,6 +47,8 @@ Si alguien cambió en Keystatic el mismo texto mientras tú editabas, al guardar
    El álbum nace **oculto**: nadie lo ve hasta que tú lo actives.
 3. **Arrastra las fotos desde tu carpeta a cualquier parte de la pantalla** (o pulsa «Añadir fotos»). Puedes soltar
    100 de golpe: verás cada miniatura subiéndose y se guardan solas al terminar. No cierres la pestaña mientras suben.
+   Sube las fotos **sin firma**: la web pone tu firma (el corazón y tu nombre, pequeña y en blanco, abajo a la derecha)
+   en la foto grande que se ve al abrirla. Las fotos pequeñas de la rejilla quedan limpias.
 4. Arriba tienes **«Para publicar este álbum»**: cinco pasos que se marcan solos (nombre, lugar, fotos, portada, visible).
 5. **Ordenar fotos**: arrástralas a su sitio; las demás se apartan solas. En el móvil o el iPad: **mantén pulsada** la
    foto un momento y arrastra. Al pasar el ratón por una foto: **★** portada · **⇤** ponerla la primera · **×** quitarla.
@@ -57,6 +59,27 @@ Si alguien cambió en Keystatic el mismo texto mientras tú editabas, al guardar
 
 Traducciones: en «Datos del álbum» hay pestañas *Español · English · Українська*. Si dejas el inglés o el ucraniano
 vacíos, se muestra el texto en español.
+
+## Las preselecciones de tus clientes (♡)
+
+Quien visita tu web puede **guardar las fotos que le gustan** con un corazón ♡: en la rejilla de cada álbum, o al
+ampliar una foto (con el botón «♡ Me gusta» o con un clic en la propia foto). Arriba de la página le aparece una barra con
+su **preselección**; desde ahí puede escribir qué le gusta de cada foto, su nombre y un mensaje, y pulsar
+**«Enviar a Maria por WhatsApp»**.
+
+Tú recibes un WhatsApp normal con **un enlace**: ábrelo y verás sus fotos elegidas con sus comentarios, como un
+álbum de referencia de su estilo. No se guarda nada en ningún sitio: todo va dentro del enlace, así que guarda ese
+mensaje si lo quieres conservar. Google no ve estas páginas.
+
+**Tus fotos protegidas:** en la web no se puede hacer clic derecho ni «Guardar imagen» sobre las fotos; si alguien lo
+intenta (o hace una captura con el teclado) sale un aviso de derechos de autor. Una captura de pantalla no se puede
+impedir del todo, por eso la foto grande lleva tu firma.
+
+## Galerías de clientes (Wfolio)
+
+Los enlaces de galería que ya enviaste a tus clientes (`mariakokulina.com/disk/…`) siguen funcionando: la web los
+lleva solos a la misma galería en Wfolio. Las galerías nuevas que crees en Wfolio también funcionan con tu dominio:
+cambia `mariakokulina.wfolio.pro` por `mariakokulina.com` en el enlace y listo. No hay que tocar nada en la web.
 
 ## Google (SEO)
 

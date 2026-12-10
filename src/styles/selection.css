@@ -1,0 +1,272 @@
+/* ============================================================
+   PRESELECCIÓN (fotos guardadas con ♡) y protección de las fotos
+   1. Barra de arriba (Layout.astro → #selBar, scripts/selection/bar.ts)
+   2. ♡ en la rejilla del álbum (portafolio/[slug].astro, scripts/album.ts)
+   3. Visor: botón «♡ Me gusta», corazón del centro y comentario (AlbumLightbox.astro, scripts/lightbox.ts)
+   4. Página /<lang>/seleccion/ (vista propia y enlace recibido)
+   5. Aviso de derechos, fotos ocultas durante una captura e impresión (scripts/photo-guard.ts)
+   El velo, el rótulo .photo-label y «Ampliar foto» de las fotos están en sections.css.
+   ============================================================ */
+
+:root {
+  /* Corazón con la bandera: marca de «foto guardada» en miniaturas y rejilla */
+  --flag-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.5' stop-color='%230057B7'/%3E%3Cstop offset='.5' stop-color='%23FFD700'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23f)' stroke='%23fff' stroke-width='1.5' d='M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.5 1.1 5.1 3 1.6-1.9 3.1-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8C19.5 15.9 12 20.5 12 20.5z'/%3E%3C/svg%3E");
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@keyframes sel-beat { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.3); } }
+@keyframes sel-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* ── 1. Barra de arriba: fija sobre la cabecera, que baja su altura ── */
+html.has-sel-bar { --sel-bar-h: 52px; }
+.site-header { top: var(--sel-bar-h, 0px); }
+.sel-bar {
+  position: sticky; top: 0; z-index: 120; height: var(--sel-bar-h, 52px);
+  background: var(--white); border-bottom: 1px solid var(--line);
+}
+.sel-bar[hidden] { display: none; }
+.sel-bar-link { height: 100%; display: flex; align-items: center; gap: clamp(0.7rem, 1.6vw, 1.2rem); color: var(--ink); }
+.sel-bar-heart { flex: none; width: 20px; height: 20px; color: var(--contrast); overflow: visible; }
+.sel-bar-text { flex: none; display: flex; align-items: baseline; gap: 0.7rem; white-space: nowrap; }
+.sel-bar-count { font-family: var(--serif); font-size: 1.08rem; line-height: 1; }
+.sel-bar-thumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; }
+.sel-bar-thumbs img, .sel-bar-more { flex: none; width: 34px; height: 34px; }
+.sel-bar-thumbs img { object-fit: cover; background: var(--paper-2); }
+.sel-bar-more {
+  display: grid; place-items: center; background: var(--paper-2); color: var(--gray-2);
+  font-family: var(--sans-accent); font-size: 0.62rem; letter-spacing: 0.08em;
+}
+.sel-bar-cta {
+  flex: none; font-family: var(--sans); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; white-space: nowrap; padding-bottom: 0.2rem; border-bottom: 1px solid var(--ink);
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.sel-bar-link:hover .sel-bar-cta { color: var(--accent); border-color: var(--accent); }
+.sel-bar-cta-short { display: none; }
+/* Al guardar una foto: el corazón late y la miniatura nueva aparece */
+.sel-bar.is-bumped .sel-bar-heart { animation: sel-beat 0.6s var(--ease); }
+.sel-bar.is-bumped .sel-bar-thumbs img:first-child { animation: sel-pop 0.45s var(--ease) both; }
+/* Con el visor abierto, la barra sigue a la vista encima de él */
+html.lb-open .sel-bar { z-index: 1001; }
+html.has-sel-bar .alb-lb { top: var(--sel-bar-h); }
+
+/* Aviso de la primera foto guardada, bajo la barra */
+.sel-bar-tip {
+  position: absolute; top: calc(100% + 0.6rem); left: 50%; z-index: 5; width: max-content; max-width: min(92vw, 30rem);
+  margin: 0; padding: 0.8rem 1.1rem; text-align: center; background: var(--contrast); color: var(--white); cursor: pointer;
+  font-size: 0.82rem; line-height: 1.45; box-shadow: 0 10px 30px -12px rgba(0,0,0,0.45);
+  opacity: 0; transform: translate(-50%, -6px); transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.sel-bar-tip::before { content: ''; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.sel-bar-tip[hidden] { display: none; }
+.sel-bar-tip.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 720px) {
+  html.has-sel-bar { --sel-bar-h: 48px; }
+  .sel-bar-text .label { display: none; }
+  .sel-bar-thumbs img, .sel-bar-more { width: 30px; height: 30px; }
+  .sel-bar-cta-long { display: none; }
+  .sel-bar-cta-short { display: inline; }
+}
+
+/* ── 2. ♡ en la rejilla del álbum ──
+   Con ratón: círculo blanco en el centro de la foto al pasar por ella (sobre el velo de sections.css), con su
+   etiqueta encima al pasar por el propio corazón; guardada, una marca pequeña en la esquina.
+   En pantallas táctiles (sin hover): siempre visible en la esquina. */
+.album-cell { position: relative; }
+.album-cell .album-photo { display: block; width: 100%; }
+.album-heart {
+  position: absolute; z-index: 3; padding: 0; border: 0; display: grid; place-items: center; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.album-heart svg { width: 24px; height: 24px; overflow: visible; transition: transform 0.25s var(--ease); }
+.album-heart:hover svg { transform: scale(1.12); }
+.album-heart .heart-fill { opacity: 0; transition: opacity 0.25s var(--ease); }
+.album-heart[aria-pressed='true'] .heart-fill { opacity: 1; }
+.album-heart[aria-pressed='true'] svg { animation: sel-beat 0.6s var(--ease); }
+.sel-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 0.5rem); padding: 0.4rem 0.65rem;
+  opacity: 0; transform: translate(-50%, 4px); transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+@media (hover: none) {
+  .album-heart { top: 0.15rem; right: 0.15rem; width: 44px; height: 44px; background: none; color: var(--white); }
+  .album-heart svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+}
+@media (hover: hover) {
+  .album-heart {
+    top: calc(50% - 26px); left: 50%; width: 56px; height: 56px; border-radius: 50%;
+    background: rgba(255,255,255,0.94); color: var(--contrast);
+    opacity: 0; transform: translate(-50%, -50%) scale(0.9);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .album-cell:hover .album-heart, .album-heart:focus-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .album-heart:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+  .album-heart:hover .sel-tip, .album-heart:focus-visible .sel-tip { opacity: 1; transform: translate(-50%, 0); }
+  .album-cell.is-saved::after {
+    content: ''; position: absolute; top: 0.6rem; right: 0.6rem; z-index: 2; width: 20px; height: 20px;
+    background: center / contain no-repeat var(--flag-heart); pointer-events: none;
+    transition: opacity 0.3s var(--ease);
+  }
+  .album-cell.is-saved:hover::after { opacity: 0; }
+}
+
+/* ── 3. Visor ──
+   Pista en el centro de la foto (al pasar el ratón; en táctil, unos segundos al abrir) y corazón grande al
+   guardarla con un clic en ella. lightbox.ts pone la posición de la foto en --ph-top/left/w/h. */
+.alb-lb-stage { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.alb-lb-stage.is-over-photo { cursor: pointer; }
+.alb-lb-center, .alb-lb-burst {
+  position: absolute; z-index: 3; pointer-events: none;
+  top: calc(var(--ph-top, 0px) + var(--ph-h, 100%) / 2); left: calc(var(--ph-left, 0px) + var(--ph-w, 100%) / 2);
+}
+.alb-lb-center {
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+  opacity: 0; transform: translate(-50%, -50%) scale(0.92);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.alb-lb-stage.is-over-photo .alb-lb-center, .alb-lb-stage.is-hinting .alb-lb-center { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.alb-lb-stage.is-bursting .alb-lb-center { opacity: 0; transition-duration: 0.1s; }
+.alb-lb-center-heart {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255,255,255,0.94); color: var(--contrast); box-shadow: 0 8px 24px -10px rgba(0,0,0,0.4);
+}
+.alb-lb-center-heart svg { width: 28px; height: 28px; overflow: visible; }
+.alb-lb-center .heart-fill { opacity: 0; transition: opacity 0.3s var(--ease); }
+.alb-lb-center.is-liked .heart-fill { opacity: 1; }
+.alb-lb-center-text { padding: 0.45rem 0.8rem; }
+.alb-lb-burst { width: clamp(80px, 16vw, 130px); aspect-ratio: 1; opacity: 0; transform: translate(-50%, -50%) scale(0); }
+.alb-lb-burst svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.35)); }
+.alb-lb-burst.is-on { animation: sel-burst 0.9s var(--ease) both; }
+@keyframes sel-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  32% { transform: translate(-50%, -50%) scale(0.95); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
+}
+/* Botón grande y centrado bajo la foto; guardada, el comentario aparece al lado (debajo en el móvil) */
+.alb-lb-like-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1rem; padding: 0 0.8rem 0.8rem; }
+.alb-lb-like {
+  flex: none; display: inline-flex; align-items: center; gap: 0.7rem; height: 48px; padding: 0 1.5rem;
+  background: var(--white); border: 1px solid var(--ink); color: var(--ink); cursor: pointer;
+  font-family: var(--sans); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.alb-lb-like:hover { background: var(--paper-2); }
+.alb-lb-like svg { width: 22px; height: 22px; overflow: visible; }
+.alb-lb-like .heart-fill { opacity: 0; transition: opacity 0.3s var(--ease); }
+.alb-lb-like[aria-pressed='true'] { background: var(--ink); color: var(--white); }
+.alb-lb-like[aria-pressed='true'] .heart-fill { opacity: 1; }
+.alb-lb-like[aria-pressed='true'] svg { animation: sel-beat 0.6s var(--ease); }
+.alb-lb-like-short { display: none; }
+.alb-lb-note { flex: 0 1 26rem; min-width: 0; }
+.alb-lb-note input {
+  width: 100%; height: 42px; padding: 0 0.2rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  background: transparent; color: var(--ink); font-family: var(--sans); font-size: 0.92rem;
+}
+.alb-lb-note input::placeholder { color: var(--gray); }
+.alb-lb-note input:focus { outline: none; border-bottom-color: var(--ink); }
+.alb-lb-full { flex: none; font-size: 0.75rem; color: var(--gray-2); }
+/* Miniaturas de fotos guardadas */
+.alb-lb-thumb.is-liked::after {
+  content: ''; position: absolute; top: 4px; right: 4px; width: 15px; height: 15px; pointer-events: none;
+  background: center / contain no-repeat var(--flag-heart);
+}
+@media (max-width: 760px) {
+  .alb-lb-like-bar { padding: 0 0.6rem 0.7rem; }
+  .alb-lb-like { height: 46px; padding: 0 1.2rem; }
+  .alb-lb-like-long { display: none; }
+  .alb-lb-like-short { display: inline; }
+  .alb-lb-note { flex-basis: 100%; }
+}
+
+/* ── 4. Página /seleccion/ ── */
+.sel-page { padding-bottom: var(--pad-section); }
+.sel-head { max-width: 46rem; text-align: center; padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(1.6rem, 3vw, 2.6rem); }
+.sel-head h1 { margin: 0.8rem 0 1rem; }
+.sel-intro { margin: 0 auto; max-width: var(--measure); color: var(--gray-2); line-height: 1.75; }
+.sel-message { margin: 1.6rem auto 0; max-width: 38rem; font-family: var(--serif); font-size: 1.3rem; line-height: 1.5; color: var(--ink); white-space: pre-line; }
+.sel-message::before { content: '“'; } .sel-message::after { content: '”'; }
+/* Encima de las fotos: cuántas hay y el botón para borrarlas todas (pide confirmación: .is-armed) */
+.sel-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.8rem 1.6rem; margin: 0 0 1.6rem; }
+.sel-toolbar[hidden] { display: none; }
+.sel-count { margin: 0; font-family: var(--sans-accent); font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gray); }
+.sel-shared .sel-count { margin: 0 0 1.4rem; text-align: center; }
+.sel-clear {
+  display: inline-flex; align-items: center; gap: 0.55rem; min-height: 40px; padding: 0 1rem; cursor: pointer;
+  background: none; border: 1px solid var(--line); color: var(--gray-2);
+  font-family: var(--sans); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease);
+}
+.sel-clear svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.sel-clear:hover { color: var(--ink); border-color: var(--ink); }
+.sel-clear.is-armed { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.sel-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: clamp(1.2rem, 2.4vw, 2rem); }
+.sel-card { display: flex; flex-direction: column; gap: 0.75rem; }
+.sel-card-photo { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--paper-2); cursor: zoom-in; aspect-ratio: 4 / 5; overflow: hidden; }
+.sel-card-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sel-card-photo .alb-num {
+  position: absolute; top: 0.35rem; left: 0.35rem; font-family: var(--serif); font-size: 0.78rem; line-height: 1;
+  color: var(--ink); background: rgba(255,255,255,0.88); padding: 0.28rem 0.4rem 0.22rem;
+}
+.sel-card-body { display: flex; flex-direction: column; gap: 0.55rem; }
+.sel-card-title { margin: 0; font-family: var(--sans-accent); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+.sel-card-note textarea {
+  width: 100%; min-height: 3.4rem; padding: 0.6rem 0.7rem; resize: vertical; border: 1px solid var(--line); border-radius: 0;
+  background: var(--white); color: var(--ink); font-family: var(--sans); font-size: 0.9rem; line-height: 1.5;
+}
+.sel-card-note textarea:focus, .sel-send input:focus, .sel-send textarea:focus { outline: none; border-color: var(--ink); }
+.sel-card-note-text { margin: 0; font-family: var(--serif); font-size: 1.12rem; line-height: 1.45; color: var(--ink); white-space: pre-line; }
+.sel-card-remove {
+  align-self: flex-start; padding: 0 0 0.15rem; background: none; border: 0; border-bottom: 1px solid transparent; cursor: pointer;
+  font-family: var(--sans); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray);
+}
+.sel-card-remove:hover { color: var(--ink); border-bottom-color: var(--ink); }
+.sel-empty { display: grid; justify-items: center; gap: 1.4rem; padding: 1.5rem 0 1rem; text-align: center; color: var(--gray-2); }
+.sel-empty[hidden] { display: none; }
+.sel-empty p { margin: 0; font-family: var(--serif); font-size: 1.3rem; color: var(--ink); }
+.sel-send { max-width: 40rem; margin: clamp(2.8rem, 6vw, 4.5rem) auto 0; padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); text-align: center; }
+.sel-send[hidden] { display: none; }
+.sel-send-fields { display: grid; gap: 1.1rem; margin: 1.3rem 0 1.8rem; text-align: left; }
+.sel-send-fields label { display: grid; gap: 0.45rem; font-size: 0.8rem; color: var(--gray-2); }
+.sel-send input, .sel-send textarea {
+  width: 100%; padding: 0.85rem 0.95rem; border: 1px solid var(--line); border-radius: 0; background: var(--white);
+  color: var(--ink); font-family: var(--sans); font-size: 1rem; line-height: 1.5;
+}
+.sel-send textarea { resize: vertical; }
+.sel-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.1rem 1.8rem; }
+.sel-actions .link-cta { background: none; border-width: 0 0 1px; border-style: solid; cursor: pointer; }
+.sel-status { min-height: 1.3em; margin: 1.1rem 0 0; font-size: 0.85rem; color: var(--success); overflow-wrap: anywhere; }
+.sel-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.2rem 1.8rem; margin-top: clamp(2.8rem, 6vw, 4.5rem); }
+/* Mismas defensas que las demás fotos (lightbox.css) */
+.sel-grid img, .sel-bar img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; pointer-events: none; }
+
+/* ── 5. Aviso de derechos de autor ── */
+.guard-toast {
+  position: fixed; left: 50%; bottom: 1.4rem; z-index: 1200; width: max-content; max-width: min(92vw, 34rem);
+  display: grid; gap: 0.25rem; padding: 0.9rem 1.25rem; text-align: center;
+  background: var(--contrast); color: var(--white); font-size: 0.82rem; line-height: 1.45;
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,0.45);
+  opacity: 0; transform: translate(-50%, 10px); pointer-events: none;
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.guard-toast[hidden] { display: none; }
+.guard-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.guard-toast b { font-weight: 600; }
+.guard-toast span { color: rgba(255,255,255,0.75); }
+body.has-mobile-cta .guard-toast { bottom: 5.2rem; }
+
+/* Durante un atajo de captura (o con el visor abierto y la ventana sin foco) las fotos no se ven */
+html.is-shielded main img, html.is-shielded .alb-lb img { visibility: hidden; }
+
+/* Al imprimir no salen las fotos, solo el aviso */
+@media print {
+  img, picture, .alb-lb, .sel-bar { visibility: hidden !important; }
+  body::before { content: '© Maria Kokulina · mariakokulina.com'; display: block; padding: 1rem 0; font-family: var(--serif); }
+}

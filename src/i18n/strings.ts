@@ -100,6 +100,99 @@ const DICTIONARY = {
       (title: string, n: number, cat: string, place: string) => `${title}: ${n} фото Марії Кокуліної, ${cat}${place ? `, ${place}` : ', Малага та Марбелья'}. Editorial-фотографія у природному світлі.`,
     ),
   },
+  /** Preselección: fotos marcadas con ♡ en el visor que el visitante envía a Maria como referencia (src/lib/selection). */
+  selection: {
+    // Barra de arriba
+    bar: t('Tu preselección', 'Your shortlist', 'Ваш вибір'),
+    /** «3 fotos» (en ucraniano «фото» no cambia con el número). */
+    photos: t(
+      (n: number) => `${n} ${n === 1 ? 'foto' : 'fotos'}`,
+      (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`,
+      (n: number) => `${n} фото`,
+    ),
+    open: t('Ver y enviar a Maria', 'View & send to Maria', 'Переглянути й надіслати'),
+    openShort: t('Enviar', 'Send', 'Надіслати'),
+    // Visor
+    like: t('Añadir a mi preselección', 'Add to my shortlist', 'Додати до вибору'),
+    liked: t('En tu preselección', 'In your shortlist', 'У вашому виборі'),
+    /** Botón grande bajo la foto del visor (largo en pantallas anchas, corto en el móvil). */
+    likeCta: t('Me gusta · Guardar en mi preselección', 'I love it · Save to my shortlist', 'Подобається · Зберегти у вибір'),
+    likedCta: t('Guardada en tu preselección ✓', 'Saved to your shortlist ✓', 'Збережено у вашому виборі ✓'),
+    likeCtaShort: t('Me gusta · Guardar', 'I love it · Save', 'Подобається · Зберегти'),
+    likedCtaShort: t('Guardada ✓', 'Saved ✓', 'Збережено ✓'),
+    /** Pista en el centro de la foto ampliada: un clic (o un toque) en la foto la guarda o la quita. */
+    clickToSave: t('Clic para guardar', 'Click to save', 'Клацніть, щоб зберегти'),
+    tapToSave: t('Toca la foto para guardarla', 'Tap the photo to save it', 'Торкніться фото, щоб зберегти'),
+    clickToRemove: t('Guardada ✓ · clic para quitar', 'Saved ✓ · click to remove', 'Збережено ✓ · клацніть, щоб прибрати'),
+    tapToRemove: t('Guardada ✓ · toca para quitar', 'Saved ✓ · tap to remove', 'Збережено ✓ · торкніться, щоб прибрати'),
+    noteLabel: t('Comentario para Maria', 'Note for Maria', 'Коментар для Марії'),
+    notePlaceholder: t('¿Qué te gusta de esta foto? (opcional)', 'What do you love about this photo? (optional)', 'Що вам подобається в цьому фото? (необовʼязково)'),
+    /** Aviso bajo la barra la primera vez que se guarda una foto. */
+    firstTip: t(
+      'Foto guardada ♡ Aquí arriba se va formando tu preselección: cuando termines, envíasela a Maria.',
+      'Photo saved ♡ Your shortlist builds up here: when you’re done, send it to Maria.',
+      'Фото збережено ♡ Тут, угорі, збирається ваш вибір: коли закінчите, надішліть його Марії.',
+    ),
+    full: t('Has llegado al máximo de fotos', 'You have reached the photo limit', 'Досягнуто максимуму фото'),
+    // Página /seleccion/
+    seoTitle: t('Tu preselección de fotos | Maria Kokulina', 'Your photo shortlist | Maria Kokulina', 'Ваш вибір фото | Марія Кокуліна'),
+    seoDescription: t(
+      'Las fotos de Maria Kokulina que has guardado como referencia de tu estilo.',
+      'The photos by Maria Kokulina you saved as a reference for your style.',
+      'Фото Марії Кокуліної, які ви зберегли як орієнтир свого стилю.',
+    ),
+    /** Título con la palabra destacada entre asteriscos (rich()). */
+    title: t('Las fotos que te *inspiran*', 'The photos that *inspire* you', 'Фото, що вас *надихають*'),
+    intro: t(
+      'Amplía cualquier foto de la web y pulsa ♡ (o toca la foto) para guardarla aquí. Cuéntale a Maria qué te gusta de cada una y envíale tu preselección: así sabrá qué estilo buscas antes de hablar.',
+      'Open any photo on the site and tap ♡ (or the photo itself) to save it here. Tell Maria what you love about each one and send her your shortlist, so she knows the style you are after before you talk.',
+      'Відкрийте будь-яке фото на сайті й натисніть ♡ (або саме фото), щоб зберегти тут. Розкажіть Марії, що вам подобається в кожному, і надішліть свій вибір — так вона знатиме, який стиль ви шукаєте, ще до розмови.',
+    ),
+    empty: t('Aún no has guardado ninguna foto.', 'You haven’t saved any photos yet.', 'Ви ще не зберегли жодного фото.'),
+    emptyCta: t('Ver el portafolio', 'View the portfolio', 'Переглянути портфоліо'),
+    remove: t('Quitar', 'Remove', 'Прибрати'),
+    detailsLabel: t('Para Maria', 'For Maria', 'Для Марії'),
+    name: t('Tu nombre (opcional)', 'Your name (optional)', 'Ваше імʼя (необовʼязково)'),
+    message: t('Mensaje (opcional)', 'Message (optional)', 'Повідомлення (необовʼязково)'),
+    messagePlaceholder: t('Fecha, lugar, lo que imaginas…', 'Date, place, what you have in mind…', 'Дата, місце, що ви уявляєте…'),
+    send: t('Enviar a Maria por WhatsApp', 'Send to Maria on WhatsApp', 'Надіслати Марії у WhatsApp'),
+    copy: t('Copiar enlace', 'Copy link', 'Скопіювати посилання'),
+    copied: t('Enlace copiado', 'Link copied', 'Посилання скопійовано'),
+    clear: t('Borrar toda la preselección', 'Delete the whole shortlist', 'Видалити весь вибір'),
+    clearConfirm: t('¿Seguro? Pulsa otra vez para borrarla', 'Sure? Tap again to delete it', 'Точно? Натисніть ще раз, щоб видалити'),
+    /** Mensaje de WhatsApp: {n} = «3 fotos», {url} = enlace, {name} = firma (puede faltar). */
+    waText: t(
+      'Hola Maria, te envío mi preselección de fotos como referencia de estilo ({n}):\n{url}',
+      'Hi Maria, here is my photo shortlist as a style reference ({n}):\n{url}',
+      'Привіт, Маріє! Надсилаю свій вибір фото як орієнтир стилю ({n}):\n{url}',
+    ),
+    // Enlace recibido (vista de Maria)
+    sharedLabel: t('Preselección de referencia', 'Reference shortlist', 'Вибір-орієнтир'),
+    sharedTitle: t(
+      (name: string) => (name ? `La preselección de *${name}*` : 'Una preselección de *referencia*'),
+      (name: string) => (name ? `*${name}*’s shortlist` : 'A reference *shortlist*'),
+      (name: string) => (name ? `Вибір: *${name}*` : 'Вибір-*орієнтир*'),
+    ),
+    sharedInvalid: t(
+      'Este enlace no contiene fotos o ya no es válido.',
+      'This link has no photos or is no longer valid.',
+      'Це посилання не містить фото або вже недійсне.',
+    ),
+    sharedOwn: t('Crea tu propia preselección', 'Create your own shortlist', 'Створіть власний вибір'),
+  },
+  /** Aviso al intentar guardar o capturar una foto (src/scripts/photo-guard.ts). */
+  protect: {
+    notice: t(
+      '© Maria Kokulina · Las fotos están protegidas por derechos de autor.',
+      '© Maria Kokulina · These photos are protected by copyright.',
+      '© Марія Кокуліна · Фото захищені авторським правом.',
+    ),
+    hint: t(
+      'Si te gusta una, guárdala con ♡ y envíasela a Maria.',
+      'If you love one, save it with ♡ and send it to Maria.',
+      'Якщо фото подобається, збережіть його з ♡ і надішліть Марії.',
+    ),
+  },
   inquire: {
     eventDate: t('Fecha del evento', 'Event date', 'Дата події'),
     place: t('Lugar', 'Place', 'Місце'),

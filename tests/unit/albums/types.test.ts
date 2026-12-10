@@ -65,11 +65,11 @@ describe('isLive', () => {
 });
 
 describe('photoSrcset', () => {
-  it('miniatura, intermedia y grande con sus anchos', () => {
-    expect(photoSrcset({ thumb: '/t.jpg', mid: '/m.jpg', src: '/s.jpg' })).toBe('/t.jpg 480w, /m.jpg 960w, /s.jpg 1600w');
+  it('en las rejillas, miniatura e intermedia: la grande (con firma) queda para el visor', () => {
+    expect(photoSrcset({ thumb: '/t.jpg', mid: '/m.jpg', src: '/s.jpg' })).toBe('/t.jpg 480w, /m.jpg 960w');
   });
 
-  it('sin intermedia (álbumes antiguos) solo dos tamaños', () => {
+  it('sin intermedia (álbumes antiguos), la grande ocupa su lugar', () => {
     expect(photoSrcset({ thumb: '/t.jpg', src: '/s.jpg' })).toBe('/t.jpg 480w, /s.jpg 1600w');
   });
 

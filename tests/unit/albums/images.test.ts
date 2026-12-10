@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { newPhotoId, resizePhoto } from '../../../src/lib/albums/images';
+import { isStamped } from '../../../src/lib/albums/watermark';
 
 const image = (width: number, height: number, format: 'png' | 'jpeg' = 'png') =>
   sharp({ create: { width, height, channels: 3, background: '#a0785a' } })[format]().toBuffer();
@@ -13,6 +14,11 @@ describe('resizePhoto', () => {
     const [large, mid, thumb] = await Promise.all([v.large, v.mid, v.thumb].map((b) => sharp(b).metadata()));
     expect([large.width, mid.width, thumb.width]).toEqual([1600, 960, 480]);
     expect([large.format, mid.format, thumb.format]).toEqual(['jpeg', 'jpeg', 'jpeg']);
+  });
+
+  it('la grande lleva la firma de Maria; la intermedia y la miniatura quedan limpias', async () => {
+    const v = await resizePhoto(await image(3000, 2000, 'jpeg'));
+    expect(await Promise.all([v.large, v.mid, v.thumb].map(isStamped))).toEqual([true, false, false]);
   });
 
   it('una foto vertical se limita por el alto', async () => {

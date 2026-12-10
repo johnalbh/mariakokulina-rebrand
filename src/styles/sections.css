@@ -25,17 +25,29 @@
 }
 .hero-frame { position: relative; overflow: hidden; background: var(--paper-2); padding: 0; border: 0; outline: 0; cursor: pointer; display: block; width: 100%; font: inherit; }
 .hero-frame:focus-visible { outline: 1px solid var(--ink); outline-offset: -3px; }
-/* Velo oscuro sobre toda la foto al pasar el ratón (acompaña al corazón) */
+/* Foto que se puede pulsar (tira de la portada, fichas del portafolio, rejilla del álbum): al pasar el ratón,
+   velo oscuro con un corazón blanco en el centro y, si la foto se amplía, el rótulo «Ampliar foto» debajo.
+   En la rejilla del álbum el corazón es el botón que guarda la foto (selection.css, .album-heart). */
 .hero-frame::after, .pf-item-photo::after, .album-photo::after {
   content: ''; position: absolute; inset: 0; z-index: 1;
-  background: rgba(30,30,30,0); pointer-events: none;
+  background: rgba(20,20,20,0); pointer-events: none;
   transition: background 0.35s var(--ease);
 }
-.hero-frame:hover::after, .hero-frame:focus-visible::after,
-.pf-item:hover .pf-item-photo::after, .pf-item:focus-within .pf-item-photo::after,
-.album-photo:hover::after, .album-photo:focus-visible::after { background: rgba(30,30,30,0.28); }
+.hero-frame:focus-visible::after, .pf-item:focus-within .pf-item-photo::after,
+.album-photo:focus-visible::after { background: rgba(20,20,20,0.48); }
+/* Solo con ratón: en pantallas táctiles el :hover se queda «pegado» tras un toque */
+@media (hover: hover) {
+  .hero-frame:hover::after, .pf-item:hover .pf-item-photo::after,
+  .album-cell:hover .album-photo::after { background: rgba(20,20,20,0.48); }
+}
 
-/* Corazón: oculto por defecto, aparece SOLO al pasar el ratón (o con el foco del teclado)
+/* Rótulo blanco sobre una foto («Ampliar foto», «Clic para guardar», etiqueta del ♡) */
+.photo-label {
+  background: rgba(255,255,255,0.94); color: var(--ink); white-space: nowrap; pointer-events: none;
+  font-family: var(--sans-accent); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+
+/* Corazón de la marca: oculto por defecto, aparece al pasar el ratón (o con el foco del teclado)
    y un instante después se tiñe con la bandera de Ucrania, como el del logo. */
 .hero-frame-heart {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.9); z-index: 2;
@@ -48,16 +60,27 @@
 .hero-frame-heart .heart-fill { opacity: 0; transition: opacity 0.4s var(--ease) 0.2s; }
 .hero-frame-heart .heart-line { transition: stroke 0.4s var(--ease) 0.2s; }
 .hero-frame:hover .hero-frame-heart, .hero-frame:focus-visible .hero-frame-heart,
-.pf-item:hover .hero-frame-heart, .pf-item:focus-within .hero-frame-heart,
-.album-photo:hover .hero-frame-heart, .album-photo:focus-visible .hero-frame-heart {
+.pf-item:hover .hero-frame-heart, .pf-item:focus-within .hero-frame-heart {
   opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); transition-delay: 0s;
 }
 .hero-frame:hover .heart-fill, .hero-frame:focus-visible .heart-fill,
-.pf-item:hover .heart-fill, .pf-item:focus-within .heart-fill,
-.album-photo:hover .heart-fill, .album-photo:focus-visible .heart-fill { opacity: 1; }
+.pf-item:hover .heart-fill, .pf-item:focus-within .heart-fill { opacity: 1; }
 .hero-frame:hover .heart-line, .hero-frame:focus-visible .heart-line,
-.pf-item:hover .heart-line, .pf-item:focus-within .heart-line,
-.album-photo:hover .heart-line, .album-photo:focus-visible .heart-line { stroke: rgba(30,30,30,0.35); }
+.pf-item:hover .heart-line, .pf-item:focus-within .heart-line { stroke: rgba(30,30,30,0.35); }
+
+/* «Ampliar foto» (ZoomHint.astro) bajo el corazón; el corazón sube para dejarle sitio */
+.photo-zoom {
+  position: absolute; left: 50%; top: calc(50% + 36px); z-index: 2;
+  display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.6rem 0.95rem;
+  opacity: 0; transform: translate(-50%, -50%) translateY(6px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.photo-zoom svg { width: 14px; height: 14px; flex: none; }
+.hero-frame .hero-frame-heart { top: calc(50% - 26px); }
+.hero-frame:hover .photo-zoom, .hero-frame:focus-visible .photo-zoom,
+.album-cell:hover .photo-zoom, .album-photo:focus-visible .photo-zoom { opacity: 1; transform: translate(-50%, -50%); }
+/* En pantallas táctiles no hay hover: un toque ya abre la foto */
+@media (hover: none) { .photo-zoom { display: none; } }
 .pf-item-photo { position: relative; }
 .hero-frame img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
 @media (max-width: 1024px) { .hero-strip { grid-template-columns: repeat(3, 1fr); } }

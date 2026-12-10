@@ -22,9 +22,11 @@ page as it shows in Google, with score + tips), all linked from **`/panel`**. He
   `page.route` — E2E never write to `content/` or `src/data/`. First time: `npx playwright install chromium`.
 - `vercel --prod` — deploy (the Vercel project is not yet connected to GitHub; Keystatic in production needs it)
 - `node scripts/import-album.mjs --src "<folder>" --title "<title>" [--category wedding] [--location …] [--date …] [--slug …] [--cover N] [--draft] [--limit N]`
-  — bulk-import a folder as an album (EXIF order, 1600/960/480 px, no grading). Goes to Supabase when
+  — bulk-import a folder as an album (EXIF order, 1600/960/480 px, no grading; the 1600 px one is watermarked). Goes to Supabase when
   `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` are exported, else to the local store.
 - `node scripts/migrate-albums-to-supabase.mjs [--dry-run]` — one-off: local albums → Supabase (idempotent).
+- `node scripts/watermark-photos.mjs [--dry-run]` — one-off: stamp Maria's signature on every local album's 1600 px photo
+  (`src/lib/albums/watermark.ts`; idempotent via an EXIF marker; uploads and imports are already stamped).
 - Port 4321 may be taken by another local project: `npm run dev -- --port 4400`.
 - `node scripts/gen-fonts.mjs` — re-download self-hosted fonts · `scripts/gen-logo*.py` — brand logo/avatars.
 - **Production env (Vercel):** `ADMIN_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (+ run
@@ -48,6 +50,8 @@ src/
                          images.ts (sharp sizes), auth.ts (HMAC token, isAdmin), api.ts (shared route responses)
   lib/booking/           booking flow: session catalogue, validation/contact (checkout input), Stripe, Supabase,
                          Cal.com, notifications · booking UI copy: components/booking/copy.ts
+  lib/selection/codec.ts visitor shortlist ↔ ?s= link (deflate-raw + base64url, limits, own-photo URL whitelist);
+                         shared by the browser and the server
   lib/http.ts            json(), CDN cache headers, publicOrigin() (trusted origin only), scriptJson()
   layouts/Layout.astro   document shell: SeoHead, fonts, WhatsApp float, mobile CTA, site script
   components/layout/     Header (+ side menu), Footer, LangSwitch
@@ -58,13 +62,16 @@ src/
   components/album/      AlbumCard, AlbumLightbox · components/admin|booking — React islands
                          (admin/albums/: AlbumList, AlbumEditor + EditorParts/hooks/helpers, PhotoGrid,
                          Sortable = dnd-kit drag & drop, upload.ts = resize + upload pool)
-  scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard,
+  scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard, analytics,
+                         selection/ (store.ts = localStorage shortlist, like.ts = the ♡ shared by album grid + lightbox,
+                         bar.ts = top bar, page.ts = /seleccion),
                          inline-edit/ (edit mode, lazy-loaded: editor.ts wires inline.ts, save.ts, values.ts,
                          page.ts, store.ts, bar.ts, panel.ts, api.ts; index.ts is the entry)
   styles/index.css       imports the partials in cascade order (tokens → base → header → sections → footer →
-                         pages → responsive → album → lightbox). admin.css / booking.css are page-specific.
-  pages/                 [lang]/{index, bodas, fotografa/[city], portafolio/[slug], reservar}, panel, admin,
-                         api/*, sitemap.xml.ts, index (root redirect), retrit-po-retushi (standalone RU landing)
+                         pages → responsive → album → lightbox → selection). admin.css / booking.css are page-specific.
+  pages/                 [lang]/{index, bodas, fotografa/[city], portafolio/[slug], reservar, seleccion}, panel, admin,
+                         api/*, sitemap.xml.ts, index (root redirect), retrit-po-retushi (standalone RU landing),
+                         disk/[...path] (old client-gallery links → Wfolio)
 docs/                    SEO.md · GUIA-MARIA.md · ESTRATEGIA-BODAS.md · historical briefs/specs
 tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
 ```
@@ -104,7 +111,23 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
   mock mode without keys) → `/reservar/gracias` (noindex). Stripe webhook: `/api/webhooks/stripe`.
 - **Client JS** — Astro-bundled TypeScript modules in `src/scripts/` (no `is:inline` code except the root redirect).
   Page data is passed via `<script type="application/json" id="…">`. Carousels: `data-carousel="cards|pages"` with
-  `data-track/prev/next/counter`. Lightbox: `openLightbox({ title, meta, photos }, index)`.
+  `data-track/prev/next/counter`. Lightbox: `openLightbox({ title, meta, photos }, index)`. Custom analytics events
+  go through `track()` (`scripts/analytics.ts`): `selection_add`, `selection_send`, `selection_copy`.
+- **Shortlist («preselección»)** — visitors save any photo with ♡: on the album grid (`.album-heart`) or in the
+  lightbox (big «♡ Me gusta» button under the photo, or a single click/tap on the photo, which toggles it). It lives in `localStorage` (`scripts/selection/store.ts`)
+  and shows in a sticky top bar (`#selBar` in `Layout`, hidden while empty; `selectionBar` prop). `/[lang]/seleccion/`
+  (SSR, noindex) is the editable view (per-photo note, name, message) whose WhatsApp button carries a
+  `/[lang]/seleccion/?s=…` link: the whole shortlist is encoded in the link (`lib/selection/codec.ts`), no database.
+  Opening that link renders the read-only view Maria sees. Only photo URLs of the site itself are accepted.
+- **Photo protection** — the 1600 px version of every album photo carries Maria's signature (`lib/albums/watermark.ts`,
+  EXIF marker `mk-watermark-v1`); grids use only the 480/960 px versions (`photoSrcset`). `scripts/photo-guard.ts`
+  (every page, via `site.ts`) blocks the context menu/drag/long-press and Ctrl/Cmd+S/U, shows `#guardToast`
+  (copyright notice) on those attempts and on capture shortcuts (PrintScreen also overwrites the clipboard), hides
+  the lightbox photo while the window is unfocused, and print CSS hides photos. Screenshots can't be prevented.
+- **Client galleries (Wfolio)** — Maria delivers photos in Wfolio galleries and has sent clients links like
+  `mariakokulina.com/disk/<gallery>`. `src/pages/disk/[...path].ts` (SSR, any method) answers every `/disk/…` with a
+  301 to the same path + query on `https://mariakokulina.wfolio.pro` (CDN-cached), so old and future galleries keep
+  working. Not an `astro.config` `redirects` entry: the Vercel adapter doesn't carry `[...path]` into an external URL.
 - **Retreat landing** `/retrit-po-retushi/` — standalone RU page with its own WhatsApp number and images
   (`public/photos/retreat/`); uses `Layout` with `standalone` (own canonical, no hreflang).
 
