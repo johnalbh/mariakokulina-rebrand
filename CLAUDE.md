@@ -61,7 +61,8 @@ src/
   components/sections/   PhotoStrip, Testimonials, FaqSection, NumberedSteps, HeroIntro, CtaBand, CarouselNav,
                          InquireForm, InstagramStrip
   components/ui/         Icon, HeartMark, CmsImg, CmsText (CMS text + data-cms ref), SectionHead
-  components/album/      AlbumCard, AlbumPhotoCell (one photo + ♡ of an album grid), AlbumLightbox · components/admin|booking — React islands
+  components/album/      AlbumCard, AlbumPhotoCell (one photo + ♡ of an album grid), AlbumPostBar (mobile carousel bar),
+                         AlbumLightbox · components/admin|booking — React islands
                          (admin/albums/: AlbumList, AlbumEditor + EditorParts/hooks/helpers, PhotoGrid,
                          Sortable = dnd-kit drag & drop, upload.ts = resize + upload pool)
   scripts/               client TS modules: site, menu, home, album, lightbox, carousel, photo-guard, analytics, seen-albums,
@@ -108,9 +109,11 @@ tests/                   unit/<area>/ (Vitest) · e2e/ (Playwright) · setup.ts
 - **Browsing like Instagram (mobile first)** — home portfolio: the next row appears by itself when «Cargar más» comes
   near (3 times, then the button; resets on tab change) and albums published since the visitor's first visit get a
   «Nuevo» badge (`scripts/seen-albums.ts`, localStorage `mk-albums-seen`; opening an album clears it). Album page
-  (`scripts/album.ts`): on ≤640 px full-width photos one under another with «♡ Me gusta» + «n / total» under each
-  (or a grid: `.album-views` toggle, localStorage `mk-album-view`); a tap on a photo opens the viewer, the ♡ saves it
-  with one tap; «Sigue bajando» (`#albumScrollHint`) shows if the visitor hasn't scrolled after 1.2 s and goes away
+  (`scripts/album.ts`): on ≤640 px each album is an Instagram-style post: its photos in a horizontal scroll-snap
+  carousel, all in one frame (`--post-r` = `postRatio()`, the median photo ratio clamped 2:3…3:2, photos contained),
+  with `AlbumPostBar.astro` below (windowed dots, «♡ Me gusta» for the photo in view, «n / total»); or a grid
+  (`.album-views` toggle, localStorage `mk-album-view`). A tap on a photo opens the viewer; «Sigue bajando»
+  (`#albumScrollHint`) shows if the visitor hasn't scrolled after 1.2 s and goes away
   on the first scroll. Reaching the end loads the next
   published album below (`#albumFeedData` = the others in order, `GET /api/albums/[slug]` → `<template
   id="albumChapterTpl">`, 404s skipped, «Has visto todos los álbumes» at the end); the album in view sets the URL

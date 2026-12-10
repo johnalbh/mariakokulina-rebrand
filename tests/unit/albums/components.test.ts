@@ -93,7 +93,12 @@ describe('página de álbum /[lang]/portafolio/[slug]', () => {
     const gallery = html.slice(html.indexOf('id="albumGallery"'), html.indexOf('id="albumFeedEnd"'));
     expect(gallery.match(/class="album-photo"/g)).toHaveLength(2);
     expect(gallery.match(/class="album-heart"/g)).toHaveLength(2);
-    expect(gallery).toContain('<span class="album-cell-count" aria-hidden="true">2 / 2</span>');
+    // en el móvil, carrusel en el marco del álbum (la mediana: 2:3 de la primera y 3:2 de la segunda → 2:3) con
+    // su barra: puntos, «♡ Me gusta» de la foto que se ve y «1 / 2»
+    expect(gallery).toContain('style="--post-r:0.6667"');
+    expect(gallery).toMatch(/<div class="album-post-bar" data-post-bar>\s*<div class="album-dots" data-dots aria-hidden="true"><\/div>/);
+    expect(gallery).toMatch(/<button type="button" class="album-post-like" data-post-like aria-pressed="false" aria-label="Add to my shortlist"/);
+    expect(gallery).toContain('<span class="album-post-count" data-post-count>1 / 2</span>');
     expect(html.match(/album-cover-badge/g)).toHaveLength(1);
     expect(html.indexOf('album-cover-badge')).toBeGreaterThan(html.indexOf('data-i="1"'));
     const data = JSON.parse(html.match(/<script type="application\/json" id="albumLightboxData">(.*?)<\/script>/s)![1]);

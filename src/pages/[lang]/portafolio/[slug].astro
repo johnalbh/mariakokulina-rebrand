@@ -1,19 +1,21 @@
 ---
 // PÁGINA DE ÁLBUM (SSR: lee el almacén en cada visita, así lo publicado en /admin aparece al momento).
-// Rejilla de fotos en el orden del álbum (en el móvil, fotos grandes una debajo de otra, como en Instagram, o
-// cuadrícula); cualquier foto abre el visor compartido. Al bajar hasta el final, src/scripts/album.ts carga
-// debajo el siguiente álbum publicado (molde <template id="albumChapterTpl">), y así hasta verlos todos.
+// Rejilla de fotos en el orden del álbum; en el móvil, como una publicación de Instagram: carrusel horizontal con
+// puntos y «♡ Me gusta» debajo (o cuadrícula). Cualquier foto abre el visor compartido. Al bajar hasta el final,
+// src/scripts/album.ts carga debajo el siguiente álbum publicado (molde <template id="albumChapterTpl">), y así
+// hasta verlos todos: los álbumes, uno debajo de otro, como el feed de Instagram.
 import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/layout/Header.astro';
 import Footer from '../../../components/layout/Footer.astro';
 import AlbumLightbox from '../../../components/album/AlbumLightbox.astro';
 import AlbumCard from '../../../components/album/AlbumCard.astro';
 import AlbumPhotoCell, { type CellPhoto } from '../../../components/album/AlbumPhotoCell.astro';
+import AlbumPostBar from '../../../components/album/AlbumPostBar.astro';
 import Icon from '../../../components/ui/Icon.astro';
 import { isLang } from '../../../i18n';
 import { strings } from '../../../i18n/strings';
 import { publishedAlbums } from '../../../lib/albums/store';
-import { albumTile, cover, localized, photoAlt, photoSrcset } from '../../../lib/albums/types';
+import { albumTile, cover, localized, photoAlt, photoSrcset, postRatio } from '../../../lib/albums/types';
 import { pageUrl } from '../../../lib/seo/urls';
 import { scriptJson } from '../../../lib/http';
 import { breadcrumbs, imageGallery } from '../../../lib/seo/schema';
@@ -98,11 +100,12 @@ const feed = {
         </div>
       </div>
 
-      <div class="container album-gallery" id="albumGallery">
+      <div class="container album-gallery" id="albumGallery" data-gallery style={`--post-r:${postRatio(photos).toFixed(4)}`}>
         {photos.map((p, i) => (
           <AlbumPhotoCell photo={p} index={i} total={photos.length} lang={lang} sizes={GALLERY_SIZES} cover={p.id === coverPhoto.id} loading={i < EAGER_PHOTOS ? 'eager' : 'lazy'} priority={i === 0} />
         ))}
       </div>
+      <AlbumPostBar lang={lang} total={photos.length} />
     </section>
 
     {/* Final de lo cargado: al acercarse, album.ts añade antes el siguiente álbum */}
@@ -142,6 +145,7 @@ const feed = {
       <div class="container album-gallery" data-gallery>
         <AlbumPhotoCell photo={TEMPLATE_PHOTO} index={0} total={1} lang={lang} sizes={GALLERY_SIZES} />
       </div>
+      <AlbumPostBar lang={lang} total={1} />
     </section>
   </template>
 

@@ -44,32 +44,44 @@ test.describe('álbum', () => {
     expect(errors).toEqual([]);
   });
 
-  test('en el móvil: fotos a todo el ancho, una debajo de otra, o cuadrícula', async ({ page, request }, info) => {
+  test('en el móvil, cada álbum es un carrusel como en Instagram: de lado, con puntos, ♡ y nº de la foto', async ({ page, request }, info) => {
     test.skip(!isMobile(info), 'vista del móvil');
-    const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string }[] };
-    await page.goto(`/es/portafolio/${albums[0].slug}`);
-    const firstPhoto = page.locator('#albumGallery .album-photo').first();
+    const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string; count: number }[] };
+    const album = albums.find((a) => a.count >= 3)!;
+    await page.goto(`/es/portafolio/${album.slug}`);
+    const gallery = page.locator('#albumGallery');
+    const firstPhoto = gallery.locator('.album-photo').first();
     const width = page.viewportSize()!.width;
     await expect.poll(async () => Math.round((await firstPhoto.boundingBox())!.width)).toBe(width);
-    await expect(page.locator('#albumGallery .album-cell-count').first()).toBeVisible();
+    const bar = page.locator('.album-chapter').first().locator('[data-post-bar]');
+    const count = bar.locator('[data-post-count]');
+    await expect(count).toHaveText(`1 / ${album.count}`);
+    await expect(bar.locator('.album-dot.is-active')).toHaveCount(1);
+    // deslizar de lado: la segunda foto ocupa el sitio de la primera y la barra la sigue
+    await gallery.evaluate((el) => el.scrollTo({ left: el.clientWidth }));
+    await expect(count).toHaveText(`2 / ${album.count}`);
+    await expect.poll(async () => Math.round((await gallery.locator('.album-photo').nth(1).boundingBox())!.x)).toBe(0);
+    // «♡ Me gusta» guarda la que se ve
+    const like = bar.locator('[data-post-like]');
+    await like.tap();
+    await expect(like).toHaveAttribute('aria-pressed', 'true');
+    await expect(gallery.locator('.album-heart[data-i="1"]')).toHaveAttribute('aria-pressed', 'true');
+    // cuadrícula, y se recuerda
     await page.locator('.album-view[data-view="grid"]').click();
     await expect(page.locator('#albumFeed')).toHaveClass(/is-grid/);
+    await expect(bar).toBeHidden();
     await expect.poll(async () => (await firstPhoto.boundingBox())!.width).toBeLessThan(width / 2);
     await page.reload();
-    await expect(page.locator('#albumFeed')).toHaveClass(/is-grid/); // se recuerda
+    await expect(page.locator('#albumFeed')).toHaveClass(/is-grid/);
   });
 
-  test('en el móvil, un toque en la foto la abre y un toque en el ♡ de debajo la guarda', async ({ page, request }, info) => {
+  test('en el móvil, un toque en la foto la abre en el visor', async ({ page, request }, info) => {
     test.skip(!isMobile(info), 'gesto de pantalla táctil');
     const { albums } = (await (await request.get('/api/albums?lang=es')).json()) as { albums: { slug: string }[] };
     await page.goto(`/es/portafolio/${albums[0].slug}`);
-    const heart = page.locator('#albumGallery .album-heart').first();
-    await heart.tap();
-    await expect(heart).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'true');
     await page.locator('#albumGallery .album-photo').first().tap();
     await expect(page.locator('#albumLb')).toHaveAttribute('aria-hidden', 'false');
-    await expect(page.locator('#albLbLike')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#albLbCount')).toHaveText(/^1 \/ /);
   });
 
   test('«Sigue bajando» aparece al abrir el álbum y se va al bajar', async ({ page, request }) => {

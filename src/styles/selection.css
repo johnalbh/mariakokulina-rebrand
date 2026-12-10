@@ -114,19 +114,20 @@ html.has-sel-bar .alb-lb { top: var(--sel-bar-h); }
   }
   .album-cell.is-saved:hover::after { opacity: 0; }
 }
-/* Vista de fotos grandes del móvil (album.css): el ♡ va debajo de la foto, con su texto, como en Instagram */
+/* Carrusel del móvil (album.css): el ♡ de cada foto sobra; el de la barra de debajo guarda la que se ve */
 @media (max-width: 640px) {
-  .album:not(.is-grid) .album-heart {
-    position: static; display: inline-flex; align-items: center; gap: 0.55rem; width: auto; height: 46px; padding: 0 5vw;
-    background: none; border-radius: 0; color: var(--ink); opacity: 1; transform: none;
-  }
-  .album:not(.is-grid) .album-heart svg { width: 26px; height: 26px; filter: none; }
-  .album:not(.is-grid) .album-heart .sel-tip { display: none; }
-  .album:not(.is-grid) .album-heart-label {
-    display: inline; font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
-  }
+  .album:not(.is-grid) .album-heart { display: none; }
   .album:not(.is-grid) .album-cell.is-saved::after { content: none; }
 }
+.album-post-like {
+  display: inline-flex; align-items: center; gap: 0.6rem; height: 48px; padding: 0; border: 0; background: none;
+  color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.album-post-like svg { width: 27px; height: 27px; overflow: visible; }
+.album-post-like .heart-fill { opacity: 0; transition: opacity 0.3s var(--ease); }
+.album-post-like[aria-pressed='true'] .heart-fill { opacity: 1; }
+.album-post-like[aria-pressed='true'] svg { animation: sel-beat 0.6s var(--ease); }
+.album-post-like-label { font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
 
 /* ── 3. Visor ──
    Pista en el centro de la foto (al pasar el ratón; en táctil, unos segundos al abrir) y corazón grande al

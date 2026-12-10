@@ -1,17 +1,18 @@
 // Página de álbum (src/pages/[lang]/portafolio/[slug].astro):
 // · cada foto abre el visor en su posición; su ♡ la guarda o la quita (un toque) sin abrir nada
 //   (src/scripts/selection/);
-// · en el móvil, fotos grandes una debajo de otra (por defecto) o cuadrícula; se recuerda la vista elegida;
+// · en el móvil, cada álbum es como una publicación de Instagram (por defecto): sus fotos en un carrusel que se
+//   pasa de lado, con puntos debajo, «♡ Me gusta» para la foto que se ve y su número; o cuadrícula (se recuerda);
 // · «Sigue bajando»: aviso discreto abajo al abrir el álbum, que se va en cuanto se baja;
 // · al bajar hasta el final se carga debajo el siguiente álbum publicado (GET /api/albums/[slug], molde
 //   <template id="albumChapterTpl">), y así hasta verlos todos. La URL, el título de la pestaña y el selector
 //   de idioma siguen al álbum que está a la vista.
-import { photoSrcset } from '../lib/albums/types';
+import { photoSrcset, postRatio } from '../lib/albums/types';
 import { track } from './analytics';
 import { openLightbox, type LightboxAlbum } from './lightbox';
 import { markSeen } from './seen-albums';
 import { photoItem, setStateText, toggleLike } from './selection/like';
-import { getSelection, subscribe } from './selection/store';
+import { getSelection, isSelected, subscribe } from './selection/store';
 
 /** Datos de la página para el scroll infinito (<script id="albumFeedData">). */
 interface FeedConfig {
@@ -26,8 +27,8 @@ interface ApiPhoto { src: string; thumb: string; mid?: string; w: number; h: num
 /** Álbum tal como lo devuelve GET /api/albums/[slug] (src/pages/api/albums/[slug].ts). */
 interface ApiAlbum { slug: string; title: string; pageTitle?: string; category: string; location: string; date: string; photos: ApiPhoto[] }
 
-/** Un álbum pintado en la página: el de la URL o uno de los cargados debajo. */
-interface Chapter { slug: string; pageTitle: string; album: LightboxAlbum; el: HTMLElement }
+/** Un álbum pintado en la página: el de la URL o uno de los cargados debajo. `index`: la foto que se ve en su carrusel. */
+interface Chapter { slug: string; pageTitle: string; album: LightboxAlbum; el: HTMLElement; index: number }
 
 /** «Sigue bajando» aparece si en este tiempo (ms) no se ha empezado a bajar. */
 const SCROLL_HINT_DELAY_MS = 1200;
@@ -37,8 +38,12 @@ const SCROLL_HINT_GONE_PX = 40;
 const PREFETCH_MARGIN = '0px 0px 1600px 0px';
 /** El álbum «a la vista» es el que cruza esta línea, a un 40 % de la altura de la pantalla. */
 const CURRENT_LINE = '-40% 0px -59% 0px';
-/** Vista elegida en el móvil: «feed» (fotos grandes) o «grid» (cuadrícula). */
+/** Vista elegida en el móvil: «feed» (carrusel, como en Instagram) o «grid» (cuadrícula). */
 const VIEW_KEY = 'mk-album-view';
+/** Carrusel: puntos a la vista a la vez (y uno pequeño a cada lado si hay más), como en Instagram. */
+const DOTS_WINDOW = 5;
+/** Carrusel: fotos que se piden por delante de la que se ve (al deslizar no se ve el hueco). */
+const POST_AHEAD = 2;
 
 function readJson<T>(id: string): T | null {
   try {
@@ -59,9 +64,68 @@ const chapterOf = (el: Element) => {
 
 // ── ♡ de la preselección ──
 
-/** Cada ♡ de la página, marcado si su foto está en la preselección. */
+// ── Carrusel del móvil: puntos, ♡ y nº de la foto que se ve ──
+
+/** Puntos: el de la foto que se ve, resaltado; con muchas fotos, solo los cercanos (los de los bordes, pequeños). */
+function paintDots(dots: HTMLElement, index: number) {
+  const n = dots.children.length;
+  const all = n <= DOTS_WINDOW + 2;
+  const start = all ? 0 : Math.min(Math.max(index - Math.floor(DOTS_WINDOW / 2), 0), n - DOTS_WINDOW);
+  const end = all ? n : start + DOTS_WINDOW;
+  [...dots.children].forEach((dot, i) => {
+    const inside = i >= start && i < end;
+    const edge = i === start - 1 || i === end;
+    dot.classList.toggle('is-active', i === index);
+    dot.classList.toggle('is-small', !inside && edge);
+    dot.classList.toggle('is-off', !inside && !edge);
+  });
+}
+
+/** La barra de la publicación (puntos, ♡ y nº) según la foto que se ve; pide ya las siguientes. */
+function paintPost(chapter: Chapter) {
+  const bar = chapter.el.querySelector<HTMLElement>('[data-post-bar]');
+  if (!bar) return;
+  const dots = bar.querySelector<HTMLElement>('[data-dots]');
+  if (dots) paintDots(dots, chapter.index);
+  const count = bar.querySelector('[data-post-count]');
+  if (count) count.textContent = `${chapter.index + 1} / ${chapter.album.photos.length}`;
+  const like = bar.querySelector<HTMLElement>('[data-post-like]');
+  if (like) {
+    const on = isSelected(chapter.album.photos[chapter.index]?.src ?? '');
+    like.setAttribute('aria-pressed', String(on));
+    like.querySelectorAll<HTMLElement>('[data-on]').forEach((label) => setStateText(label, on));
+  }
+  const imgs = chapter.el.querySelectorAll<HTMLImageElement>('[data-gallery] .album-photo img');
+  for (let k = chapter.index + 1; k <= chapter.index + POST_AHEAD && k < imgs.length; k++) {
+    if (imgs[k].getAttribute('loading') === 'lazy') imgs[k].setAttribute('loading', 'eager');
+  }
+}
+
+/** Prepara el carrusel de un álbum: un punto por foto y, al deslizar, la foto que queda a la vista. */
+function initPost(chapter: Chapter) {
+  const gallery = chapter.el.querySelector<HTMLElement>('[data-gallery]');
+  if (!gallery) return;
+  const n = chapter.album.photos.length;
+  const dots = chapter.el.querySelector<HTMLElement>('[data-dots]');
+  dots?.replaceChildren(...Array.from({ length: n > 1 ? n : 0 }, () => {
+    const dot = document.createElement('span');
+    dot.className = 'album-dot';
+    return dot;
+  }));
+  gallery.addEventListener('scroll', () => {
+    if (!gallery.clientWidth) return; // cuadrícula o pantalla ancha: no hay carrusel
+    const k = Math.min(n - 1, Math.max(0, Math.round(gallery.scrollLeft / gallery.clientWidth)));
+    if (k === chapter.index) return;
+    chapter.index = k;
+    paintPost(chapter);
+  }, { passive: true });
+  paintPost(chapter);
+}
+
+/** Cada ♡ de la página (el de cada foto y el de cada carrusel), marcado si su foto está en la preselección. */
 function syncHearts() {
   if (!root) return;
+  chapters.forEach(paintPost);
   const saved = new Set(getSelection().items.map((it) => it.src));
   root.querySelectorAll<HTMLElement>('.album-heart').forEach((heart) => {
     const photo = chapterOf(heart)?.album.photos[Number(heart.dataset.i)];
@@ -75,6 +139,14 @@ function syncHearts() {
 
 root?.addEventListener('click', (e) => {
   const target = e.target as Element;
+  // ♡ bajo el carrusel: la foto que se ve
+  const postLike = target.closest<HTMLElement>('[data-post-like]');
+  const post = postLike ? chapterOf(postLike) : undefined;
+  if (post) {
+    const p = post.album.photos[post.index];
+    if (p) toggleLike(photoItem(p, post.album.title));
+    return;
+  }
   const heart = target.closest<HTMLElement>('.album-heart');
   const photo = target.closest<HTMLElement>('.album-photo');
   const hit = heart ?? photo;
@@ -127,6 +199,13 @@ function views() {
   const apply = (view: 'feed' | 'grid') => {
     root.classList.toggle('is-grid', view === 'grid');
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    // Los carruseles vuelven a empezar por la primera foto
+    chapters.forEach((chapter) => {
+      chapter.index = 0;
+      const gallery = chapter.el.querySelector<HTMLElement>('[data-gallery]');
+      if (gallery) gallery.scrollLeft = 0;
+      paintPost(chapter);
+    });
   };
   apply(storedView());
   buttons.forEach((b) => b.addEventListener('click', () => {
@@ -165,6 +244,7 @@ const currentObserver = canObserve()
 
 function register(chapter: Chapter) {
   chapters.set(chapter.el, chapter);
+  initPost(chapter);
   currentObserver?.observe(chapter.el);
 }
 
@@ -194,8 +274,6 @@ function fillCell(cell: HTMLElement, p: ApiPhoto, i: number, total: number): HTM
     heart.dataset.i = String(i);
     heart.setAttribute('aria-label', (heart.getAttribute('aria-label') ?? '').replace(/\(\d+\)$/, `(${i + 1})`));
   }
-  const count = cell.querySelector('.album-cell-count');
-  if (count) count.textContent = `${i + 1} / ${total}`;
   return cell;
 }
 
@@ -213,11 +291,13 @@ function addChapter(data: ApiAlbum, tpl: HTMLTemplateElement, before: Element, c
   slot('title')?.replaceChildren(data.title);
   slot('meta')?.replaceChildren([labels.album, category, data.location, data.date, `${total} ${labels.photos}`].filter(Boolean).join(' · '));
   gallery.replaceChildren(...data.photos.map((p, i) => fillCell(proto.cloneNode(true) as HTMLElement, p, i, total)));
+  (gallery as HTMLElement).style.setProperty('--post-r', postRatio(data.photos).toFixed(4));
   before.before(section);
   const chapter: Chapter = {
     slug: data.slug,
     pageTitle: data.pageTitle || data.title,
     el: section,
+    index: 0,
     album: {
       title: data.title,
       meta: [category, data.location, data.date].filter(Boolean).join(' · '),
@@ -301,7 +381,7 @@ const first = readJson<LightboxAlbum>('albumLightboxData');
 const config = readJson<FeedConfig>('albumFeedData');
 const firstEl = root?.querySelector<HTMLElement>('.album-chapter');
 if (first && firstEl) {
-  firstChapter = { slug: firstEl.dataset.slug ?? '', pageTitle: document.title, album: first, el: firstEl };
+  firstChapter = { slug: firstEl.dataset.slug ?? '', pageTitle: document.title, album: first, el: firstEl, index: 0 };
   active = firstChapter;
   register(firstChapter);
   if (firstChapter.slug) markSeen(firstChapter.slug, [firstChapter.slug, ...(config?.next ?? [])]);

@@ -60,7 +60,9 @@ test.describe('preselección', () => {
     const bar = page.locator('#selBar');
     await expect(bar).toBeHidden();
     const firstHeart = gallery(page, '.album-heart[data-i="0"]');
-    await firstHeart.click();
+    // con ratón, el ♡ de la foto; en el móvil, «♡ Me gusta» bajo el carrusel (la foto que se ve: la primera)
+    if (isMobile(info)) await page.locator('.album-chapter').first().locator('[data-post-like]').tap();
+    else await firstHeart.click();
     await expect(firstHeart).toHaveAttribute('aria-pressed', 'true');
     await expect(bar).toBeVisible();
     await expect(bar.locator('[data-count]')).toHaveText('1 foto');

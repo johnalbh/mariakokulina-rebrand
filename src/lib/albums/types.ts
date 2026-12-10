@@ -76,6 +76,21 @@ export const cover = (a: Pick<Album, 'photos' | 'coverId'>): AlbumPhoto | undefi
 export const photoSrcset = (p: Pick<AlbumPhoto, 'thumb' | 'mid' | 'src'>) =>
   [`${p.thumb} ${PHOTO_SIZES.thumb}w`, p.mid ? `${p.mid} ${PHOTO_SIZES.mid}w` : `${p.src} ${PHOTO_SIZES.large}w`].join(', ');
 
+/** Proporción del marco de un álbum en el carrusel del móvil: entre 2:3 (vertical) y 3:2 (horizontal). */
+export const POST_RATIO = { min: 2 / 3, max: 3 / 2 } as const;
+
+/**
+ * Marco (ancho / alto) de las fotos de un álbum en el carrusel del móvil, como una publicación de Instagram:
+ * todas comparten el de la foto «típica» del álbum (la mediana), para que nada salte al pasarlas; cada foto se
+ * ve entera dentro (sin recortes). Sin fotos, 4:5.
+ */
+export function postRatio(photos: { w: number; h: number }[]): number {
+  const ratios = photos.filter((p) => p.w > 0 && p.h > 0).map((p) => p.w / p.h).sort((a, b) => a - b);
+  if (!ratios.length) return 4 / 5;
+  const median = ratios[Math.floor((ratios.length - 1) / 2)];
+  return Math.min(POST_RATIO.max, Math.max(POST_RATIO.min, median));
+}
+
 /** Cuadro de un álbum en las rejillas del portafolio (src/components/album/AlbumCard.astro). */
 export interface AlbumTile {
   slug: string; title: string; cat: string; loc: string; count: number;

@@ -216,13 +216,88 @@ describe('album.ts: en el móvil', () => {
     expect(lightbox.openLightbox).not.toHaveBeenCalled();
   });
 
-  it('debajo de cada foto, «♡ Me gusta» y su número (n / total)', async () => {
+});
+
+describe('album.ts: carrusel del móvil, como una publicación de Instagram', () => {
+  const bar = (chapter = 0) => document.querySelectorAll<HTMLElement>('.album-chapter [data-post-bar]')[chapter];
+  const like = (chapter = 0) => bar(chapter).querySelector<HTMLButtonElement>('[data-post-like]')!;
+  const count = (chapter = 0) => bar(chapter).querySelector('[data-post-count]')!.textContent;
+  const dots = (chapter = 0) => [...bar(chapter).querySelectorAll('.album-dot')];
+  const active = (chapter = 0) => dots(chapter).findIndex((d) => d.classList.contains('is-active'));
+  const gallery = () => document.getElementById('albumGallery')!;
+  /** Deslizar el carrusel hasta la foto k (cada foto mide el ancho del carrusel: 400 px). */
+  const swipeTo = (k: number, el = gallery()) => {
+    Object.defineProperty(el, 'clientWidth', { configurable: true, value: 400 });
+    el.scrollLeft = k * 400;
+    el.dispatchEvent(new Event('scroll'));
+  };
+
+  it('un punto por foto, el primero resaltado, y «1 / n»', async () => {
     await load();
-    const cell = photoBtn(1).closest('.album-cell')!;
-    expect(cell.querySelector('.album-cell-count')!.textContent).toBe('2 / 3');
-    expect(cell.querySelector('.album-heart-label')!.textContent).toBe(s.likeCtaShort);
-    heart(1).click();
-    expect(cell.querySelector('.album-heart-label')!.textContent).toBe(s.likedCtaShort);
+    expect(dots()).toHaveLength(3);
+    expect(active()).toBe(0);
+    expect(count()).toBe('1 / 3');
+    expect(like().getAttribute('aria-pressed')).toBe('false');
+    expect(like().querySelector('[data-on]')!.textContent).toBe(s.likeCtaShort);
+  });
+
+  it('al deslizar de lado, los puntos, el nº y el ♡ siguen a la foto que se ve', async () => {
+    await load();
+    store.toggle({ src: src('p2') });
+    swipeTo(1);
+    expect(active()).toBe(1);
+    expect(count()).toBe('2 / 3');
+    expect(like().getAttribute('aria-pressed')).toBe('true');
+    expect(like().querySelector('[data-on]')!.textContent).toBe(s.likedCtaShort);
+    swipeTo(2);
+    expect(count()).toBe('3 / 3');
+    expect(like().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('«♡ Me gusta» guarda (y quita) la foto que se ve, con el título del álbum', async () => {
+    await load();
+    swipeTo(2);
+    like().click();
+    expect(store.getSelection().items).toEqual([{ src: src('p3'), title: 'Boda en Ronda' }]);
+    expect(like().getAttribute('aria-pressed')).toBe('true');
+    expect(heart(2).getAttribute('aria-pressed')).toBe('true'); // el de la cuadrícula, también
+    expect(lightbox.openLightbox).not.toHaveBeenCalled();
+    like().click();
+    expect(store.count()).toBe(0);
+  });
+
+  it('pide ya las dos fotos siguientes a la que se ve (al deslizar no se ve el hueco)', async () => {
+    await load();
+    const imgs = [...gallery().querySelectorAll('img')];
+    imgs.forEach((img) => img.setAttribute('loading', 'lazy'));
+    swipeTo(1);
+    expect(imgs.map((img) => img.getAttribute('loading'))).toEqual(['lazy', 'lazy', 'eager']);
+  });
+
+  it('con muchas fotos, solo los puntos cercanos (los de los bordes, pequeños), como en Instagram', async () => {
+    const many = album({ slug: 'boda', title: 'Boda en Ronda', photos: Array.from({ length: 12 }, (_, i) => photo(`m${i}`)) });
+    albumsStore.publishedAlbums.mockResolvedValue([many]);
+    const container = await AstroContainer.create();
+    const res = await container.renderToResponse(AlbumPage, { params: { lang: 'es', slug: 'boda' } });
+    document.body.innerHTML = stripDevAttrs(bodyOf(await res.text())).replace(/<script(?![^>]*type="application\/(?:ld\+)?json")[\s\S]*?<\/script>/g, '');
+    vi.resetModules();
+    store = await import('../../../src/scripts/selection/store');
+    await import('../../../src/scripts/album');
+    const state = () => dots().map((d) => (d.classList.contains('is-active') ? 'A' : d.classList.contains('is-small') ? 's' : d.classList.contains('is-off') ? '-' : 'o')).join('');
+    expect(state()).toBe('Aoooos------');
+    swipeTo(6);
+    expect(state()).toBe('---sooAoos--');
+    swipeTo(11);
+    expect(state()).toBe('------sooooA');
+  });
+
+  it('elegir cuadrícula y volver al carrusel lo deja en la primera foto', async () => {
+    await load();
+    swipeTo(2);
+    document.querySelector<HTMLButtonElement>('.album-view[data-view="grid"]')!.click();
+    document.querySelector<HTMLButtonElement>('.album-view[data-view="feed"]')!.click();
+    expect(gallery().scrollLeft).toBe(0);
+    expect(count()).toBe('1 / 3');
   });
 });
 
@@ -322,13 +397,17 @@ describe('album.ts: al bajar, el siguiente álbum (scroll infinito)', () => {
     expect(img.getAttribute('src')).toBe('/photos/albums/playa/2-mid.jpg');
     expect(img.getAttribute('srcset')).toContain('/photos/albums/playa/2-thumb.jpg');
     expect(img.alt).toBe('Playa en Nerja (2/2)');
-    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(cells[0].querySelector('img')!.getAttribute('loading')).toBe('lazy');
+    expect(img.getAttribute('loading')).toBe('eager'); // la siguiente del carrusel se pide ya
     const btn = cells[1].querySelector<HTMLElement>('.album-photo')!;
     expect(btn.dataset.i).toBe('1');
     expect(btn.style.getPropertyValue('--r')).toBe('0.6667');
     expect(btn.getAttribute('aria-label')).toBe('2 / 2');
     expect(cells[1].querySelector('.alb-num')!.textContent).toBe('02');
-    expect(cells[1].querySelector('.album-cell-count')!.textContent).toBe('2 / 2');
+    // su carrusel: marco de sus fotos (2:3), un punto por foto y «1 / 2»
+    expect(section.querySelector<HTMLElement>('[data-gallery]')!.style.getPropertyValue('--post-r')).toBe('0.6667');
+    expect(section.querySelectorAll('[data-dots] .album-dot')).toHaveLength(2);
+    expect(section.querySelector('[data-post-count]')!.textContent).toBe('1 / 2');
     expect(cells[1].querySelector('.album-heart')!.getAttribute('aria-label')).toBe(`${s.like} (2)`);
     expect(document.querySelector('.album-more')!.hasAttribute('hidden')).toBe(true);
     expect(end().classList.contains('is-loading')).toBe(false);

@@ -1,6 +1,6 @@
 ---
-// Una foto de la rejilla de un álbum: el botón que la abre en el visor y su ♡ de la preselección; en la vista de
-// fotos grandes del móvil, el ♡ y el número de la foto van en una fila debajo (album.css, selection.css).
+// Una foto de la rejilla de un álbum: el botón que la abre en el visor y su ♡ de la preselección. En el carrusel
+// del móvil (album.css) el ♡ de cada foto se oculta: lo sustituye la barra de debajo (AlbumPostBar.astro).
 // La página de álbum lo pinta por cada foto y una vez más dentro de <template id="albumChapterTpl">: el molde
 // con el que src/scripts/album.ts añade debajo los álbumes siguientes (ver fillCell en ese archivo).
 import Icon from '../ui/Icon.astro';
@@ -39,7 +39,5 @@ const s = strings(lang);
   <button type="button" class="album-heart" data-i={i} aria-pressed="false" aria-label={`${s.selection.like} (${i + 1})`}>
     <span class="sel-tip photo-label" aria-hidden="true" data-off={s.selection.like} data-on={s.selection.liked}>{s.selection.like}</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-fill" fill="url(#uaFlag)" d={HEART_PATH} /><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d={HEART_PATH} /></svg>
-    <span class="album-heart-label" aria-hidden="true" data-off={s.selection.likeCtaShort} data-on={s.selection.likedCtaShort}>{s.selection.likeCtaShort}</span>
   </button>
-  <span class="album-cell-count" aria-hidden="true">{`${i + 1} / ${total}`}</span>
 </div>

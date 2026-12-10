@@ -1,0 +1,22 @@
+---
+// Barra bajo el carrusel de un álbum en el móvil, como en una publicación de Instagram: los puntos (cuál de las
+// fotos se ve), «♡ Me gusta» para la foto que se ve y su número («3 / 34»). Oculta en pantallas anchas y en la
+// vista de cuadrícula (album.css). src/scripts/album.ts pinta los puntos y la mantiene al día al deslizar.
+import { HEART_PATH } from '../ui/heart';
+import { strings } from '../../i18n/strings';
+import type { Lang } from '../../i18n';
+
+interface Props { lang: Lang; total: number }
+const { lang, total } = Astro.props;
+const s = strings(lang);
+---
+<div class="album-post-bar" data-post-bar>
+  <div class="album-dots" data-dots aria-hidden="true"></div>
+  <div class="album-post-actions">
+    <button type="button" class="album-post-like" data-post-like aria-pressed="false" aria-label={s.selection.like}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="heart-fill" fill="url(#uaFlag)" d={HEART_PATH} /><path class="heart-line" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d={HEART_PATH} /></svg>
+      <span class="album-post-like-label" data-off={s.selection.likeCtaShort} data-on={s.selection.likedCtaShort}>{s.selection.likeCtaShort}</span>
+    </button>
+    <span class="album-post-count" data-post-count>{`1 / ${total}`}</span>
+  </div>
+</div>

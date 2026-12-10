@@ -1,9 +1,28 @@
 // Modelo de álbum: textos por idioma, portada, srcset, alt, cuadros y direcciones web.
 import { describe, expect, it } from 'vitest';
 import {
-  CATEGORIES, PHOTO_SIZES, albumTile, cover, isCategory, isLive, localized, photoAlt, photoSrcset, slugDraft, slugify,
+  CATEGORIES, PHOTO_SIZES, albumTile, cover, isCategory, isLive, localized, photoAlt, photoSrcset, postRatio, slugDraft, slugify,
 } from '../../../src/lib/albums/types';
 import { album, photo } from './fixtures';
+
+describe('postRatio (marco del carrusel del móvil)', () => {
+  const sized = (...dims: [number, number][]) => dims.map(([w, h]) => ({ w, h }));
+
+  it('el de la foto típica del álbum (la mediana)', () => {
+    expect(postRatio(sized([1000, 1250], [1000, 1250], [1600, 1067]))).toBeCloseTo(0.8);
+    expect(postRatio(sized([1600, 1067], [1600, 1067], [1000, 1250]))).toBeCloseTo(1.4996, 3);
+  });
+
+  it('entre 2:3 (vertical) y 3:2 (horizontal): ni un marco altísimo ni una tira', () => {
+    expect(postRatio(sized([500, 1500]))).toBeCloseTo(2 / 3);
+    expect(postRatio(sized([3000, 1000]))).toBeCloseTo(3 / 2);
+  });
+
+  it('sin fotos (o sin medidas), 4:5', () => {
+    expect(postRatio([])).toBe(0.8);
+    expect(postRatio(sized([0, 0]))).toBe(0.8);
+  });
+});
 
 describe('localized', () => {
   const a = album({ i18n: { en: { title: 'Wedding in Marbella', location: '  ', date: '' }, uk: { title: 'Весілля' } } });
