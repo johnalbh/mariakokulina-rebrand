@@ -41,7 +41,9 @@ const weddingsUrl = localPath(lang, PATHS.weddings);
 
 // ── Portada (16:9 en ordenador, 3:4 en móvil) y tira de 6 fotogramas ──
 const STRIP_SIZES = '(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw';
-const heroImg = await cmsImage(h.hero.image, [1200, 2000]);
+const heroImg = await cmsImage(h.hero.image, [800, 1200, 1600]);
+/** Ordenador: la foto ocupa la columna derecha (≈42 % del ancho); móvil: a todo el ancho. */
+const HERO_SIZES = '(max-width: 720px) 100vw, 42vw';
 const heroMobile = await cmsImage(h.hero.imageMobile, [600, 1000]);
 const strip = await Promise.all(h.strip.map(async (f) => ({
   img: await cmsImage(f.image, [480, 750, 1000]),
@@ -108,18 +110,18 @@ const shareImage = await cmsShareImage(h.seo.image || h.hero.image);
   description={seo.description}
   image={shareImage && { ...shareImage, alt: t(h.hero.alt) }}
   schema={[faqPage(faqs)]}
-  preload={heroImg ? { src: heroImg.src, srcset: heroImg.srcset, media: '(min-width: 721px)' } : undefined}
+  preload={heroImg ? { src: heroImg.src, srcset: heroImg.srcset, sizes: HERO_SIZES, media: '(min-width: 721px)' } : undefined}
   mobileCta="#inquire"
 >
   <Header lang={lang} />
 
   <main>
-    <!-- Portada: foto a sangre con el título en serif sobre la zona clara, sin velo -->
+    <!-- Portada: en el ordenador, texto a la izquierda y foto vertical a la derecha; en el móvil, foto arriba y texto debajo -->
     <section class="hero-main" id="hero" aria-label="Maria Kokulina Photography">
       {heroImg && (
         <picture>
           {heroMobile && <source media="(max-width: 720px)" srcset={heroMobile.srcset} sizes="100vw" />}
-          <CmsImg image={heroImg} alt={t(h.hero.alt)} sizes="100vw" priority />
+          <CmsImg image={heroImg} alt={t(h.hero.alt)} sizes={HERO_SIZES} priority />
         </picture>
       )}
       <div class="hero-main-text">

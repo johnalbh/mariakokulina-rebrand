@@ -16,13 +16,16 @@ seo:
         Преміальний фотограф у Малазі, Марбельї та на Коста-дель-Соль: весілля,
         пари та фотосесії для мандрівників. Прев'ю за 48 год · UA · EN · ES ·
         RU.
+  image: /src/assets/cms/home/share.jpg
 hero:
   image: /src/assets/cms/home/hero/image.jpg
   imageMobile: /src/assets/cms/home/hero/imageMobile.jpg
   alt:
-    es: Maria Kokulina, retrato junto al mar con luz natural, Costa del Sol
-    en: Maria Kokulina, seaside portrait in natural light, Costa del Sol
-    uk: Марія Кокуліна, портрет біля моря в природному світлі, Коста-дель-Соль
+    es: >-
+      Pareja de novios junto a la catedral de Málaga, fotografía de Maria
+      Kokulina
+    en: Couple by Málaga cathedral, photographed by Maria Kokulina
+    uk: Закохана пара біля кафедрального собору Малаги, фото Марії Кокуліної
   label:
     es: Emociones reales, sin poses · en tu idioma
     en: Real emotions, no stiff posing · in your language
