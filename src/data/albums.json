@@ -473,7 +473,8 @@
     "category": "wedding",
     "location": "Costa del Sol",
     "date": "Septiembre 2026",
-    "coverId": "boda-chantal-y-nikolas-027",
+    "coverId": "boda-chantal-y-nikolas-035",
+    "coverFocus": 90,
     "published": true,
     "sort": 1,
     "photos": [
@@ -2976,7 +2977,8 @@
     "category": "couple",
     "location": "",
     "date": "Septiembre 2023",
-    "coverId": "love-story-sara-y-allen-014",
+    "coverId": "love-story-sara-y-allen-010",
+    "coverFocus": 85,
     "published": true,
     "sort": 6,
     "photos": [
@@ -3499,7 +3501,7 @@
     "category": "family",
     "location": "",
     "date": "Diciembre 2022",
-    "coverId": "familia-ben-001",
+    "coverId": "familia-ben-015",
     "published": true,
     "sort": 8,
     "photos": [

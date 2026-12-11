@@ -39,6 +39,8 @@ export interface Album {
   date: string;
   /** id de la foto de portada (si no existe, la primera). */
   coverId: string | null;
+  /** Encuadre vertical de la portada en los cuadros (0 = arriba, 50 = centro, 100 = abajo); vacío = centro. */
+  coverFocus?: number;
   published: boolean;
   sort: number;
   photos: AlbumPhoto[];
@@ -95,14 +97,23 @@ export function postRatio(photos: { w: number; h: number }[]): number {
 export interface AlbumTile {
   slug: string; title: string; cat: string; loc: string; count: number;
   thumb: string; mid?: string; src: string; w: number; h: number;
+  /** Encuadre vertical de la portada (%), si el álbum lo fija. */
+  fy?: number;
 }
+
+/** Encuadre válido (0–100) o nada. */
+export const coverFocus = (v: unknown): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : undefined;
+
+/** `object-position` de la portada en un cuadro (vacío = centro, lo de siempre). */
+export const coverPosition = (fy: number | undefined) => (fy === undefined ? undefined : `50% ${fy}%`);
 
 /** Cuadro de un álbum publicado (con fotos) en el idioma de la página. */
 export function albumTile(a: Album, lang: Lang): AlbumTile {
   const c = cover(a);
   if (!c) throw new Error(`El álbum «${a.slug}» no tiene fotos`);
   const l = localized(a, lang);
-  return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h };
+  return { slug: a.slug, title: l.title, cat: a.category, loc: l.location, count: a.photos.length, thumb: c.thumb, mid: c.mid, src: c.src, w: c.w, h: c.h, fy: coverFocus(a.coverFocus) };
 }
 
 const SLUG_MAX_LENGTH = 60;

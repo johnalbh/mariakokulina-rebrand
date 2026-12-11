@@ -1,7 +1,7 @@
 // Álbum que envía el panel (POST /api/admin/albums) → álbum listo para guardar.
 // Lo que llega del navegador se valida, se limpia y se completa con lo ya guardado.
 import { LANGS } from '../../i18n';
-import { isCategory, slugify, type Album, type AlbumCategory, type AlbumI18n, type AlbumPhoto } from './types';
+import { coverFocus, isCategory, slugify, type Album, type AlbumCategory, type AlbumI18n, type AlbumPhoto } from './types';
 
 /** Tope de los textos SEO por idioma (Google corta mucho antes; esto solo evita textos desmesurados). */
 const SEO_TEXT_MAX = 300;
@@ -70,6 +70,8 @@ export function normalizeAlbum(input: unknown, all: Album[], options: NormalizeO
   let coverId = (a.coverId as string | null | undefined) ?? existing?.coverId ?? null;
   if (coverId && !kept.has(coverId)) coverId = photos[0]?.id ?? null;
 
+  // Encuadre de la portada: si no llega en la petición, se conserva el guardado.
+  const focus = a.coverFocus === undefined ? existing?.coverFocus : coverFocus(a.coverFocus);
   const i18n = asRecord(a.i18n);
   const seo = asRecord(a.seo);
   const album: Album = {
@@ -80,6 +82,7 @@ export function normalizeAlbum(input: unknown, all: Album[], options: NormalizeO
     location: text(a.location),
     date: text(a.date),
     coverId,
+    ...(focus !== undefined && { coverFocus: focus }),
     published: Boolean(a.published),
     sort: Number.isFinite(a.sort) ? Number(a.sort) : existing?.sort ?? all.length,
     photos,

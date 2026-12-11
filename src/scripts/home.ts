@@ -20,7 +20,7 @@ interface ApiAlbum {
   category: string;
   location: string;
   count: number;
-  cover: { src: string; thumb: string; mid?: string; w: number; h: number };
+  cover: { src: string; thumb: string; mid?: string; w: number; h: number; fy?: number };
 }
 
 /** Tipos de evento del formulario que se reservan online (el resto, bodas, va por WhatsApp). */
@@ -148,6 +148,7 @@ function tileFromApi(tpl: HTMLTemplateElement, a: ApiAlbum): HTMLElement {
     img.alt = a.title;
     img.width = a.cover.w;
     img.height = a.cover.h;
+    img.style.objectPosition = a.cover.fy === undefined ? '' : `50% ${a.cover.fy}%`;
   }
   const title = slot('title');
   if (title) title.textContent = a.title;

@@ -9,8 +9,8 @@ import { json, CDN_SHORT_CACHE } from '../../lib/http';
 export const prerender = false;
 
 const summary = (a: Album, lang: Lang) => {
-  const { slug, title, loc, count, src, mid, thumb, w, h } = albumTile(a, lang);
-  return { slug, title, category: a.category, location: loc, date: localized(a, lang).date, count, cover: { src, mid, thumb, w, h } };
+  const { slug, title, loc, count, src, mid, thumb, w, h, fy } = albumTile(a, lang);
+  return { slug, title, category: a.category, location: loc, date: localized(a, lang).date, count, cover: { src, mid, thumb, w, h, fy } };
 };
 
 export const GET: APIRoute = async ({ url }) => {

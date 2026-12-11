@@ -35,6 +35,12 @@ describe('AlbumCard', () => {
     expect(html).toMatch(/data-slot="meta">Parejas · Marbella</);
   });
 
+  it('encuadra la portada según coverFocus (para no cortar los pies)', async () => {
+    const html = await render(AlbumCard, { tile: albumTile(album({ coverFocus: 80 }), 'es'), lang: 'es' });
+    expect(html).toContain('object-position: 50% 80%');
+    expect(await render(AlbumCard, { tile, lang: 'es' })).not.toContain('object-position');
+  });
+
   it('sin lugar no deja un «·» suelto al final', async () => {
     const html = await render(AlbumCard, { tile: { ...tile, loc: '' }, lang: 'es' });
     expect(html).toMatch(/data-slot="meta">Parejas</);

@@ -7,6 +7,13 @@ const gen = { newId: () => 'nuevo-id', slugSuffix: () => 'x7k2' };
 const run = (input: unknown, all = [album()]) => normalizeAlbum(input, all, gen);
 
 describe('normalizeAlbum', () => {
+  it('guarda el encuadre de la portada (0–100) y lo conserva si no llega', () => {
+    expect(run({ title: 'Boda', coverFocus: 140 }).album.coverFocus).toBe(100);
+    expect(run({ title: 'Boda', coverFocus: 'x' }).album.coverFocus).toBeUndefined();
+    const saved = album({ coverFocus: 70 });
+    expect(run({ id: saved.id, title: 'Boda' }, [saved]).album.coverFocus).toBe(70);
+  });
+
   it('sin título (o sin cuerpo) es inválido', () => {
     expect(() => run({ title: '   ' })).toThrow(InvalidAlbum);
     expect(() => run(null)).toThrow('El álbum necesita un título');
