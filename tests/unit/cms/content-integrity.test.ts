@@ -58,7 +58,9 @@ function validate(field: Field, value: unknown, path: string): string[] {
   }
   if (field.formKind === 'asset') {
     if (value == null || value === '') return [];
-    return typeof value === 'string' && value.startsWith('/src/assets/cms/') && existsSync(join(ROOT, value)) ? [] : [`${path}: no existe la foto ${String(value)}`];
+    // Fotos: en src/assets/cms (las procesa Astro). Vídeos de Films: en public/videos (se sirven tal cual).
+    const file = typeof value === 'string' && value.startsWith('/videos/') ? join('public', value) : value;
+    return typeof value === 'string' && (value.startsWith('/src/assets/cms/') || value.startsWith('/videos/')) && existsSync(join(ROOT, String(file))) ? [] : [`${path}: no existe la foto ${String(value)}`];
   }
   // El nombre de la ciudad (campo slug) se comprueba aparte, con el nombre del archivo. Ojo: los campos de
   // texto de Keystatic también dicen formKind 'slug' (pueden hacer de slug), por eso se reconoce por su ruta.

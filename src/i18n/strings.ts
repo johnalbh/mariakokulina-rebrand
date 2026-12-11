@@ -75,6 +75,10 @@ const DICTIONARY = {
     new: t('Nuevo', 'New', 'Нове'),
     weddingsLink: t('Bodas y colecciones', 'Weddings & collections', 'Весілля та колекції'),
   },
+  films: {
+    soundOn: t('Activar sonido', 'Sound on', 'Увімкнути звук'),
+    soundOff: t('Quitar sonido', 'Sound off', 'Вимкнути звук'),
+  },
   album: {
     album: t('Álbum', 'Album', 'Альбом'),
     photos: t('fotos', 'photos', 'фото'),

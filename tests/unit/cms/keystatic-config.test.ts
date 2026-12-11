@@ -35,7 +35,7 @@ describe('keystatic.config.ts', () => {
     expect([...listed].sort()).toEqual([...singletons.map(([n]) => n), ...collections.map(([n]) => n)].sort());
   });
 
-  it('las fotos se guardan bajo src/assets/cms (las que procesa Astro)', () => {
+  it('las fotos se guardan bajo src/assets/cms (las que procesa Astro) y los vídeos bajo public/videos', () => {
     const assets: string[] = [];
     const walk = (field: Record<string, unknown>) => {
       if (field.formKind === 'asset') assets.push(String(field.directory));
@@ -44,7 +44,7 @@ describe('keystatic.config.ts', () => {
     };
     for (const [, s] of [...singletons, ...collections]) Object.values(s.schema as Record<string, Record<string, unknown>>).forEach(walk);
     expect(assets.length).toBeGreaterThan(0);
-    for (const dir of assets) expect(dir).toMatch(/^src\/assets\/cms\/[a-z]+$/);
+    for (const dir of assets) expect(dir).toMatch(/^(src\/assets\/cms\/[a-z]+|public\/videos\/[a-z]+)$/);
   });
 
   it('local sin variables de entorno (en los tests no hay GitHub ni Cloud)', () => {

@@ -324,6 +324,26 @@ export default config({
           },
           { label: 'Destino y viajes', description: 'La sección sobre bodas fuera de Málaga.' },
         ),
+        films: fields.object(
+          {
+            ...sectionHead({ text: t('Texto', { multiline: true }) }),
+            items: fields.array(
+              fields.object({
+                video: fields.file({
+                  label: 'Vídeo',
+                  description: 'MP4 vertical (9:16), corto como un reel. Mejor de menos de 10 MB: exporta en 720p o 1080p.',
+                  directory: 'public/videos/films',
+                  publicPath: '/videos/films/',
+                  validation: { isRequired: true },
+                }),
+                poster: photo('Portada del vídeo', 'weddings', 'El fotograma que se ve antes de que empiece. Vertical 9:16.'),
+                caption: t('Pie (pareja · lugar)'),
+              }),
+              { label: 'Vídeos', itemLabel: (v) => tLabel(v.fields.caption), validation: { length: { max: 6 } } },
+            ),
+          },
+          { label: 'Films (vídeos cortos)', description: 'Reels verticales de tus bodas. Se reproducen solos y sin sonido; con un toque se activa el sonido.' },
+        ),
         process: fields.object({ ...sectionHead(), steps: steps('Pasos') }, { label: 'Cómo funciona', description: 'Los pasos numerados del proceso.' }),
         faq: fields.object({ ...sectionHead(), items: faqItems() }, { label: 'Preguntas frecuentes', description: 'Las preguntas desplegables. Google también puede mostrarlas en sus resultados.' }),
         reserve: fields.object(

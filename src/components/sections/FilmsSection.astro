@@ -1,0 +1,54 @@
+---
+// «Films»: reels verticales (9:16) de bodas. Se reproducen solos y sin sonido cuando entran en pantalla
+// (src/scripts/films.ts) y se paran al salir; el botón activa o quita el sonido. Sin vídeos, no se pinta nada.
+import CmsImg from '../ui/CmsImg.astro';
+import CmsText from '../ui/CmsText.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import Icon from '../ui/Icon.astro';
+import { cmsImage, type CmsImage } from '../../lib/cms/image';
+import { strings } from '../../i18n/strings';
+import type { CmsField } from '../../lib/cms';
+import type { Lang } from '../../i18n';
+interface Props {
+  lang: Lang;
+  label: CmsField;
+  title: CmsField;
+  text?: CmsField;
+  items: readonly { video: string | null; poster: string | null; caption: CmsField }[];
+}
+const { lang, label, title, text, items } = Astro.props;
+const s = strings(lang);
+const films = (await Promise.all(items.map(async (f) => ({ ...f, img: await cmsImage(f.poster, [360, 720]) }))))
+  .filter((f) => f.video);
+---
+{films.length > 0 && (
+  <section class="section container films" id="films" aria-labelledby="filmsTitle">
+    <SectionHead id="filmsTitle" label={label} title={title} subtitle={text} centered />
+    <div class:list={['films-grid', `films-grid--${Math.min(films.length, 3)}`]}>
+      {films.map((f) => (
+        <figure class="film reveal">
+          <div class="film-frame">
+            <video
+              class="film-video"
+              src={f.video!}
+              poster={(f.img as CmsImage | null)?.src}
+              muted
+              loop
+              playsinline
+              preload="none"
+              data-film
+            ></video>
+            <button type="button" class="film-sound" data-film-sound aria-pressed="false" data-on={s.films.soundOn} data-off={s.films.soundOff} aria-label={s.films.soundOn}>
+              <Icon name="sound" size={16} />
+            </button>
+          </div>
+          <CmsText as="figcaption" class="film-caption" field={f.caption} />
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
+
+<script>
+  import '../../scripts/films';
+</script>

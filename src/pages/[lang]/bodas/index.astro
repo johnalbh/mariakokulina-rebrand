@@ -10,6 +10,7 @@ import HeroIntro from '../../../components/sections/HeroIntro.astro';
 import Testimonials from '../../../components/sections/Testimonials.astro';
 import FaqSection from '../../../components/sections/FaqSection.astro';
 import NumberedSteps from '../../../components/sections/NumberedSteps.astro';
+import FilmsSection from '../../../components/sections/FilmsSection.astro';
 import SectionHead from '../../../components/ui/SectionHead.astro';
 import CmsText from '../../../components/ui/CmsText.astro';
 import WeddingFlow from '../../../components/booking/WeddingFlow.tsx';
@@ -103,6 +104,11 @@ const schema = [
         </div>
       </div>
     </section>
+
+    <hr class="divider" />
+
+    <!-- Films: reels verticales de bodas -->
+    <FilmsSection lang={lang} label={w.films.label} title={w.films.title} text={w.films.text} items={w.films.items} />
 
     <hr class="divider" />
 

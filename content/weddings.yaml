@@ -246,6 +246,28 @@ destination:
         es: Vuelos y alojamiento planificados y presupuestados con claridad.
         en: Flights and stays planned and quoted clearly upfront.
         uk: Переліт і проживання сплановані та оцінені заздалегідь.
+films:
+  label:
+    es: Films
+    en: Films
+    uk: Відео
+  title:
+    es: La boda, *en movimiento*
+    en: The day, *in motion*
+    uk: День *у русі*
+  text:
+    es: Vídeos cortos de mis bodas, para que veáis cómo se vive un día conmigo.
+    en: >-
+      Short videos from my weddings, so you can see what a day with me feels
+      like.
+    uk: Короткі відео з моїх весіль, щоб ви побачили, який він, день зі мною.
+  items:
+    - video: /videos/films/arleta-jonasz-workday.mp4
+      poster: /src/assets/cms/weddings/film-0.jpg
+      caption:
+        es: Arleta y Jonasz · Málaga
+        en: Arleta & Jonasz · Málaga
+        uk: Арлета і Йонаш · Малага
 process:
   label:
     es: 03, Cómo funciona
