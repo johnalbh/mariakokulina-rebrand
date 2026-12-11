@@ -7,7 +7,7 @@
     "location": "Costa del Sol",
     "date": "Octubre 2026",
     "coverId": "boda-holly-y-erik-038",
-    "published": true,
+    "published": false,
     "sort": 0,
     "photos": [
       {
@@ -3180,7 +3180,7 @@
     "location": "",
     "date": "Marzo 2024",
     "coverId": "boda-eva-y-oliver-012",
-    "published": true,
+    "published": false,
     "sort": 7,
     "photos": [
       {
@@ -4300,7 +4300,7 @@
     "location": "Madrid · Barcelona · Málaga",
     "date": "2021 – 2023",
     "coverId": "expanish-001",
-    "published": true,
+    "published": false,
     "sort": 12,
     "photos": [
       {
