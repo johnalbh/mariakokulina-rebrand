@@ -41,9 +41,9 @@ const weddingsUrl = localPath(lang, PATHS.weddings);
 
 // ── Portada (16:9 en ordenador, 3:4 en móvil) y tira de 6 fotogramas ──
 const STRIP_SIZES = '(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 17vw';
-const heroImg = await cmsImage(h.hero.image, [800, 1200, 1600]);
-/** Ordenador: la foto ocupa la columna derecha (≈42 % del ancho); móvil: a todo el ancho. */
-const HERO_SIZES = '(max-width: 720px) 100vw, 42vw';
+const heroImg = await cmsImage(h.hero.image, [900, 1300, 1900]);
+/** Ordenador: la foto ocupa la columna derecha (≈56 % del ancho); móvil: a todo el ancho. */
+const HERO_SIZES = '(max-width: 720px) 100vw, 56vw';
 const heroMobile = await cmsImage(h.hero.imageMobile, [600, 1000]);
 const strip = await Promise.all(h.strip.map(async (f) => ({
   img: await cmsImage(f.image, [480, 750, 1000]),

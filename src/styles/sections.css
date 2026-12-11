@@ -1,23 +1,23 @@
 /* ============================================================
    HERO GRANDE: en el ordenador, texto a la izquierda sobre el papel y foto
-   vertical (3:4) a la derecha; así cualquier foto vertical funciona y el
-   texto nunca cae sobre la foto. Sin velo.
+   grande casi cuadrada (19:20) a la derecha; así se ve la pareja entera y el
+   texto nunca cae sobre la foto. En el móvil, foto 3:4 arriba. Sin velo.
    ============================================================ */
-.hero-main { position: relative; background: var(--paper-2); display: grid; grid-template-columns: minmax(0, 1fr) min(42vw, calc(84svh * 3 / 4)); align-items: center; }
+.hero-main { position: relative; background: var(--paper-2); display: grid; grid-template-columns: minmax(0, 1fr) min(56vw, calc(84svh * 19 / 20)); align-items: center; }
 .hero-main picture { grid-column: 2; grid-row: 1; display: block; }
-.hero-main img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; max-height: 84svh; object-fit: cover; object-position: center; }
-.hero-main-text { grid-column: 1; grid-row: 1; padding: 2.5rem clamp(1.5rem, 4vw, 4rem) 2.5rem clamp(1.5rem, 7vw, 8rem); max-width: 44rem; }
+.hero-main img { display: block; width: 100%; height: auto; aspect-ratio: 19 / 20; max-height: 84svh; object-fit: cover; object-position: center; }
+.hero-main-text { grid-column: 1; grid-row: 1; padding: 2.5rem clamp(1.5rem, 3vw, 3.5rem) 2.5rem clamp(1.5rem, 5.5vw, 7rem); max-width: 40rem; }
 .hero-main-text .label { margin-bottom: 1.4rem; }
 .hero-main h1 {
   font-family: var(--serif); font-weight: 400;
-  font-size: clamp(2.3rem, 1.2rem + 3.2vw, 5rem); line-height: 1.04; letter-spacing: -0.01em;
+  font-size: clamp(2.3rem, 1rem + 2.9vw, 4.4rem); line-height: 1.04; letter-spacing: -0.01em;
   color: var(--ink-2); margin: 0 0 1.9rem; text-wrap: balance;
 }
 .hero-actions { display: flex; align-items: center; gap: 1.8rem; flex-wrap: wrap; }
 .hero-main .hero-actions { justify-content: flex-start; }
 @media (max-width: 720px) {
   .hero-main { display: block; }
-  .hero-main img { max-height: none; }
+  .hero-main img { aspect-ratio: 3 / 4; max-height: none; }
   .hero-main-text { max-width: none; padding: 2.4rem 1.2rem 0.4rem; text-align: center; }
   .hero-main .hero-actions { justify-content: center; }
 }
