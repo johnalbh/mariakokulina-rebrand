@@ -25,14 +25,19 @@ const renderPage = async (params: Record<string, string>) => {
 const tile = albumTile(album({ category: 'couple', coverId: 'p2' }), 'es');
 
 describe('AlbumCard', () => {
-  it('enlaza al álbum con la portada en srcset, el nº de fotos y la categoría traducida', async () => {
+  it('enlaza al álbum con la portada en srcset, la categoría traducida y sin el nº de fotos', async () => {
     const html = await render(AlbumCard, { tile, lang: 'es' });
     expect(html).toContain('href="/es/portafolio/boda-en-marbella"');
     expect(html).toContain('src="/photos/albums/boda/p2-thumb.jpg"');
     expect(html).toContain('/photos/albums/boda/p2-thumb.jpg 480w, /photos/albums/boda/p2-mid.jpg 960w');
     expect(html).toContain('alt="Boda en Marbella"');
-    expect(html).toMatch(/data-slot="count">Álbum · 3</);
+    expect(html).toMatch(/data-slot="count">Álbum</);
     expect(html).toMatch(/data-slot="meta">Parejas · Marbella</);
+  });
+
+  it('sin lugar no deja un «·» suelto al final', async () => {
+    const html = await render(AlbumCard, { tile: { ...tile, loc: '' }, lang: 'es' });
+    expect(html).toMatch(/data-slot="meta">Parejas</);
     expect(html).toContain('width="1600"');
   });
 

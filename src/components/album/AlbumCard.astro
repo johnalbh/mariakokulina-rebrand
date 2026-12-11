@@ -23,14 +23,14 @@ const category = s.categories[tile.cat as keyof typeof s.categories];
 <a class="pf-item" href={`/${lang}/portafolio/${tile.slug}`} data-cat={full ? tile.cat : undefined} data-slug={full ? tile.slug : undefined} data-count={full ? tile.count : undefined} hidden={hidden}>
   <span class="pf-item-photo">
     <img src={tile.thumb} srcset={photoSrcset(tile)} sizes="(max-width: 640px) 45vw, 380px" alt={tile.title} loading="lazy" decoding="async" width={tile.w} height={tile.h} />
-    <span class="pf-badge"><Icon name="album" size={12} /><span data-slot="count">{s.album.album} · {tile.count}</span></span>
+    <span class="pf-badge"><Icon name="album" size={12} /><span data-slot="count">{s.album.album}</span></span>
     {/* «Nuevo»: publicado desde la primera visita y aún sin abrir (src/scripts/home.ts + seen-albums.ts) */}
     {full && <span class="pf-new" data-slot="new" hidden>{s.portfolio.new}</span>}
     {full && <HeartMark variant="photo" />}
   </span>
   <span class="pf-item-cap">
     <b data-slot="title">{tile.title}</b>
-    <span data-slot="meta">{category} · {tile.loc}</span>
+    <span data-slot="meta">{[category, tile.loc].filter(Boolean).join(' · ')}</span>
     {full && <span class="pf-item-link">{s.album.view} →</span>}
   </span>
 </a>

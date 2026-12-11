@@ -149,12 +149,10 @@ function tileFromApi(tpl: HTMLTemplateElement, a: ApiAlbum): HTMLElement {
     img.width = a.cover.w;
     img.height = a.cover.h;
   }
-  const count = slot('count');
-  if (count) count.textContent = (count.textContent ?? '').replace(/\d+$/, String(a.count));
   const title = slot('title');
   if (title) title.textContent = a.title;
   const meta = slot('meta');
-  if (meta) meta.textContent = `${config.categories[a.category] ?? ''} · ${a.location}`;
+  if (meta) meta.textContent = [config.categories[a.category], a.location].filter(Boolean).join(' · ');
   el.hidden = true;
   return el;
 }

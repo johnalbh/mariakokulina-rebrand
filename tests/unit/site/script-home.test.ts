@@ -112,7 +112,7 @@ describe('portafolio', () => {
     expect(img.getAttribute('src')).toBe('/p/nuevo-480.jpg');
     expect(img.getAttribute('srcset')).toBe('/p/nuevo-480.jpg 480w, /p/nuevo-960.jpg 960w');
     expect(img.alt).toBe('Boda nueva');
-    expect(t.querySelector('[data-slot="count"]')!.textContent).toBe(`${strings('es').album.album} · 7`);
+    expect(t.querySelector('[data-slot="count"]')!.textContent).toBe(strings('es').album.album);
     expect(t.querySelector('[data-slot="title"]')!.textContent).toBe('Boda nueva');
     expect(t.querySelector('[data-slot="meta"]')!.textContent).toBe(`${strings('es').categories.couple} · Marbella`);
     expect(visible()).toEqual(['nuevo', 'boda-ronda', 'familia-nerja']);
@@ -141,7 +141,7 @@ describe('portafolio', () => {
     await loadHome('uk', []);
     await vi.waitFor(() => expect(tiles().map((t) => t.dataset.slug)).toEqual(['primero']));
     expect(tiles()[0].getAttribute('href')).toBe('/uk/portafolio/primero');
-    expect(tiles()[0].querySelector('[data-slot="count"]')!.textContent).toBe(`${strings('uk').album.album} · 3`);
+    expect(tiles()[0].querySelector('[data-slot="count"]')!.textContent).toBe(strings('uk').album.album);
     expect(visible()).toEqual(['primero']);
   });
 
